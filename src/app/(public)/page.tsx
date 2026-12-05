@@ -377,7 +377,7 @@ export default function HomePage() {
               <Link href="mailto:jaredjosue888@gmail.com">
                 <Button className="rounded-full px-5 py-3 text-base">{t("contactCtaEmail")}</Button>
               </Link>
-              <Link href="https://github.com/JaredMCC4" target="_blank" rel="noopener noreferrer">
+              <Link href="https://github.com/JaredChR" target="_blank" rel="noopener noreferrer">
                 <Button variant="outline" className="rounded-full px-5 py-3 text-base">
                   <Github className="h-4 w-4" />
                   {t("contactCtaGithub")}
