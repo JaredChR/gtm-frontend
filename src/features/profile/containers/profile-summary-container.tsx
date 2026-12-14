@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useAuth } from "@/providers/auth-provider";
 import { ProfileSummary } from "../components/profile-summary";
+import { DeleteAccountForm } from "../components/delete-account-form";
 import type { UserProfile } from "@/types/user";
 
 export function ProfileSummaryContainer() {
@@ -34,6 +35,7 @@ export function ProfileSummaryContainer() {
         </p>
       </div>
       <ProfileSummary profile={profile} />
+      <DeleteAccountForm />
     </section>
   );
 }

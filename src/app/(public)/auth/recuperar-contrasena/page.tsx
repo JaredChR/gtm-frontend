@@ -3,9 +3,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
-import Link from "next/link";
 import { z } from "zod";
 import { routes } from "@/config/routes";
+import { authService } from "@/features/auth/lib/auth-service";
 import { useLanguage } from "@/providers/language-provider";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -40,11 +40,7 @@ export default function ForgotPasswordPage() {
   const onSubmit = async (values: ForgotPasswordFormValues) => {
     setError(null);
     try {
-      // TODO: Implementar llamada al backend para recuperación de contraseña
-      // await authService.forgotPassword(values.email);
-      
-      // Por ahora simulamos el éxito
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      await authService.requestPasswordReset(values.email);
       setSuccess(true);
     } catch (err) {
       setError(
