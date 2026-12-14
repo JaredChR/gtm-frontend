@@ -1,4 +1,3 @@
-import { AttachmentManagerContainer } from "@/features/attachments/containers/attachment-manager-container";
 import { CalendarOverviewContainer } from "@/features/calendar/containers/calendar-overview-container";
 import { ReminderListContainer } from "@/features/reminders/containers/reminder-list-container";
 import { TaskListContainer } from "@/features/tasks/containers/task-list-container";
@@ -24,7 +23,6 @@ export default function DashboardPage() {
         <CalendarOverviewContainer />
         <ReminderListContainer />
       </div>
-      <AttachmentManagerContainer />
     </div>
   );
 }
