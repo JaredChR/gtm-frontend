@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/providers/app-providers";
@@ -13,13 +13,43 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+const siteDescription =
+  "Agenda académica para organizar tareas, fechas, etiquetas, subtareas y recordatorios.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  applicationName: "GTM",
   title: {
-    default: "GTM — Agenda de estudio",
-    template: "%s · GTM",
+    default: "GTM - Agenda de estudio",
+    template: "%s — GTM",
   },
-  description:
-    "Agenda académica para organizar tareas, fechas, etiquetas, subtareas y recordatorios.",
+  description: siteDescription,
+  keywords: ["agenda académica", "tareas", "estudiantes", "recordatorios", "GTM"],
+  robots: { index: true, follow: true },
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "es_CR",
+    siteName: "GTM",
+    title: "GTM - Agenda de estudio",
+    description: siteDescription,
+    url: "/",
+  },
+  twitter: {
+    card: "summary",
+    title: "GTM - Agenda de estudio",
+    description: siteDescription,
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#131a1d" },
+  ],
 };
 
 export default function RootLayout({
