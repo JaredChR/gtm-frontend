@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { buildSecurityHeaders } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   reactCompiler: true,
   poweredByHeader: false,
   async headers() {
