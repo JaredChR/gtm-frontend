@@ -22,6 +22,7 @@ describe("taskService", () => {
       estado: "PENDIENTE",
       fechaVencimiento: "2026-12-20T10:00:00",
       etiquetas: [{ id: 2, nombre: "Cálculo", colorHex: "#24547A" }],
+      version: 3,
     });
 
     expect(task).toMatchObject({
@@ -29,6 +30,7 @@ describe("taskService", () => {
       title: "Preparar examen",
       priority: "ALTA",
       status: "PENDIENTE",
+      version: 3,
       labels: [{ id: "2", name: "Cálculo", color: "#24547A" }],
     });
   });
@@ -59,6 +61,27 @@ describe("taskService", () => {
     expect(tasks[0].title).toBe("Estudiar");
   });
 
+  it("envía filtros combinados compatibles con el backend", async () => {
+    apiClientMock.mockResolvedValue({
+      content: [],
+      pageNumber: 0,
+      pageSize: 50,
+      totalElements: 0,
+      totalPages: 0,
+      last: true,
+    });
+
+    await taskService.list({
+      search: "  cálculo  ",
+      estado: "PENDIENTE",
+      prioridad: "ALTA",
+    });
+
+    expect(apiClientMock).toHaveBeenCalledWith(
+      "/tareas?page=0&size=50&sortBy=createdAt&direction=DESC&search=c%C3%A1lculo&estado=PENDIENTE&prioridad=ALTA",
+    );
+  });
+
   it("actualiza parcialmente con PATCH incluyendo estado", async () => {
     apiClientMock.mockResolvedValue({
       id: 1,
@@ -74,5 +97,36 @@ describe("taskService", () => {
       method: "PATCH",
       body: { estado: "COMPLETADA" },
     });
+  });
+
+  it("guarda el formulario completo de edición", async () => {
+    apiClientMock.mockResolvedValue({
+      id: 1,
+      titulo: "Actualizada",
+      prioridad: "ALTA",
+      estado: "COMPLETADA",
+      fechaVencimiento: "2026-12-20T10:00:00",
+      etiquetas: [],
+    });
+
+    const saved = await taskService.save("1", {
+      titulo: "Actualizada",
+      descripcion: null,
+      prioridad: "ALTA",
+      estado: "COMPLETADA",
+      fechaVencimiento: "2026-12-20T10:00:00",
+    });
+
+    expect(apiClientMock).toHaveBeenCalledWith("/tareas/1", {
+      method: "PATCH",
+      body: {
+        titulo: "Actualizada",
+        descripcion: null,
+        prioridad: "ALTA",
+        estado: "COMPLETADA",
+        fechaVencimiento: "2026-12-20T10:00:00",
+      },
+    });
+    expect(saved.status).toBe("COMPLETADA");
   });
 });

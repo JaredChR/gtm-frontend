@@ -2,8 +2,8 @@ import { Attachment } from "./attachment";
 import { Label } from "./label";
 import { Reminder } from "./reminder";
 
-export type TaskPriority = "BAJA" | "MEDIA" | "ALTA" | "CRITICA";
-export type TaskStatus = "PENDIENTE" | "EN_PROGRESO" | "COMPLETADA" | "CANCELADA";
+export type TaskPriority = "BAJA" | "MEDIA" | "ALTA";
+export type TaskStatus = "PENDIENTE" | "COMPLETADA" | "CANCELADA";
 
 export interface Subtask {
   id: string;
@@ -25,6 +25,7 @@ export interface Task {
   subtasks?: Subtask[];
   reminders?: Reminder[];
   attachments?: Attachment[];
+  version?: number;
   completedAt?: string;
   createdAt?: string;
   updatedAt?: string;

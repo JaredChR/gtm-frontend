@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useLanguage } from "@/providers/language-provider";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader } from "@/shared/ui/card";
@@ -6,6 +9,7 @@ import type { Task } from "@/types/task";
 
 interface TaskListProps {
   tasks: Task[];
+  emptyMessage?: string;
   onToggle?: (task: Task) => void;
   onDelete?: (task: Task) => void;
   busy?: boolean;
@@ -15,8 +19,6 @@ function statusVariant(status: Task["status"]) {
   switch (status) {
     case "COMPLETADA":
       return "success" as const;
-    case "EN_PROGRESO":
-      return "info" as const;
     case "CANCELADA":
       return "danger" as const;
     default:
@@ -24,39 +26,42 @@ function statusVariant(status: Task["status"]) {
   }
 }
 
-function statusLabel(status: Task["status"]) {
-  switch (status) {
-    case "COMPLETADA":
-      return "Completada";
-    case "CANCELADA":
-      return "Cancelada";
-    case "EN_PROGRESO":
-      return "En progreso";
-    default:
-      return "Pendiente";
-  }
-}
+export function TaskList({
+  tasks,
+  emptyMessage,
+  onToggle,
+  onDelete,
+  busy,
+}: TaskListProps) {
+  const { t } = useLanguage();
 
-function priorityLabel(priority: Task["priority"]) {
-  switch (priority) {
-    case "CRITICA":
-      return "Crítica";
-    case "ALTA":
-      return "Alta";
-    case "MEDIA":
-      return "Media";
-    case "BAJA":
-      return "Baja";
-  }
-}
+  const statusLabel = (status: Task["status"]) => {
+    switch (status) {
+      case "COMPLETADA":
+        return t("taskStatusCompleted");
+      case "CANCELADA":
+        return t("taskStatusCancelled");
+      default:
+        return t("taskStatusPending");
+    }
+  };
 
-export function TaskList({ tasks, onToggle, onDelete, busy }: TaskListProps) {
+  const priorityLabel = (priority: Task["priority"]) => {
+    switch (priority) {
+      case "ALTA":
+        return t("taskPriorityHigh");
+      case "BAJA":
+        return t("taskPriorityLow");
+      default:
+        return t("taskPriorityMedium");
+    }
+  };
+
   if (!tasks.length) {
     return (
       <Card>
         <CardContent className="py-6 text-sm text-[var(--text-secondary)]">
-          No hay tareas. Cuando crees una, la verás aquí con su estado,
-          etiquetas y fecha límite.
+          {emptyMessage ?? t("taskNoTasks")}
         </CardContent>
       </Card>
     );
@@ -81,11 +86,11 @@ export function TaskList({ tasks, onToggle, onDelete, busy }: TaskListProps) {
               ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant={statusVariant(task.status)}>
-                {statusLabel(task.status)}
-              </Badge>
+              <Badge variant={statusVariant(task.status)}>{statusLabel(task.status)}</Badge>
               {task.dueDate ? (
-                <Badge variant="info">Vence: {task.dueDate.slice(0, 10)}</Badge>
+                <Badge variant="info">
+                  {t("taskDuePrefix")}: {task.dueDate.slice(0, 10)}
+                </Badge>
               ) : null}
             </div>
           </CardHeader>
@@ -106,16 +111,16 @@ export function TaskList({ tasks, onToggle, onDelete, busy }: TaskListProps) {
                   </span>
                 ))
               ) : (
-                <span className="text-xs text-[var(--text-muted)]">Sin etiquetas</span>
+                <span className="text-xs text-[var(--text-muted)]">{t("taskNoLabels")}</span>
               )}
               {task.reminders?.length ? (
                 <Badge variant="warning">
-                  {task.reminders.length} recordatorio(s)
+                  {task.reminders.length} {t("reminderEyebrow").toLowerCase()}
                 </Badge>
               ) : null}
               {task.attachments?.length ? (
                 <Badge variant="neutral">
-                  {task.attachments.length} adjunto(s)
+                  {task.attachments.length} {t("attachmentEyebrow").toLowerCase()}
                 </Badge>
               ) : null}
             </div>
@@ -129,7 +134,7 @@ export function TaskList({ tasks, onToggle, onDelete, busy }: TaskListProps) {
                     disabled={busy}
                     onClick={() => onToggle(task)}
                   >
-                    {task.status === "COMPLETADA" ? "Reabrir" : "Completar"}
+                    {task.status === "COMPLETADA" ? t("taskReopen") : t("taskComplete")}
                   </Button>
                 ) : null}
                 {onDelete ? (
@@ -140,7 +145,7 @@ export function TaskList({ tasks, onToggle, onDelete, busy }: TaskListProps) {
                     disabled={busy}
                     onClick={() => onDelete(task)}
                   >
-                    Eliminar
+                    {t("taskDelete")}
                   </Button>
                 ) : null}
               </div>

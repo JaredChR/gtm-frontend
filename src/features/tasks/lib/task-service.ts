@@ -15,6 +15,7 @@ export interface TareaApiDto {
   estado: TaskStatus;
   fechaVencimiento?: string | null;
   etiquetas?: EtiquetaApiDto[] | null;
+  version?: number | null;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -45,6 +46,20 @@ export interface ActualizarTareaInput {
   etiquetasIds?: number[];
 }
 
+export interface TaskFilters {
+  search?: string;
+  estado?: TaskStatus;
+  prioridad?: TaskPriority;
+}
+
+export interface ActualizarTareaFormInput {
+  titulo: string;
+  descripcion: string | null;
+  prioridad: TaskPriority;
+  estado: TaskStatus;
+  fechaVencimiento: string | null;
+}
+
 export function mapTarea(dto: TareaApiDto): Task {
   return {
     id: String(dto.id),
@@ -61,16 +76,28 @@ export function mapTarea(dto: TareaApiDto): Task {
     subtasks: [],
     reminders: [],
     attachments: [],
+    version: dto.version ?? undefined,
     createdAt: dto.createdAt,
     updatedAt: dto.updatedAt,
   };
 }
 
+function buildListQuery(filters?: TaskFilters) {
+  const params = new URLSearchParams({
+    page: "0",
+    size: "50",
+    sortBy: "createdAt",
+    direction: "DESC",
+  });
+  if (filters?.search?.trim()) params.set("search", filters.search.trim());
+  if (filters?.estado) params.set("estado", filters.estado);
+  if (filters?.prioridad) params.set("prioridad", filters.prioridad);
+  return `/tareas?${params.toString()}`;
+}
+
 export const taskService = {
-  async list(): Promise<Task[]> {
-    const page = await apiClient<TareasPageApiDto>(
-      "/tareas?page=0&size=50&sortBy=createdAt&direction=DESC",
-    );
+  async list(filters?: TaskFilters): Promise<Task[]> {
+    const page = await apiClient<TareasPageApiDto>(buildListQuery(filters));
     return page.content.map(mapTarea);
   },
 
@@ -93,6 +120,16 @@ export const taskService = {
       body: input,
     });
     return mapTarea(dto);
+  },
+
+  async save(taskId: string, input: ActualizarTareaFormInput): Promise<Task> {
+    return taskService.update(taskId, {
+      titulo: input.titulo,
+      descripcion: input.descripcion,
+      prioridad: input.prioridad,
+      estado: input.estado,
+      fechaVencimiento: input.fechaVencimiento,
+    });
   },
 
   async remove(taskId: string): Promise<void> {

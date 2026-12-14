@@ -13,6 +13,7 @@ import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
 import type { Subtask } from "@/types/task";
 import { TaskDetail } from "../components/task-detail";
+import { TaskEditForm } from "../components/task-edit-form";
 import { TaskLabelsEditor } from "../components/task-labels-editor";
 import { taskService } from "../lib/task-service";
 
@@ -195,6 +196,7 @@ export function TaskDetailContainer({ taskId }: TaskDetailContainerProps) {
               />
             }
           />
+          <TaskEditForm task={tareaQuery.data} />
           <TaskReminderPanel taskId={taskId} />
           <AttachmentManagerContainer taskId={taskId} />
           <div className="flex flex-wrap gap-2">
