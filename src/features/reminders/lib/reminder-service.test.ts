@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apiClient } from "@/lib/api-client";
+import { parseUtcDateTime } from "@/lib/date-time";
 import {
   mapRecordatorio,
-  parseUtcDateTime,
   reminderService,
   toUtcLocalDateTime,
 } from "./reminder-service";
@@ -41,7 +41,7 @@ describe("reminderService", () => {
 
   it("convierte datetime-local a UTC sin zona y lo interpreta al leer", () => {
     const utc = toUtcLocalDateTime("2026-12-20T09:00");
-    expect(utc).toMatch(/^2026-12-20T\d{2}:00:00$/);
+    expect(utc).toMatch(/^2026-12-20T\d{2}:00:00Z$/);
     expect(toUtcLocalDateTime("valor-invalido")).toBe("");
     const parsed = parseUtcDateTime(utc);
     expect(parsed).not.toBeNull();

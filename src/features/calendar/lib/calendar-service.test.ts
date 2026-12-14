@@ -58,18 +58,28 @@ describe("calendar-dates", () => {
     expect(formatDateKey(grid[41])).toBe("2027-01-10");
   });
 
-  it("avanza meses y formatea fechas locales sin desfase UTC", () => {
+  it("avanza meses y convierte límites locales a instantes UTC", () => {
     const date = new Date(2026, 11, 15);
     expect(formatDateKey(addMonths(date, 1))).toBe("2027-01-01");
-    expect(toApiDateTime("2026-12-15")).toBe("2026-12-15T00:00:00");
-    expect(toApiDateTime(date, true)).toBe("2026-12-15T23:59:59");
+    const startLocal = new Date(2026, 11, 15, 0, 0, 0);
+    const endLocal = new Date(2026, 11, 15, 23, 59, 59);
+    expect(toApiDateTime("2026-12-15")).toBe(
+      `${startLocal.toISOString().slice(0, 19)}Z`,
+    );
+    expect(toApiDateTime(date, true)).toBe(
+      `${endLocal.toISOString().slice(0, 19)}Z`,
+    );
   });
 
-  it("agrupa tareas por día de vencimiento", () => {
+  it("agrupa tareas por día local de vencimiento", () => {
+    const localA = new Date(2026, 11, 15, 10, 0);
+    const localB = new Date(2026, 11, 15, 18, 0);
+    const localC = new Date(2026, 11, 16, 8, 0);
+    const toUtc = (date: Date) => `${date.toISOString().slice(0, 19)}Z`;
     const grouped = groupTasksByDate([
-      { dueDate: "2026-12-15T10:00:00", title: "A" },
-      { dueDate: "2026-12-15T18:00:00", title: "B" },
-      { dueDate: "2026-12-16T08:00:00", title: "C" },
+      { dueDate: toUtc(localA), title: "A" },
+      { dueDate: toUtc(localB), title: "B" },
+      { dueDate: toUtc(localC), title: "C" },
       { title: "Sin fecha" },
     ]);
     expect(grouped.get("2026-12-15")).toHaveLength(2);

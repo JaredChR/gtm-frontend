@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { formatDateKey, toApiDateTime } from "@/features/calendar/lib/calendar-dates";
 import { calendarService } from "@/features/calendar/lib/calendar-service";
+import { formatLocalTime } from "@/lib/date-time";
 import { taskService } from "@/features/tasks/lib/task-service";
 import { useLanguage } from "@/providers/language-provider";
 import { Button } from "@/shared/ui/button";
@@ -124,7 +125,7 @@ export function DashboardOverviewContainer() {
                       >
                         <span className="font-medium">{task.title}</span>
                         <span className="text-xs text-[var(--text-secondary)]">
-                          {task.dueDate?.slice(11, 16) ?? ""}
+                          {formatLocalTime(task.dueDate, locale)}
                         </span>
                       </Link>
                     </li>

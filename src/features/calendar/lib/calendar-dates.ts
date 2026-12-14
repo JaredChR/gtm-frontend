@@ -1,3 +1,5 @@
+import { localDayBoundsUtc, parseUtcDateTime } from "@/lib/date-time";
+
 export function formatDateKey(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -38,10 +40,7 @@ export function weekDays(date: Date): Date[] {
 }
 
 export function toApiDateTime(date: Date | string, endOfDay = false): string {
-  if (typeof date === "string") {
-    return endOfDay ? `${date}T23:59:59` : `${date}T00:00:00`;
-  }
-  return `${formatDateKey(date)}${endOfDay ? "T23:59:59" : "T00:00:00"}`;
+  return localDayBoundsUtc(date, endOfDay);
 }
 
 export function groupTasksByDate<T extends { dueDate?: string }>(
@@ -50,7 +49,9 @@ export function groupTasksByDate<T extends { dueDate?: string }>(
   const grouped = new Map<string, T[]>();
   for (const task of tasks) {
     if (!task.dueDate) continue;
-    const key = task.dueDate.slice(0, 10);
+    const due = parseUtcDateTime(task.dueDate);
+    if (!due) continue;
+    const key = formatDateKey(due);
     const current = grouped.get(key) ?? [];
     current.push(task);
     grouped.set(key, current);

@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
+import { formatLocalDateTime, formatLocalTime } from "@/lib/date-time";
 import { useLanguage } from "@/providers/language-provider";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
@@ -210,7 +211,7 @@ export function CalendarPageContainer() {
                     >
                       <span className="font-medium">{task.title}</span>
                       <span className="text-xs text-[var(--text-secondary)]">
-                        {task.dueDate?.slice(11, 16) ?? ""}
+                        {formatLocalTime(task.dueDate, locale)}
                       </span>
                     </Link>
                   </li>
@@ -235,7 +236,10 @@ export function CalendarPageContainer() {
                       >
                         <span className="font-medium">{task.title}</span>
                         <span className="text-xs text-[var(--text-secondary)]">
-                          {task.dueDate?.slice(0, 16).replace("T", " ") ?? ""}
+                          {formatLocalDateTime(task.dueDate, locale, {
+                            dateStyle: "short",
+                            timeStyle: "short",
+                          })}
                         </span>
                       </Link>
                     </li>

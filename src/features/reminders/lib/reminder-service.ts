@@ -1,4 +1,5 @@
 import { apiClient } from "@/lib/api-client";
+import { localDateTimeInputToUtc } from "@/lib/date-time";
 import type { Reminder, ReminderStatus } from "@/types/reminder";
 
 export interface RecordatorioApiDto {
@@ -12,16 +13,7 @@ export interface RecordatorioApiDto {
 }
 
 export function toUtcLocalDateTime(localValue: string): string {
-  const date = new Date(localValue);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toISOString().slice(0, 19);
-}
-
-export function parseUtcDateTime(value?: string | null): Date | null {
-  if (!value) return null;
-  const normalized = /[zZ]|[+-]\d{2}:\d{2}$/.test(value) ? value : `${value}Z`;
-  const date = new Date(normalized);
-  return Number.isNaN(date.getTime()) ? null : date;
+  return localDateTimeInputToUtc(localValue) ?? "";
 }
 
 export function mapRecordatorio(dto: RecordatorioApiDto): Reminder {
