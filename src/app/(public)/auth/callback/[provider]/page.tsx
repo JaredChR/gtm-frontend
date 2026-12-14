@@ -35,41 +35,43 @@ export default function OAuthCallbackPage() {
   );
   const provider = isOAuthProvider(providerParam) ? providerParam : null;
 
-  const [status, setStatus] = useState<Status>("processing");
-  const [message, setMessage] = useState(t("authValidatingCredentials"));
+  const validationError = useMemo(() => {
+    if (!provider) {
+      return t("authProviderNotSupported");
+    }
+    if (searchParams.get("error")) {
+      return searchParams.get("error_description") || t("authProviderCancelled");
+    }
+    if (!searchParams.get("code")) {
+      return t("authNoAuthCode");
+    }
+    if (typeof window !== "undefined") {
+      const storedState = window.sessionStorage.getItem(getStateStorageKey(provider));
+      if (storedState && storedState !== searchParams.get("state")) {
+        return t("authStateMismatch");
+      }
+    }
+    return null;
+  }, [provider, searchParams, t]);
+
+  const [status, setStatus] = useState<Status>(
+    validationError ? "error" : "processing",
+  );
+  const [message, setMessage] = useState(
+    validationError ?? t("authValidatingCredentials"),
+  );
   const hasExchangedCode = useRef(false);
 
   useEffect(() => {
-    if (!provider) {
-      setStatus("error");
-      setMessage(t("authProviderNotSupported"));
+    if (!provider || validationError) {
+      if (provider) {
+        clearOAuthState(provider);
+      }
       return;
     }
 
     const code = searchParams.get("code");
-    const state = searchParams.get("state");
-    const providerError = searchParams.get("error");
-    const providerErrorDesc = searchParams.get("error_description");
-
-    if (providerError) {
-      clearOAuthState(provider);
-      setStatus("error");
-      setMessage(providerErrorDesc || t("authProviderCancelled"));
-      return;
-    }
-
     if (!code) {
-      clearOAuthState(provider);
-      setStatus("error");
-      setMessage(t("authNoAuthCode"));
-      return;
-    }
-
-    const storedState = sessionStorage.getItem(getStateStorageKey(provider));
-    if (storedState && storedState !== state) {
-      clearOAuthState(provider);
-      setStatus("error");
-      setMessage(t("authStateMismatch"));
       return;
     }
 
@@ -104,7 +106,7 @@ export default function OAuthCallbackPage() {
     };
 
     exchangeCode();
-  }, [provider, router, searchParams, setSession, t]);
+  }, [provider, router, searchParams, setSession, t, validationError]);
 
   const title = provider 
     ? `${t("authConnectingWith")} ${getProviderLabel(provider)}` 
