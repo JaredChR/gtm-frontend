@@ -24,7 +24,7 @@ export function OAuthButtons({ onError, labels }: OAuthButtonsProps) {
     onError?.(null);
     setLoadingProvider(provider);
     try {
-      startOAuthFlow(provider);
+      await startOAuthFlow(provider);
     } catch (error) {
       setLoadingProvider(null);
       onError?.(

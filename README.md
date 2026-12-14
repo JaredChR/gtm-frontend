@@ -55,8 +55,14 @@ Variables públicas relevantes (ninguna es secreta):
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Site key pública de Turnstile; la clave de prueba solo se permite fuera de producción |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `NEXT_PUBLIC_GITHUB_CLIENT_ID` | OAuth opcional en desarrollo |
 
-No guardes secretos en variables `NEXT_PUBLIC_*` ni en el navegador. El flujo
-OAuth está pendiente de completar su migración v2 en backend/frontend.
+No guardes secretos en variables `NEXT_PUBLIC_*` ni en el navegador. Los
+client ID públicos solo controlan la visibilidad de los botones; la
+configuración real y los secretos viven en el backend. El flujo OAuth v2 lo
+gestiona el servidor: el frontend solicita la URL con state/PKCE, redirige al
+proveedor y envía `code` + `state` al callback con cookies HttpOnly y CSRF. Los
+correos del proveedor deben estar verificados; una colisión con una cuenta
+local devuelve conflicto y la vinculación a una cuenta existente se realiza
+desde una sesión autenticada.
 
 ## Comandos
 

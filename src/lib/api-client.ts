@@ -29,7 +29,7 @@ const NO_REFRESH_PATHS = [
   "/auth/refresh",
   "/auth/logout",
   "/auth/csrf",
-  "/auth/oauth/login",
+  "/auth/oauth/",
 ];
 
 let csrfTokenCache: string | null = null;

@@ -1,13 +1,20 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { authService } from "./auth-service";
 import {
-  getRedirectUri,
-  getStateStorageKey,
   isOAuthProvider,
   mapToApiProvider,
   startOAuthFlow,
 } from "./oauth-providers";
 
+vi.mock("./auth-service", () => ({
+  authService: {
+    startOAuth: vi.fn(),
+  },
+}));
+
+const startOAuthMock = vi.mocked(authService.startOAuth);
 const originalLocation = window.location;
+const assignMock = vi.fn();
 
 function setMockLocation(origin: string) {
   Object.defineProperty(window, "location", {
@@ -16,9 +23,15 @@ function setMockLocation(origin: string) {
     value: {
       href: `${origin}/`,
       origin,
-    } as Location,
+      assign: assignMock,
+    } as unknown as Location,
   });
 }
+
+beforeEach(() => {
+  startOAuthMock.mockReset();
+  assignMock.mockReset();
+});
 
 afterEach(() => {
   Object.defineProperty(window, "location", {
@@ -40,23 +53,26 @@ describe("oauth-providers utils", () => {
     expect(mapToApiProvider("github")).toBe("GITHUB");
   });
 
-  it("construye el redirectUri a partir del origen del navegador", () => {
+  it("solicita al backend la URL con state/PKCE y redirige al proveedor", async () => {
     setMockLocation("https://frontend.example.com");
-    expect(getRedirectUri("github")).toBe("https://frontend.example.com/auth/callback/github");
+    startOAuthMock.mockResolvedValue({
+      authorizationUrl: "https://accounts.google.com/o/oauth2/v2/auth?state=server-state&code_challenge=abc",
+    });
+
+    await startOAuthFlow("google");
+
+    expect(startOAuthMock).toHaveBeenCalledWith("GOOGLE");
+    expect(assignMock).toHaveBeenCalledWith(
+      "https://accounts.google.com/o/oauth2/v2/auth?state=server-state&code_challenge=abc",
+    );
+    expect(sessionStorage.length).toBe(0);
   });
 
-  it("genera el estado y redirige al proveedor usando el client_id configurado", () => {
+  it("falla si el backend no devuelve URL de autorización", async () => {
     setMockLocation("https://frontend.example.com");
+    startOAuthMock.mockResolvedValue({ authorizationUrl: "" });
 
-    startOAuthFlow("google");
-
-    const storedState = sessionStorage.getItem(getStateStorageKey("google"));
-    expect(storedState).toBeTruthy();
-    expect(window.location.href).toContain("accounts.google.com/o/oauth2/v2/auth");
-    expect(window.location.href).toContain(`state=${storedState}`);
-    expect(window.location.href).toContain("client_id=test-google-client-id");
-    expect(window.location.href).toContain(
-      "redirect_uri=https%3A%2F%2Ffrontend.example.com%2Fauth%2Fcallback%2Fgoogle",
-    );
+    await expect(startOAuthFlow("github")).rejects.toThrow("No se pudo iniciar");
+    expect(assignMock).not.toHaveBeenCalled();
   });
 });

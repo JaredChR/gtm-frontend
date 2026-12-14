@@ -1,8 +1,8 @@
 import { ApiClientError, apiClient, clearCsrfToken } from "@/lib/api-client";
 import type {
   LoginRequest,
+  OAuthProvider,
   RegisterRequest,
-  SocialLoginRequest,
 } from "@/types/auth";
 import type { UserProfile, UserRole } from "@/types/user";
 
@@ -48,11 +48,25 @@ export const authService = {
     return authService.login({ email: payload.email, password: payload.password });
   },
 
-  async oauthLogin(payload: SocialLoginRequest): Promise<UserProfile> {
-    const dto = await apiClient<UsuarioDto>("/auth/oauth/login", {
-      method: "POST",
-      body: payload,
-    });
+  async startOAuth(provider: OAuthProvider): Promise<{ authorizationUrl: string }> {
+    return apiClient<{ provider: string; authorizationUrl: string }>(
+      `/auth/oauth/${provider.toLowerCase()}/start`,
+      { method: "GET" },
+    );
+  },
+
+  async completeOAuth(
+    provider: OAuthProvider,
+    code: string,
+    state: string,
+  ): Promise<UserProfile> {
+    const dto = await apiClient<UsuarioDto>(
+      `/auth/oauth/${provider.toLowerCase()}/callback`,
+      {
+        method: "POST",
+        body: { code, state },
+      },
+    );
     return mapUsuario(dto);
   },
 
