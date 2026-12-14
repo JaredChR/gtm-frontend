@@ -34,7 +34,7 @@ export function SiteFooter() {
             </a>
           </div>
           <Link
-            href="https://github.com/JaredMCC4"
+            href="https://github.com/JaredChR"
             className="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--border)] px-3 py-1.5 text-sm font-medium text-[var(--text-secondary)] transition hover:-translate-y-0.5 hover:bg-orange-100 hover:text-orange-700 dark:hover:bg-zinc-800 dark:hover:text-orange-400"
           >
             <Github className="h-4 w-4" />

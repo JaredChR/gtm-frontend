@@ -145,7 +145,7 @@ const translations: Record<Language, Messages> = {
     contactCtaGithub: "Ver repositorio",
     contactInfoTitle: "Contacto",
     contactInfoEmail: "Correo: jaredjosue888@gmail.com",
-    contactInfoGithub: "GitHub: github.com/JaredMCC4",
+    contactInfoGithub: "GitHub: github.com/JaredChR",
     contactInfoResponse: "Respondo en menos de 24 horas.",
     
     // Final CTA Section
@@ -393,7 +393,7 @@ const translations: Record<Language, Messages> = {
     contactCtaGithub: "View repository",
     contactInfoTitle: "Contact",
     contactInfoEmail: "Email: jaredjosue888@gmail.com",
-    contactInfoGithub: "GitHub: github.com/JaredMCC4",
+    contactInfoGithub: "GitHub: github.com/JaredChR",
     contactInfoResponse: "I respond within 24 hours.",
     
     // Final CTA Section
