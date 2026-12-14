@@ -75,4 +75,29 @@ export const authService = {
       clearCsrfToken();
     }
   },
+
+  async requestPasswordReset(email: string): Promise<void> {
+    await apiClient<void>("/auth/recuperacion", {
+      method: "POST",
+      body: { email },
+    });
+  },
+
+  async resetPassword(token: string, nuevaPassword: string): Promise<void> {
+    await apiClient<void>("/auth/restablecer", {
+      method: "POST",
+      body: { token, nuevaPassword },
+    });
+  },
+
+  async deleteAccount(passwordActual: string): Promise<void> {
+    try {
+      await apiClient<void>("/auth/cuenta/eliminar", {
+        method: "POST",
+        body: { passwordActual },
+      });
+    } finally {
+      clearCsrfToken();
+    }
+  },
 };

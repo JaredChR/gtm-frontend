@@ -4,6 +4,7 @@ export const routes = {
     login: "/auth/login",
     register: "/auth/registro",
     forgotPassword: "/auth/recuperar-contrasena",
+    resetPassword: "/auth/restablecer",
     terms: "/terminos",
     oauthCallback: (provider: "google" | "github") => `/auth/callback/${provider}`,
   },
