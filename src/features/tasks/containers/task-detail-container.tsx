@@ -126,27 +126,27 @@ export function TaskDetailContainer({ taskId }: TaskDetailContainerProps) {
     <section className="space-y-4">
       <div className="space-y-1">
         <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-          Detalle de tarea
+          {t("taskDetailEyebrow")}
         </p>
         <h2 className="text-xl font-semibold text-[var(--text-primary)]">
-          Estado completo y checklist
+          {t("taskDetailHeading")}
         </h2>
       </div>
 
       {tareaQuery.isPending ? (
         <Card>
           <CardContent className="py-6 text-sm text-[var(--text-secondary)]">
-            Cargando tarea.
+            {t("taskDetailLoading")}
           </CardContent>
         </Card>
       ) : tareaQuery.isError || !tareaQuery.data ? (
         <Card>
           <CardContent className="space-y-3 py-6 text-sm text-[var(--danger)]">
             <div role="alert">
-              <p>No se encontró la tarea o no pertenece a tu cuenta.</p>
+              <p>{t("taskDetailError")}</p>
             </div>
             <Button type="button" variant="outline" onClick={() => tareaQuery.refetch()}>
-              Reintentar
+              {t("taskDetailRetry")}
             </Button>
           </CardContent>
         </Card>
@@ -206,14 +206,14 @@ export function TaskDetailContainer({ taskId }: TaskDetailContainerProps) {
               disabled={completarMutation.isPending}
             >
               {tareaQuery.data.status === "COMPLETADA"
-                ? "Reabrir tarea"
-                : "Marcar como completada"}
+                ? t("taskDetailReopenButton")
+                : t("taskDetailCompleteButton")}
             </Button>
             <Link
               href="/tareas"
               className="inline-flex min-h-10 items-center justify-center rounded-md border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--muted-soft)]"
             >
-              Volver a tareas
+              {t("taskDetailBackToList")}
             </Link>
           </div>
         </div>
