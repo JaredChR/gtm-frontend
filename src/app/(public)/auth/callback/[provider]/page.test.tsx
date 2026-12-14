@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import OAuthCallbackPage from "./page";
 import { routes } from "@/config/routes";
 import { authService } from "@/features/auth/lib/auth-service";
-import { getStateStorageKey } from "@/features/auth/lib/oauth-providers";
 import { renderWithProviders } from "@/test/test-utils";
 
 const replaceMock = vi.fn();
@@ -23,6 +22,7 @@ describe("OAuthCallbackPage", () => {
     searchParams = new URLSearchParams();
     replaceMock.mockReset();
     pushMock.mockReset();
+    sessionStorage.clear();
   });
 
   it("muestra error si el proveedor no es soportado", async () => {
@@ -43,22 +43,20 @@ describe("OAuthCallbackPage", () => {
     expect(replaceMock).not.toHaveBeenCalled();
   });
 
-  it("detiene el flujo si el estado no coincide", async () => {
-    sessionStorage.setItem(getStateStorageKey("google"), "state-1");
-    searchParams = new URLSearchParams({ code: "abc", state: "other" });
+  it("detiene el flujo si falta el state", async () => {
+    searchParams = new URLSearchParams({ code: "abc" });
 
     renderWithProviders(<OAuthCallbackPage />);
 
     expect(
-      await screen.findByText("El estado de la solicitud no coincide. Inicia el proceso otra vez."),
+      await screen.findByText("La respuesta OAuth no incluye un estado válido. Inicia el proceso otra vez."),
     ).toBeInTheDocument();
     expect(replaceMock).not.toHaveBeenCalled();
   });
 
-  it("intercambia el codigo y redirige al dashboard cuando todo es valido", async () => {
-    sessionStorage.setItem(getStateStorageKey("google"), "state-123");
+  it("envía código y state al backend y redirige al dashboard sin guardar tokens", async () => {
     searchParams = new URLSearchParams({ code: "auth-code", state: "state-123" });
-    const oauthSpy = vi.spyOn(authService, "oauthLogin").mockResolvedValue({
+    const completeSpy = vi.spyOn(authService, "completeOAuth").mockResolvedValue({
       id: "1",
       email: "user@example.com",
       displayName: "Tester",
@@ -67,14 +65,10 @@ describe("OAuthCallbackPage", () => {
     renderWithProviders(<OAuthCallbackPage />);
 
     await waitFor(() =>
-      expect(oauthSpy).toHaveBeenCalledWith({
-        provider: "GOOGLE",
-        code: "auth-code",
-        redirectUri: `${window.location.origin}/auth/callback/google`,
-      }),
+      expect(completeSpy).toHaveBeenCalledWith("GOOGLE", "auth-code", "state-123"),
     );
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(routes.protected.dashboard));
-    expect(sessionStorage.getItem(getStateStorageKey("google"))).toBeNull();
     expect(localStorage.getItem("gtm_access_token")).toBeNull();
+    expect(sessionStorage.length).toBe(0);
   });
 });

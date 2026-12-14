@@ -5,10 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { AuthCard } from "@/features/auth/components/auth-card";
 import {
-  clearOAuthState,
   getProviderLabel,
-  getRedirectUri,
-  getStateStorageKey,
   isOAuthProvider,
   mapToApiProvider,
   startOAuthFlow,
@@ -45,11 +42,8 @@ export default function OAuthCallbackPage() {
     if (!searchParams.get("code")) {
       return t("authNoAuthCode");
     }
-    if (typeof window !== "undefined") {
-      const storedState = window.sessionStorage.getItem(getStateStorageKey(provider));
-      if (storedState && storedState !== searchParams.get("state")) {
-        return t("authStateMismatch");
-      }
+    if (!searchParams.get("state")) {
+      return t("authOAuthStateInvalid");
     }
     return null;
   }, [provider, searchParams, t]);
@@ -64,14 +58,12 @@ export default function OAuthCallbackPage() {
 
   useEffect(() => {
     if (!provider || validationError) {
-      if (provider) {
-        clearOAuthState(provider);
-      }
       return;
     }
 
     const code = searchParams.get("code");
-    if (!code) {
+    const state = searchParams.get("state");
+    if (!code || !state) {
       return;
     }
 
@@ -81,21 +73,18 @@ export default function OAuthCallbackPage() {
     }
     hasExchangedCode.current = true;
 
-    const redirectUri = getRedirectUri(provider);
     const exchangeCode = async () => {
       try {
-        const user = await authService.oauthLogin({
-          provider: mapToApiProvider(provider),
+        const user = await authService.completeOAuth(
+          mapToApiProvider(provider),
           code,
-          redirectUri,
-        });
+          state,
+        );
         setSession(user);
-        clearOAuthState(provider);
         setStatus("success");
         setMessage(t("authSuccess"));
         router.replace(routes.protected.dashboard);
       } catch (error) {
-        clearOAuthState(provider);
         setStatus("error");
         setMessage(
           error instanceof Error
@@ -105,11 +94,11 @@ export default function OAuthCallbackPage() {
       }
     };
 
-    exchangeCode();
+    void exchangeCode();
   }, [provider, router, searchParams, setSession, t, validationError]);
 
-  const title = provider 
-    ? `${t("authConnectingWith")} ${getProviderLabel(provider)}` 
+  const title = provider
+    ? `${t("authConnectingWith")} ${getProviderLabel(provider)}`
     : t("authAuthError");
 
   return (
@@ -151,10 +140,7 @@ export default function OAuthCallbackPage() {
 }
 
 function retryOAuth(provider: OAuthProviderKey) {
-  try {
-    clearOAuthState(provider);
-    startOAuthFlow(provider);
-  } catch {
-    // Silenciamos porque los errores se mostrarán en la página de login/registro
-  }
+  void startOAuthFlow(provider).catch(() => {
+    // El error de inicio se muestra en la página de login/registro.
+  });
 }
