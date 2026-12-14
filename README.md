@@ -75,6 +75,27 @@ desde una sesión autenticada.
 | `pnpm build` | Build de producción |
 | `pnpm start` | Servidor de producción tras el build |
 
+## Docker
+
+La imagen usa salida `standalone` de Next.js, usuario no root y healthcheck en
+`/api/health`:
+
+```powershell
+docker build `
+  --build-arg NEXT_PUBLIC_API_BASE_URL=http://localhost:2828/api/v2 `
+  --build-arg NEXT_PUBLIC_APP_URL=http://localhost:3000 `
+  --build-arg NEXT_PUBLIC_APP_ENV=development `
+  -t gtm-frontend:local .
+docker run --rm --name gtm-frontend-check -p 127.0.0.1:3000:3000 gtm-frontend:local
+Invoke-RestMethod http://127.0.0.1:3000/api/health
+```
+
+- Las variables `NEXT_PUBLIC_*` se incorporan en tiempo de build; usar una site
+  key real de Turnstile y `NEXT_PUBLIC_APP_ENV=production` para producción.
+- `.env.local` está excluido por `.dockerignore` y nunca se copia a la imagen.
+- La demo integrada con backend, MySQL y Mailpit se levanta desde el repositorio
+  hermano `gtm-api` con `docker-compose.demo.yml` (ver README de `gtm-api`).
+
 ## Estructura
 
 ```text
