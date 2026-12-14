@@ -1,58 +1,63 @@
-# Gestor de Tareas Moderno — Frontend (Next.js 16, App Router)
+# GTM — Agenda de estudio (Frontend)
 
-Esqueleto inicial alineado con las *historias*, *requerimientos* y *tecnologías* del backend (Spring Boot 3, JWT, MySQL). Arquitectura **feature-first**, separación de UI y contenedores, y tipos centralizados en `/types`.
+Aplicación web de productividad académica construida con **Next.js 16 (App Router)**,
+React 19, TypeScript estricto y Tailwind CSS 4. Usa una arquitectura
+**feature-first**, TanStack Query para estado remoto y React Hook Form + Zod
+para formularios. La identidad visual aprobada es «Agenda de estudio», con temas
+claro y oscuro, español e inglés y objetivo WCAG 2.2 AA.
 
-## Stack y prácticas
-- Next.js 16 (App Router) + TypeScript, Tailwind CSS v4.
-- React Query para data fetching, React Hook Form + Zod para validaciones.
-- UI ligera reutilizable en `src/shared/ui`; lógica por feature en `src/features`.
-- Header con toggle de tema (claro/oscuro) y selector ES/EN persistentes.
-- Env vars validadas con Zod en `src/lib/env.ts` (solo claves `NEXT_PUBLIC_*`).
-- Tokens en `sessionStorage` como placeholder; mover a cookies HttpOnly en producción.
+## Funcionalidad actual
 
-## Estructura principal
-```
-src
-├─ app
-│  ├─ (public)/           # Landing, login y registro
-│  └─ (protected)/        # Dashboard, tareas, calendario, perfil, admin
-├─ features/              # Feature-first (auth, tasks, labels, etc.)
-│  └─ <feature>/
-│     ├─ components/      # UI pura
-│     └─ containers/      # Lógica y composición
-├─ shared/                # Layout y UI reutilizable
-├─ providers/             # Providers globales (auth, react-query)
-├─ lib/                   # Helpers de API, env, tokens
-└─ types/                 # Modelos y contratos TypeScript (Task, User, Auth...)
-```
+- Sesión web v2 con cookies HttpOnly administradas por Spring Boot:
+  login, registro, restauración de sesión, renovación automática y logout.
+- Listado real de tareas (`/api/v2/tareas`), creación rápida, detalle,
+  completar/reabrir y eliminar con TanStack Query.
+- Proxy de Next.js (`src/proxy.ts`) para redirección de UX según la cookie de
+  sesión; la autorización efectiva siempre reside en el backend.
+- Formularios de autenticación con Turnstile y OAuth opcional cuando se
+  configuran los client ID públicos.
 
-## Rutas iniciales
-- Público: `/` (landing), `/auth/login`, `/auth/registro`.
-- Protegido: `/dashboard`, `/tareas`, `/tareas/[id]`, `/calendario`, `/etiquetas`, `/perfil`, `/admin/health`.
+## Requisitos
 
-## Configuración rápida
-1) Copia `.env.example` a `.env.local` y ajusta:
-```
-NEXT_PUBLIC_API_BASE_URL=http://localhost:2828/api/v1
-NEXT_PUBLIC_APP_ENV=development
-NEXT_PUBLIC_GOOGLE_CLIENT_ID=<client-id-google>
-NEXT_PUBLIC_GITHUB_CLIENT_ID=<client-id-github>
-```
-2) Instala dependencias y levanta el proyecto:
-```
-pnpm install
+- Node.js 24 LTS y pnpm 12 (`pnpm-lock.yaml` versionado).
+- API GTM disponible (por defecto `http://localhost:2828/api/v2`).
+
+## Configuración local
+
+```powershell
+Copy-Item .env.example .env.local
+pnpm install --frozen-lockfile
 pnpm dev
 ```
-3) El esqueleto usa datos mock. Conecta los contenedores (`features/*/containers`) a la API para traer datos reales (p. ej. `authService.login`, `GET /tareas`).
 
-## todo
-- Conectar `api-client` con endpoints reales y manejar refresh JWT.
-- Reemplazar storage de tokens por cookies HttpOnly/`cookies()` en rutas protegidas.
-- Añadir middleware de protección de rutas y manejo de roles.
-- Integrar formularios de creación/edición (tareas, etiquetas, recordatorios, adjuntos).
-- Añadir pruebas de componentes/servicios y hardening de seguridad (CSP, headers).
+`.env.example` no contiene secretos e incluye la site key oficial de prueba de
+Turnstile. Los client ID de Google/GitHub son opcionales y deben ser públicos.
+No guardes secretos en variables `NEXT_PUBLIC_*` ni en el navegador.
 
-## OAuth Google/GitHub
-- Configura en el backend los `redirect-uri` apuntando al frontend: `http://localhost:3000/auth/callback/google` y `/auth/callback/github` (presentes en `application-example.properties`).
-- Coloca los client IDs públicos en `.env.local` (`NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `NEXT_PUBLIC_GITHUB_CLIENT_ID`).
-- El callback del frontend intercambia el `code` contra el backend en `/auth/oauth/login` y guarda el JWT en `sessionStorage`.
+## Comandos
+
+| Comando | Uso |
+|---|---|
+| `pnpm dev` | Servidor de desarrollo |
+| `pnpm lint` | ESLint |
+| `pnpm exec tsc --noEmit` | Verificación de tipos |
+| `pnpm test` | Vitest + Testing Library |
+| `pnpm build` | Build de producción |
+
+## Estructura
+
+```text
+src/
+├── app/             # Rutas App Router y layouts
+├── config/          # Rutas estáticas
+├── features/        # auth, tasks, labels, attachments, reminders, calendar, profile, admin
+├── lib/             # api-client con CSRF/refresh, env validado, utilidades
+├── providers/       # Auth, Query, Theme y Language
+├── shared/          # UI y componentes compartidos
+├── test/            # Utilidades de prueba
+└── types/           # Modelos de transporte y presentación
+```
+
+## Licencia
+
+MIT. Consulta [LICENSE](./LICENSE).
