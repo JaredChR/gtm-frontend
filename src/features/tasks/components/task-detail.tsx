@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useLanguage } from "@/providers/language-provider";
 import { Badge } from "@/shared/ui/badge";
 import { Card, CardContent, CardHeader } from "@/shared/ui/card";
 import type { Task } from "@/types/task";
@@ -10,6 +13,7 @@ interface TaskDetailProps {
 }
 
 export function TaskDetail({ task, labelsEditor, subtasksSlot }: TaskDetailProps) {
+  const { t } = useLanguage();
 
   return (
     <Card>
@@ -21,13 +25,17 @@ export function TaskDetail({ task, labelsEditor, subtasksSlot }: TaskDetailProps
           <Badge variant="info">{task.priority}</Badge>
           <Badge>{task.status}</Badge>
           {task.dueDate ? (
-            <Badge variant="warning">Vence {task.dueDate}</Badge>
+            <Badge variant="warning">
+              {t("taskDuePrefix")} {task.dueDate}
+            </Badge>
           ) : null}
         </div>
         {task.description ? (
           <p className="text-sm text-[var(--text-primary)]">{task.description}</p>
         ) : (
-          <p className="text-sm text-[var(--text-secondary)]">Sin descripción</p>
+          <p className="text-sm text-[var(--text-secondary)]">
+            {t("taskDetailNoDescription")}
+          </p>
         )}
         <div className="flex flex-wrap gap-2 text-xs">
           {task.labels?.length ? (
@@ -44,7 +52,7 @@ export function TaskDetail({ task, labelsEditor, subtasksSlot }: TaskDetailProps
               </span>
             ))
           ) : (
-            <span className="text-[var(--text-secondary)]">Sin etiquetas</span>
+            <span className="text-[var(--text-secondary)]">{t("taskDetailNoLabels")}</span>
           )}
         </div>
       </CardHeader>
