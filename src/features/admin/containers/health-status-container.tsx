@@ -1,32 +1,88 @@
 "use client";
 
-import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
+import { routes } from "@/config/routes";
+import { useAuth } from "@/providers/auth-provider";
+import { useLanguage } from "@/providers/language-provider";
+import { Button } from "@/shared/ui/button";
+import { Card, CardContent } from "@/shared/ui/card";
 import { HealthStatus } from "../components/health-status";
+import { adminService } from "../lib/admin-service";
 
 export function HealthStatusContainer() {
-  const [status] = useState<"UP" | "DOWN" | "DEGRADED">("UP");
+  const { t } = useLanguage();
+  const { session, isLoading } = useAuth();
+  const isAdmin = session.user?.roles?.includes("ADMIN") ?? false;
+
+  const healthQuery = useQuery({
+    queryKey: ["admin", "health"],
+    queryFn: () => adminService.getHealth(),
+    enabled: !isLoading && isAdmin,
+    retry: false,
+  });
 
   return (
     <section className="space-y-4">
       <div className="space-y-1">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-          Administración
+        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+          {t("adminHealthEyebrow")}
         </p>
-        <h2 className="text-xl font-semibold text-slate-900">
-          Estado del backend
-        </h2>
-        <p className="text-sm text-slate-600">
-          Esta vista consultará /actuator/health (público) y métricas
-          protegidas para asegurar disponibilidad.
+        <h1 className="text-xl font-semibold text-[var(--text-primary)]">
+          {t("adminHealthTitle")}
+        </h1>
+        <p className="text-sm text-[var(--text-secondary)]">
+          {t("adminHealthDescription")}
         </p>
       </div>
-      <HealthStatus
-        status={status}
-        details={{
-          version: "1.0.0",
-          latencyMs: 120,
-        }}
-      />
+
+      {isLoading ? (
+        <Card>
+          <CardContent className="py-6 text-sm text-[var(--text-secondary)]">
+            {t("adminHealthLoading")}
+          </CardContent>
+        </Card>
+      ) : !isAdmin ? (
+        <Card>
+          <CardContent className="space-y-3 py-6">
+            <p role="alert" className="text-sm font-medium text-[var(--danger)]">
+              {t("adminHealthForbiddenTitle")}
+            </p>
+            <p className="text-sm text-[var(--text-secondary)]">
+              {t("adminHealthForbiddenHint")}
+            </p>
+            <Link
+              href={routes.protected.dashboard}
+              className="inline-flex min-h-10 items-center text-sm font-medium text-[var(--accent)] underline"
+            >
+              {t("adminHealthGoHome")}
+            </Link>
+          </CardContent>
+        </Card>
+      ) : healthQuery.isPending ? (
+        <Card>
+          <CardContent className="py-6 text-sm text-[var(--text-secondary)]">
+            {t("adminHealthLoading")}
+          </CardContent>
+        </Card>
+      ) : healthQuery.isError || !healthQuery.data ? (
+        <Card>
+          <CardContent className="space-y-3 py-6">
+            <p role="alert" className="text-sm font-medium text-[var(--danger)]">
+              {t("adminHealthError")}
+            </p>
+            <Button type="button" variant="outline" onClick={() => healthQuery.refetch()}>
+              {t("adminHealthRetry")}
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <HealthStatus
+          status={healthQuery.data.status}
+          checkedAt={healthQuery.data.checkedAt}
+          components={healthQuery.data.components}
+        />
+      )}
     </section>
   );
 }
