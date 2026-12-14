@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+/.pnpm-store/
 /.pnp
 .pnp.*
 .yarn/*
@@ -12,6 +13,10 @@
 
 # testing
 /coverage
+/playwright-report/
+/test-results/
+/blob-report/
+/playwright/.auth/
 
 # next.js
 /.next/
@@ -22,16 +27,36 @@
 
 # misc
 .DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.iml
+*.bak
+*.swp
+
+# local secrets and keys
+.secrets/
+secrets/
 *.pem
+*.key
+*.p12
+*.pfx
 
 # debug
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# local environment files, except sanitized templates
 .env*
+!/.env.example
+!/.env.test.example
+
+# locally installed agent skills
+/.agents/skills/
+/skills-lock.json
 
 # vercel
 .vercel
