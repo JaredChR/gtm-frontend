@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { apiClient, clearCsrfToken } from "./api-client";
+import { apiClient, apiDownload, clearCsrfToken } from "./api-client";
 
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -59,5 +59,24 @@ describe("apiClient", () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(fetchMock.mock.calls[1][0]).toBe("http://localhost:2828/api/v2/auth/refresh");
     expect(fetchMock.mock.calls[1][1].credentials).toBe("include");
+  });
+
+  it("descarga binarios incluyendo cookies y reintenta tras 401", async () => {
+    document.cookie = "XSRF-TOKEN=csrf-123; path=/";
+    const blob = new Blob(["contenido"], { type: "application/pdf" });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ message: "No autorizado" }, 401))
+      .mockResolvedValueOnce(jsonResponse({ data: { ok: true } }, 200))
+      .mockResolvedValueOnce(new Response(blob, { status: 200, headers: { "content-type": "application/pdf" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await apiDownload("/adjuntos/1/descargar");
+
+    expect(result).toBeInstanceOf(Blob);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    const [url, init] = fetchMock.mock.calls[2];
+    expect(url).toBe("http://localhost:2828/api/v2/adjuntos/1/descargar");
+    expect(init.credentials).toBe("include");
   });
 });

@@ -193,4 +193,34 @@ export async function apiClient<T>(
   return parseResponse<T>(response);
 }
 
+export async function apiDownload(path: string): Promise<Blob> {
+  const request = () =>
+    fetch(buildUrl(path), {
+      method: "GET",
+      credentials: "include",
+      cache: "no-store",
+    });
+
+  let response = await request();
+  if (response.status === 401 && shouldAttemptRefresh(path, "GET")) {
+    const refreshed = await tryRefreshOnce();
+    if (refreshed) {
+      response = await request();
+    }
+  }
+
+  if (!response.ok) {
+    const contentType = response.headers.get("content-type");
+    const payload = contentType?.includes("application/json")
+      ? await response.json().catch(() => null)
+      : null;
+    const message =
+      (payload && (payload.message || payload.error)) ||
+      `Error HTTP ${response.status}`;
+    throw new ApiClientError(message, response.status, payload);
+  }
+
+  return response.blob();
+}
+
 export { fetchCsrfToken };

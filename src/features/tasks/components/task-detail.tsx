@@ -10,6 +10,7 @@ interface TaskDetailProps {
 }
 
 export function TaskDetail({ task, labelsEditor, subtasksSlot }: TaskDetailProps) {
+
   return (
     <Card>
       <CardHeader className="space-y-2">
@@ -67,30 +68,6 @@ export function TaskDetail({ task, labelsEditor, subtasksSlot }: TaskDetailProps
               ))
             ) : (
               <li className="text-sm text-[var(--text-secondary)]">Sin recordatorios aún.</li>
-            )}
-          </ul>
-        </section>
-        <section className="space-y-2">
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">Adjuntos</h2>
-          <ul className="space-y-2">
-            {task.attachments?.length ? (
-              task.attachments.map((file) => (
-                <li
-                  key={file.id}
-                  className="flex items-center justify-between rounded-md border border-[var(--border)] px-3 py-2 text-sm"
-                >
-                  <span className="font-medium text-[var(--text-primary)]">
-                    {file.fileName}
-                  </span>
-                  {file.sizeBytes ? (
-                    <span className="text-xs text-[var(--text-secondary)]">
-                      {(file.sizeBytes / 1024 / 1024).toFixed(1)} MB
-                    </span>
-                  ) : null}
-                </li>
-              ))
-            ) : (
-              <li className="text-sm text-[var(--text-secondary)]">Aún no hay archivos.</li>
             )}
           </ul>
         </section>

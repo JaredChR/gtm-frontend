@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AttachmentManagerContainer } from "@/features/attachments/containers/attachment-manager-container";
 import { labelService } from "@/features/labels/lib/label-service";
 import { SubtaskChecklist } from "@/features/subtasks/components/subtask-checklist";
 import { subtaskService } from "@/features/subtasks/lib/subtask-service";
@@ -193,6 +194,7 @@ export function TaskDetailContainer({ taskId }: TaskDetailContainerProps) {
               />
             }
           />
+          <AttachmentManagerContainer taskId={taskId} />
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
