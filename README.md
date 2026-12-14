@@ -1,26 +1,41 @@
 # GTM — Agenda de estudio (Frontend)
 
-Aplicación web de productividad académica construida con **Next.js 16 (App Router)**,
-React 19, TypeScript estricto y Tailwind CSS 4. Usa una arquitectura
-**feature-first**, TanStack Query para estado remoto y React Hook Form + Zod
-para formularios. La identidad visual aprobada es «Agenda de estudio», con temas
-claro y oscuro, español e inglés y objetivo WCAG 2.2 AA.
+Aplicación web de productividad académica construida con **Next.js 16 (App
+Router)**, **React 19**, **TypeScript estricto** y **Tailwind CSS 4**. Usa
+arquitectura feature-first, **TanStack Query** para estado remoto, **React Hook
+Form + Zod** para formularios y la identidad visual «Agenda de estudio» con
+temas claro/oscuro, español/inglés y objetivo WCAG 2.2 AA.
 
 ## Funcionalidad actual
 
-- Sesión web v2 con cookies HttpOnly administradas por Spring Boot:
-  login, registro, restauración de sesión, renovación automática y logout.
-- Listado real de tareas (`/api/v2/tareas`), creación rápida, detalle,
-  completar/reabrir y eliminar con TanStack Query.
-- Proxy de Next.js (`src/proxy.ts`) para redirección de UX según la cookie de
-  sesión; la autorización efectiva siempre reside en el backend.
-- Formularios de autenticación con Turnstile y OAuth opcional cuando se
-  configuran los client ID públicos.
+- **Autenticación v2**: login, registro con Turnstile, restauración de sesión,
+  refresh automático, logout y recuperación/restablecimiento de contraseña. La
+  sesión viaja en cookies `HttpOnly` del backend; el cliente envía CSRF y nunca
+  guarda tokens en `localStorage`/`sessionStorage`.
+- **Panel Hoy**: estadísticas reales, agenda del día, próximos vencimientos y
+  recordatorios.
+- **Tareas**: listado con búsqueda y filtros (estado, prioridad), creación con
+  descripción/prioridad/vencimiento, detalle con edición completa, PATCH parcial,
+  completar/reabrir y eliminar.
+- **Etiquetas y subtareas**: CRUD de etiquetas con color/nombre único y checklist
+  de subtareas; asociación de etiquetas a la tarea.
+- **Calendario**: vistas mensual y semanal con navegación, agenda del día
+  seleccionado y enlaces al detalle.
+- **Recordatorios internos**: alta con fecha local convertida a UTC, listado de
+  estados, marcado como leído y eliminación.
+- **Adjuntos privados**: subida con progreso de estado, descarga autenticada y
+  eliminación con validación cliente de tamaño/extensiones.
+- **Perfil y seguridad**: edición de nombre/zona horaria, cambio de contraseña,
+  listado/revocación de sesiones y eliminación de cuenta.
+- **Administración**: salud real del backend solo para rol `ADMIN`.
+- **Calidad web**: cabeceras de seguridad/CSP, metadata/OpenGraph, `robots.txt`,
+  `sitemap.xml`, `noindex` en rutas privadas y proxy de UX basado en cookie
+  (la autorización efectiva siempre reside en el backend).
 
 ## Requisitos
 
 - Node.js 24 LTS y pnpm 12 (`pnpm-lock.yaml` versionado).
-- API GTM disponible (por defecto `http://localhost:2828/api/v2`).
+- API GTM en `http://localhost:2828/api/v2` por defecto.
 
 ## Configuración local
 
@@ -30,9 +45,18 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-`.env.example` no contiene secretos e incluye la site key oficial de prueba de
-Turnstile. Los client ID de Google/GitHub son opcionales y deben ser públicos.
-No guardes secretos en variables `NEXT_PUBLIC_*` ni en el navegador.
+Variables públicas relevantes (ninguna es secreta):
+
+| Variable | Uso |
+|---|---|
+| `NEXT_PUBLIC_API_BASE_URL` | Base de la API v2 (`http://localhost:2828/api/v2`) |
+| `NEXT_PUBLIC_APP_URL` | URL pública para metadata/sitemap (`http://localhost:3000`) |
+| `NEXT_PUBLIC_APP_ENV` | `development`, `staging` o `production` |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Site key pública de Turnstile; la clave de prueba solo se permite fuera de producción |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `NEXT_PUBLIC_GITHUB_CLIENT_ID` | OAuth opcional en desarrollo |
+
+No guardes secretos en variables `NEXT_PUBLIC_*` ni en el navegador. El flujo
+OAuth está pendiente de completar su migración v2 en backend/frontend.
 
 ## Comandos
 
@@ -43,21 +67,44 @@ No guardes secretos en variables `NEXT_PUBLIC_*` ni en el navegador.
 | `pnpm exec tsc --noEmit` | Verificación de tipos |
 | `pnpm test` | Vitest + Testing Library |
 | `pnpm build` | Build de producción |
+| `pnpm start` | Servidor de producción tras el build |
 
 ## Estructura
 
 ```text
 src/
-├── app/             # Rutas App Router y layouts
+├── app/             # Rutas App Router (públicas y protegidas)
 ├── config/          # Rutas estáticas
-├── features/        # auth, tasks, labels, attachments, reminders, calendar, profile, admin
-├── lib/             # api-client con CSRF/refresh, env validado, utilidades
+├── features/        # admin, attachments, auth, calendar, dashboard, labels,
+│                    # profile, reminders, subtasks, tasks
+├── lib/             # api-client con CSRF/refresh, env validado, cabeceras
 ├── providers/       # Auth, Query, Theme y Language
-├── shared/          # UI y componentes compartidos
+├── shared/          # UI, layout y componentes compartidos
 ├── test/            # Utilidades de prueba
 └── types/           # Modelos de transporte y presentación
+docs/adr/            # Decisiones de arquitectura del cliente
 ```
+
+## Pruebas
+
+```powershell
+pnpm lint
+pnpm exec tsc --noEmit
+pnpm test
+pnpm build
+```
+
+Las pruebas cubren el cliente HTTP (cookies, CSRF, refresh, descarga binaria),
+adaptadores de cada feature, formularios de autenticación/recuperación,
+cabeceras de seguridad y flujos de UI principales. El CI de GitHub Actions
+ejecuta lint, typecheck, tests y build.
+
+## Documentación relacionada
+
+- Contrato de API v2 (repositorio backend): `gtm-api/docs/api/v2-contract.md`.
+- Decisiones de arquitectura: [`docs/adr/`](docs/adr/).
+- Licencia MIT: [LICENSE](./LICENSE).
 
 ## Licencia
 
-MIT. Consulta [LICENSE](./LICENSE).
+MIT.
