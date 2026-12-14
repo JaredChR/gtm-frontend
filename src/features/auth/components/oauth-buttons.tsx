@@ -2,7 +2,7 @@
 
 import { Github, Loader2 } from "lucide-react";
 import { ReactNode, useState } from "react";
-import { startOAuthFlow } from "../lib/oauth-providers";
+import { isOAuthConfigured, startOAuthFlow } from "../lib/oauth-providers";
 import { Button } from "@/shared/ui/button";
 import type { OAuthProviderKey } from "../lib/oauth-providers";
 
@@ -35,20 +35,29 @@ export function OAuthButtons({ onError, labels }: OAuthButtonsProps) {
     }
   };
 
+  const configuredProviders = (["google", "github"] as const).filter(isOAuthConfigured);
+  if (configuredProviders.length === 0) {
+    return null;
+  }
+
   return (
     <div className="space-y-3">
-      <OAuthButton
-        label={loadingProvider === "google" ? labels.openingGoogle : labels.continueWithGoogle}
-        icon={loadingProvider === "google" ? <Loader2 className="h-5 w-5 animate-spin" /> : <GoogleIcon />}
-        onClick={() => handleProviderClick("google")}
-        disabled={Boolean(loadingProvider)}
-      />
-      <OAuthButton
-        label={loadingProvider === "github" ? labels.openingGitHub : labels.continueWithGitHub}
-        icon={loadingProvider === "github" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Github className="h-5 w-5" />}
-        onClick={() => handleProviderClick("github")}
-        disabled={Boolean(loadingProvider)}
-      />
+      {configuredProviders.includes("google") ? (
+        <OAuthButton
+          label={loadingProvider === "google" ? labels.openingGoogle : labels.continueWithGoogle}
+          icon={loadingProvider === "google" ? <Loader2 className="h-5 w-5 animate-spin" /> : <GoogleIcon />}
+          onClick={() => handleProviderClick("google")}
+          disabled={Boolean(loadingProvider)}
+        />
+      ) : null}
+      {configuredProviders.includes("github") ? (
+        <OAuthButton
+          label={loadingProvider === "github" ? labels.openingGitHub : labels.continueWithGitHub}
+          icon={loadingProvider === "github" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Github className="h-5 w-5" />}
+          onClick={() => handleProviderClick("github")}
+          disabled={Boolean(loadingProvider)}
+        />
+      ) : null}
     </div>
   );
 }

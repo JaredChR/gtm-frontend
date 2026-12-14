@@ -16,6 +16,7 @@ import { RegisterFormValues, createRegisterSchema } from "../lib/validators";
 import { AuthCard } from "../components/auth-card";
 import { authService } from "../lib/auth-service";
 import { OAuthButtons } from "../components/oauth-buttons";
+import { hasConfiguredOAuthProviders } from "../lib/oauth-providers";
 import { CloudflareTurnstile } from "@/shared/components/cloudflare-turnstile";
 import { env } from "@/lib/env";
 
@@ -94,7 +95,9 @@ export function RegisterFormContainer() {
             oauthError: t("authOauthError"),
           }}
         />
-        <AuthDivider label={t("authOrRegisterWith")} />
+        {hasConfiguredOAuthProviders() ? (
+          <AuthDivider label={t("authOrRegisterWith")} />
+        ) : null}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-1">
             <label
