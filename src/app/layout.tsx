@@ -14,9 +14,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Gestor de Tareas Moderno",
+  title: {
+    default: "GTM — Agenda de estudio",
+    template: "%s · GTM",
+  },
   description:
-    "Frontend Next.js para el Gestor de Tareas Moderno: autenticación JWT, tareas, etiquetas y calendario.",
+    "Agenda académica para organizar tareas, fechas, etiquetas, subtareas y recordatorios.",
 };
 
 export default function RootLayout({
@@ -29,7 +32,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var stored=localStorage.getItem('gtm_theme');var prefersDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var theme=(stored==='light'||stored==='dark')?stored:(prefersDark?'dark':'light');document.documentElement.setAttribute('data-theme',theme);document.documentElement.style.colorScheme=theme;if(theme==='dark'){document.documentElement.style.backgroundColor='#0a0a0b';}}catch(e){}})();`,
+            __html: `(function(){try{var stored=localStorage.getItem('gtm_theme');var prefersDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var theme=(stored==='light'||stored==='dark')?stored:(prefersDark?'dark':'light');document.documentElement.setAttribute('data-theme',theme);document.documentElement.style.colorScheme=theme;if(theme==='dark'){document.documentElement.style.backgroundColor='#131a1d';}}catch(e){}})();`,
           }}
         />
       </head>
