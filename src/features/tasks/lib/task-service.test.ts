@@ -129,4 +129,18 @@ describe("taskService", () => {
     });
     expect(saved.status).toBe("COMPLETADA");
   });
+
+  it("consulta las estadísticas reales del usuario", async () => {
+    apiClientMock.mockResolvedValue({
+      pendientes: 2,
+      completadas: 3,
+      canceladas: 1,
+      total: 6,
+    });
+
+    const stats = await taskService.getStats();
+
+    expect(apiClientMock).toHaveBeenCalledWith("/tareas/estadisticas");
+    expect(stats.total).toBe(6);
+  });
 });
