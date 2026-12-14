@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { LoginFormContainer } from "./login-form";
 import { authService } from "../lib/auth-service";
-import { authTokens } from "@/lib/auth-tokens";
 import { renderWithProviders } from "@/test/test-utils";
 
 describe("LoginFormContainer", () => {
@@ -17,16 +16,12 @@ describe("LoginFormContainer", () => {
     expect(await screen.findByText("La contraseña debe tener al menos 8 caracteres")).toBeInTheDocument();
   });
 
-  it("envia credenciales validas y persiste los tokens de sesion", async () => {
+  it("envia credenciales validas y establece la sesion sin guardar tokens", async () => {
     const loginSpy = vi.spyOn(authService, "login").mockResolvedValue({
-      user: { id: "1", email: "user@example.com", displayName: "Tester" },
-      tokens: {
-        accessToken: "token-123",
-        refreshToken: "refresh-456",
-        expiresAt: "2099-01-01T00:00:00.000Z",
-      },
+      id: "1",
+      email: "user@example.com",
+      displayName: "Tester",
     });
-    const persistSpy = vi.spyOn(authTokens, "persistTokens");
     renderWithProviders(<LoginFormContainer />);
     const user = userEvent.setup();
 
@@ -40,18 +35,13 @@ describe("LoginFormContainer", () => {
         password: "strong-pass",
       }),
     );
-    expect(persistSpy).toHaveBeenCalledWith({
-      accessToken: "token-123",
-      refreshToken: "refresh-456",
-      expiresAt: "2099-01-01T00:00:00.000Z",
-    });
-    expect(authTokens.getAccessToken()).toBe("token-123");
+    expect(sessionStorage.length).toBe(0);
+    expect(localStorage.getItem("gtm_access_token")).toBeNull();
     expect(screen.queryByText("No se pudo iniciar sesión. Intenta de nuevo.")).not.toBeInTheDocument();
   });
 
-  it("muestra el error devuelto por el servicio y no persiste tokens", async () => {
+  it("muestra el error devuelto por el servicio y no guarda tokens", async () => {
     vi.spyOn(authService, "login").mockRejectedValue(new Error("Credenciales inválidas"));
-    const persistSpy = vi.spyOn(authTokens, "persistTokens");
     renderWithProviders(<LoginFormContainer />);
     const user = userEvent.setup();
 
@@ -60,6 +50,6 @@ describe("LoginFormContainer", () => {
     await user.click(screen.getByRole("button", { name: /entrar/i }));
 
     expect(await screen.findByText("Credenciales inválidas")).toBeInTheDocument();
-    expect(persistSpy).not.toHaveBeenCalled();
+    expect(sessionStorage.length).toBe(0);
   });
 });

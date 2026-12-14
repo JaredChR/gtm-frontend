@@ -47,8 +47,8 @@ export function LoginFormContainer() {
   const onSubmit = async (values: LoginFormValues) => {
     setError(null);
     try {
-      const response = await authService.login(values);
-      setSession({ user: response.user, tokens: response.tokens });
+      const user = await authService.login(values);
+      setSession(user);
     } catch (err) {
       setError(
         err instanceof Error

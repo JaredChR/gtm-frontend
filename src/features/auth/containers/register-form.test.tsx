@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { RegisterFormContainer } from "./register-form";
 import { authService } from "../lib/auth-service";
-import { authTokens } from "@/lib/auth-tokens";
 import { renderWithProviders } from "@/test/test-utils";
 import { useEffect } from "react";
 
@@ -32,8 +31,9 @@ describe("RegisterFormContainer", () => {
 
   it("evita enviar si las contraseñas no coinciden", async () => {
     const registerSpy = vi.spyOn(authService, "register").mockResolvedValue({
-      user: { id: "1", email: "user@example.com", displayName: "Tester" },
-      tokens: { accessToken: "token-1" },
+      id: "1",
+      email: "user@example.com",
+      displayName: "Tester",
     });
     renderWithProviders(<RegisterFormContainer />);
     const user = userEvent.setup();
@@ -49,12 +49,12 @@ describe("RegisterFormContainer", () => {
     expect(registerSpy).not.toHaveBeenCalled();
   });
 
-  it("envia datos validos y persiste tokens", async () => {
+  it("envia datos validos y establece la sesion sin tokens en almacenamiento web", async () => {
     const registerSpy = vi.spyOn(authService, "register").mockResolvedValue({
-      user: { id: "1", email: "user@example.com", displayName: "Tester" },
-      tokens: { accessToken: "token-123", refreshToken: "refresh-456" },
+      id: "1",
+      email: "user@example.com",
+      displayName: "Usuario Seguro",
     });
-    const persistSpy = vi.spyOn(authTokens, "persistTokens");
     renderWithProviders(<RegisterFormContainer />);
     const user = userEvent.setup();
 
@@ -73,8 +73,8 @@ describe("RegisterFormContainer", () => {
         turnstileToken: "test-turnstile-token",
       }),
     );
-    expect(persistSpy).toHaveBeenCalledWith({ accessToken: "token-123", refreshToken: "refresh-456" });
-    expect(authTokens.getAccessToken()).toBe("token-123");
+    expect(sessionStorage.length).toBe(0);
+    expect(localStorage.getItem("gtm_access_token")).toBeNull();
   });
 
   it("muestra mensaje generico cuando el servicio devuelve un error inesperado", async () => {
