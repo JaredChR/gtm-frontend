@@ -5,6 +5,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import {
+  localDateTimeInputToUtc,
+  utcToLocalDateTimeInput,
+} from "@/lib/date-time";
 import { translateApiError } from "@/lib/translate-api-error";
 import { useLanguage } from "@/providers/language-provider";
 import { Button } from "@/shared/ui/button";
@@ -14,13 +18,11 @@ import type { Task } from "@/types/task";
 import { taskService } from "../lib/task-service";
 
 export function toDateTimeLocalValue(value?: string) {
-  if (!value) return "";
-  return value.slice(0, 16);
+  return utcToLocalDateTimeInput(value);
 }
 
 export function toApiDueDate(value: string): string | null {
-  if (!value.trim()) return null;
-  return value.length === 16 ? `${value}:00` : value;
+  return localDateTimeInputToUtc(value);
 }
 
 export function TaskEditForm({ task }: { task: Task }) {

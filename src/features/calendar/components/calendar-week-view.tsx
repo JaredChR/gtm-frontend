@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { formatLocalTime } from "@/lib/date-time";
 import { useLanguage } from "@/providers/language-provider";
 import { formatDateKey } from "../lib/calendar-dates";
 import type { Task } from "@/types/task";
@@ -43,7 +44,7 @@ export function CalendarWeekView({ days, tasksByDate }: CalendarWeekViewProps) {
                     >
                       <span className="block font-medium">{task.title}</span>
                       <span className="block text-[var(--text-secondary)]">
-                        {task.dueDate?.slice(11, 16) ?? ""}
+                        {formatLocalTime(task.dueDate, locale)}
                       </span>
                     </Link>
                   </li>

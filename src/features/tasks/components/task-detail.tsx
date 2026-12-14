@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { formatLocalDateTime } from "@/lib/date-time";
 import { useLanguage } from "@/providers/language-provider";
 import { Badge } from "@/shared/ui/badge";
 import { Card, CardContent, CardHeader } from "@/shared/ui/card";
@@ -13,7 +14,8 @@ interface TaskDetailProps {
 }
 
 export function TaskDetail({ task, labelsEditor, subtasksSlot }: TaskDetailProps) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const locale = lang === "en" ? "en-US" : "es-CR";
 
   return (
     <Card>
@@ -26,7 +28,7 @@ export function TaskDetail({ task, labelsEditor, subtasksSlot }: TaskDetailProps
           <Badge>{task.status}</Badge>
           {task.dueDate ? (
             <Badge variant="warning">
-              {t("taskDuePrefix")} {task.dueDate}
+              {t("taskDuePrefix")} {formatLocalDateTime(task.dueDate, locale)}
             </Badge>
           ) : null}
         </div>

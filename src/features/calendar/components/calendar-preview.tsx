@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { formatLocalDateTime } from "@/lib/date-time";
 import { useLanguage } from "@/providers/language-provider";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader } from "@/shared/ui/card";
@@ -15,12 +16,7 @@ interface CalendarPreviewProps {
 
 function formatDueDate(value: string | undefined, locale: string, fallback: string) {
   if (!value) return fallback;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
+  return formatLocalDateTime(value, locale) || value;
 }
 
 export function CalendarPreview({

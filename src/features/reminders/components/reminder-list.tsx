@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { parseUtcDateTime } from "@/lib/date-time";
 import { useLanguage } from "@/providers/language-provider";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import type { Reminder, ReminderStatus } from "@/types/reminder";
-import { parseUtcDateTime } from "../lib/reminder-service";
 
 interface ReminderListProps {
   reminders: Reminder[];

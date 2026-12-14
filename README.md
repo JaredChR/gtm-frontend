@@ -21,6 +21,9 @@ temas claro/oscuro, español/inglés y objetivo WCAG 2.2 AA.
   de subtareas; asociación de etiquetas a la tarea.
 - **Calendario**: vistas mensual y semanal con navegación, agenda del día
   seleccionado y enlaces al detalle.
+- **Fechas UTC**: inputs locales convertidos a ISO UTC (`Z`) al guardar y
+  presentados en la zona local del navegador; calendario y agenda calculan
+  límites locales convertidos a UTC (ver `docs/adr/0003-fechas-utc-cliente.md`).
 - **Recordatorios internos**: alta con fecha local convertida a UTC, listado de
   estados, marcado como leído y eliminación.
 - **Adjuntos privados**: subida con progreso de estado, descarga autenticada y

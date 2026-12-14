@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { formatLocalDate } from "@/lib/date-time";
 import { useLanguage } from "@/providers/language-provider";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
@@ -33,7 +34,8 @@ export function TaskList({
   onDelete,
   busy,
 }: TaskListProps) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const locale = lang === "en" ? "en-US" : "es-CR";
 
   const statusLabel = (status: Task["status"]) => {
     switch (status) {
@@ -89,7 +91,7 @@ export function TaskList({
               <Badge variant={statusVariant(task.status)}>{statusLabel(task.status)}</Badge>
               {task.dueDate ? (
                 <Badge variant="info">
-                  {t("taskDuePrefix")}: {task.dueDate.slice(0, 10)}
+                  {t("taskDuePrefix")}: {formatLocalDate(task.dueDate, locale)}
                 </Badge>
               ) : null}
             </div>
