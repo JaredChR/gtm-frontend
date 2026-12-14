@@ -52,6 +52,13 @@ export interface TaskFilters {
   prioridad?: TaskPriority;
 }
 
+export interface TareasEstadisticasApiDto {
+  pendientes: number;
+  completadas: number;
+  canceladas: number;
+  total: number;
+}
+
 export interface ActualizarTareaFormInput {
   titulo: string;
   descripcion: string | null;
@@ -130,6 +137,10 @@ export const taskService = {
       estado: input.estado,
       fechaVencimiento: input.fechaVencimiento,
     });
+  },
+
+  async getStats(): Promise<TareasEstadisticasApiDto> {
+    return apiClient<TareasEstadisticasApiDto>("/tareas/estadisticas");
   },
 
   async remove(taskId: string): Promise<void> {
