@@ -1,7 +1,7 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { useTheme } from "@/providers/theme-provider";
 import { cn } from "@/lib/cn";
 
@@ -9,13 +9,15 @@ interface ThemeToggleProps {
   className?: string;
 }
 
+const subscribeToHydration = () => () => {};
+
 export function ThemeToggle({ className }: ThemeToggleProps) {
   const { theme, toggleTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    subscribeToHydration,
+    () => true,
+    () => false,
+  );
 
   const isDark = mounted && theme === "dark";
   const ariaLabel = isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro";

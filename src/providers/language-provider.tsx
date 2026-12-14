@@ -529,6 +529,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY) as Language | null;
     if (stored === "es" || stored === "en") {
+      // Restaurar la preferencia tras hidratar evita divergencias con el HTML del servidor.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLangState(stored);
     }
   }, []);

@@ -33,6 +33,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const accessToken = authTokens.getAccessToken();
     if (accessToken) {
+      // La sesión vive en sessionStorage del navegador y solo puede restaurarse tras montar.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSessionState((current) => ({
         user: current.user,
         tokens: {
