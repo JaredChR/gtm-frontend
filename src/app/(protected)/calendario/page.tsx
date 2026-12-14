@@ -1,5 +1,5 @@
-import { CalendarOverviewContainer } from "@/features/calendar/containers/calendar-overview-container";
+import { CalendarPageContainer } from "@/features/calendar/containers/calendar-page-container";
 
 export default function CalendarPage() {
-  return <CalendarOverviewContainer />;
+  return <CalendarPageContainer />;
 }

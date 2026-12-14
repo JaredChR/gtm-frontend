@@ -1,44 +1,21 @@
 "use client";
 
-import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { CalendarPreview } from "../components/calendar-preview";
-import type { Task } from "@/types/task";
+import { calendarService } from "../lib/calendar-service";
 
 export function CalendarOverviewContainer() {
-  const tasks = useMemo<Task[]>(
-    () => [
-      {
-        id: "t1",
-        title: "Entrega sprint",
-        priority: "ALTA",
-        status: "EN_PROGRESO",
-        dueDate: "2025-11-14",
-      },
-      {
-        id: "t2",
-        title: "Revisión de adjuntos",
-        priority: "MEDIA",
-        status: "PENDIENTE",
-        dueDate: "2025-11-18",
-      },
-    ],
-    [],
-  );
+  const proximosQuery = useQuery({
+    queryKey: ["calendario", "proximos", 7],
+    queryFn: () => calendarService.listUpcoming(7),
+  });
 
   return (
-    <section className="space-y-4">
-      <div className="space-y-1">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-          Calendario
-        </p>
-        <h2 className="text-xl font-semibold text-slate-900">
-          Vista de vencimientos
-        </h2>
-        <p className="text-sm text-slate-600">
-          Integraremos aquí la vista mensual/semanal/día para HU-09 y HU-10.
-        </p>
-      </div>
-      <CalendarPreview tasks={tasks} />
-    </section>
+    <CalendarPreview
+      tasks={proximosQuery.data ?? []}
+      loading={proximosQuery.isPending}
+      error={proximosQuery.isError}
+      onRetry={() => proximosQuery.refetch()}
+    />
   );
 }
