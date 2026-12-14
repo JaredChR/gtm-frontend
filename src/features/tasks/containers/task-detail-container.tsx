@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AttachmentManagerContainer } from "@/features/attachments/containers/attachment-manager-container";
 import { labelService } from "@/features/labels/lib/label-service";
+import { TaskReminderPanel } from "@/features/reminders/components/task-reminder-panel";
 import { SubtaskChecklist } from "@/features/subtasks/components/subtask-checklist";
 import { subtaskService } from "@/features/subtasks/lib/subtask-service";
 import { useLanguage } from "@/providers/language-provider";
@@ -194,6 +195,7 @@ export function TaskDetailContainer({ taskId }: TaskDetailContainerProps) {
               />
             }
           />
+          <TaskReminderPanel taskId={taskId} />
           <AttachmentManagerContainer taskId={taskId} />
           <div className="flex flex-wrap gap-2">
             <Button

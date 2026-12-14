@@ -51,26 +51,6 @@ export function TaskDetail({ task, labelsEditor, subtasksSlot }: TaskDetailProps
       <CardContent className="space-y-4">
         {labelsEditor}
         {subtasksSlot}
-        <section className="space-y-2">
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">Recordatorios</h2>
-          <ul className="space-y-2">
-            {task.reminders?.length ? (
-              task.reminders.map((reminder) => (
-                <li
-                  key={reminder.id}
-                  className="flex items-center justify-between rounded-md border border-[var(--border)] px-3 py-2 text-sm"
-                >
-                  <span>{reminder.remindAt}</span>
-                  <Badge variant={reminder.channel === "EMAIL" ? "info" : "neutral"}>
-                    {reminder.channel === "EMAIL" ? "Correo" : "In-app"}
-                  </Badge>
-                </li>
-              ))
-            ) : (
-              <li className="text-sm text-[var(--text-secondary)]">Sin recordatorios aún.</li>
-            )}
-          </ul>
-        </section>
       </CardContent>
     </Card>
   );
