@@ -84,12 +84,12 @@ export default function OAuthCallbackPage() {
     const redirectUri = getRedirectUri(provider);
     const exchangeCode = async () => {
       try {
-        const response = await authService.oauthLogin({
+        const user = await authService.oauthLogin({
           provider: mapToApiProvider(provider),
           code,
           redirectUri,
         });
-        setSession({ user: response.user, tokens: response.tokens });
+        setSession(user);
         clearOAuthState(provider);
         setStatus("success");
         setMessage(t("authSuccess"));

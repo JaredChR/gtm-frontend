@@ -64,8 +64,8 @@ export function RegisterFormContainer() {
     try {
       const { confirmPassword: _confirmPassword, displayName, acceptTos: _acceptTos, ...rest } = values;
       const payload = { ...rest, nombreUsuario: displayName, turnstileToken };
-      const response = await authService.register(payload);
-      setSession({ user: response.user, tokens: response.tokens });
+      const user = await authService.register(payload);
+      setSession(user);
     } catch (err) {
       setError(
         err instanceof Error

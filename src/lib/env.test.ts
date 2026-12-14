@@ -8,7 +8,7 @@ describe("parseEnv", () => {
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.NEXT_PUBLIC_API_BASE_URL).toBe(
-        "http://localhost:2828/api/v1",
+        "http://localhost:2828/api/v2",
       );
       expect(result.data.NEXT_PUBLIC_GOOGLE_CLIENT_ID).toBe("");
       expect(result.data.NEXT_PUBLIC_GITHUB_CLIENT_ID).toBe("");

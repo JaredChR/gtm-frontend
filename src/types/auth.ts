@@ -1,19 +1,11 @@
 import { UserProfile } from "./user";
 
-export interface AuthTokens {
-  accessToken: string;
-  refreshToken?: string;
-  expiresAt?: string;
-}
-
+/**
+ * La sesión web v2 vive en cookies HttpOnly administradas por Spring.
+ * El navegador solo conserva el perfil visible, nunca tokens.
+ */
 export interface AuthSession {
   user: UserProfile | null;
-  tokens: AuthTokens | null;
-}
-
-export interface AuthResponse {
-  user: UserProfile;
-  tokens: AuthTokens;
 }
 
 export type OAuthProvider = "GOOGLE" | "GITHUB";
@@ -35,12 +27,4 @@ export interface RegisterRequest {
   password: string;
   nombreUsuario: string;
   turnstileToken: string;
-}
-
-export interface RefreshTokenRequest {
-  refreshToken: string;
-}
-
-export interface LogoutRequest {
-  refreshToken?: string;
 }

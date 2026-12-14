@@ -7,7 +7,7 @@ export const envSchema = z
     NEXT_PUBLIC_API_BASE_URL: z
       .string()
       .url()
-      .default("http://localhost:2828/api/v1"),
+      .default("http://localhost:2828/api/v2"),
     NEXT_PUBLIC_APP_ENV: z
       .enum(["development", "staging", "production"])
       .default("development"),

@@ -4,7 +4,6 @@ import OAuthCallbackPage from "./page";
 import { routes } from "@/config/routes";
 import { authService } from "@/features/auth/lib/auth-service";
 import { getStateStorageKey } from "@/features/auth/lib/oauth-providers";
-import { authTokens } from "@/lib/auth-tokens";
 import { renderWithProviders } from "@/test/test-utils";
 
 const replaceMock = vi.fn();
@@ -60,10 +59,10 @@ describe("OAuthCallbackPage", () => {
     sessionStorage.setItem(getStateStorageKey("google"), "state-123");
     searchParams = new URLSearchParams({ code: "auth-code", state: "state-123" });
     const oauthSpy = vi.spyOn(authService, "oauthLogin").mockResolvedValue({
-      user: { id: "1", email: "user@example.com", displayName: "Tester" },
-      tokens: { accessToken: "token-123", refreshToken: "refresh-456" },
+      id: "1",
+      email: "user@example.com",
+      displayName: "Tester",
     });
-    const persistSpy = vi.spyOn(authTokens, "persistTokens");
 
     renderWithProviders(<OAuthCallbackPage />);
 
@@ -75,7 +74,7 @@ describe("OAuthCallbackPage", () => {
       }),
     );
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(routes.protected.dashboard));
-    expect(persistSpy).toHaveBeenCalledWith({ accessToken: "token-123", refreshToken: "refresh-456" });
     expect(sessionStorage.getItem(getStateStorageKey("google"))).toBeNull();
+    expect(localStorage.getItem("gtm_access_token")).toBeNull();
   });
 });

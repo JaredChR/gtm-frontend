@@ -1,38 +1,78 @@
-import { apiClient } from "@/lib/api-client";
+import { ApiClientError, apiClient, clearCsrfToken } from "@/lib/api-client";
 import type {
-  AuthResponse,
   LoginRequest,
-  LogoutRequest,
-  RefreshTokenRequest,
   RegisterRequest,
   SocialLoginRequest,
 } from "@/types/auth";
+import type { UserProfile, UserRole } from "@/types/user";
+
+interface UsuarioDto {
+  id: number | string;
+  email: string;
+  nombreUsuario?: string | null;
+  zonaHoraria?: string | null;
+  activo?: boolean;
+  roles?: Array<{ nombreRol?: string } | string>;
+}
+
+function mapUsuario(dto: UsuarioDto): UserProfile {
+  const roles: UserRole[] = (dto.roles ?? [])
+    .map((rol) => (typeof rol === "string" ? rol : rol.nombreRol))
+    .filter((rol): rol is string => typeof rol === "string")
+    .map((rol) => rol.replace(/^ROLE_/, ""))
+    .filter((rol): rol is UserRole => rol === "USER" || rol === "ADMIN");
+
+  return {
+    id: String(dto.id),
+    email: dto.email,
+    displayName: dto.nombreUsuario || dto.email.split("@")[0],
+    timezone: dto.zonaHoraria ?? undefined,
+    roles: roles.length > 0 ? roles : ["USER"],
+  };
+}
 
 export const authService = {
-  login: (payload: LoginRequest) =>
-    apiClient<AuthResponse>("/auth/login", {
+  async login(payload: LoginRequest): Promise<UserProfile> {
+    const dto = await apiClient<UsuarioDto>("/auth/login", {
       method: "POST",
       body: payload,
-    }),
-  register: (payload: RegisterRequest) =>
-    apiClient<AuthResponse>("/auth/registro", {
+    });
+    return mapUsuario(dto);
+  },
+
+  async register(payload: RegisterRequest): Promise<UserProfile> {
+    await apiClient<UsuarioDto>("/auth/registro", {
       method: "POST",
       body: payload,
-    }),
-  oauthLogin: (payload: SocialLoginRequest) =>
-    apiClient<AuthResponse>("/auth/oauth/login", {
+    });
+    return authService.login({ email: payload.email, password: payload.password });
+  },
+
+  async oauthLogin(payload: SocialLoginRequest): Promise<UserProfile> {
+    const dto = await apiClient<UsuarioDto>("/auth/oauth/login", {
       method: "POST",
       body: payload,
-    }),
-  refresh: (payload: RefreshTokenRequest) =>
-    apiClient<AuthResponse>("/auth/refresh", {
-      method: "POST",
-      body: payload,
-    }),
-  logout: (payload: LogoutRequest) =>
-    apiClient<void>("/auth/logout", {
-      method: "POST",
-      body: payload,
-      auth: true,
-    }),
+    });
+    return mapUsuario(dto);
+  },
+
+  async getSession(): Promise<UserProfile | null> {
+    try {
+      const dto = await apiClient<UsuarioDto>("/auth/sesion", { method: "GET" });
+      return mapUsuario(dto);
+    } catch (error) {
+      if (error instanceof ApiClientError && error.status === 401) {
+        return null;
+      }
+      throw error;
+    }
+  },
+
+  async logout(): Promise<void> {
+    try {
+      await apiClient<void>("/auth/logout", { method: "POST" });
+    } finally {
+      clearCsrfToken();
+    }
+  },
 };
