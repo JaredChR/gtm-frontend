@@ -16,6 +16,7 @@ import { LoginFormValues, createLoginSchema } from "../lib/validators";
 import { AuthCard } from "../components/auth-card";
 import { authService } from "../lib/auth-service";
 import { OAuthButtons } from "../components/oauth-buttons";
+import { hasConfiguredOAuthProviders } from "../lib/oauth-providers";
 
 export function LoginFormContainer() {
   const { t } = useLanguage();
@@ -77,7 +78,9 @@ export function LoginFormContainer() {
             oauthError: t("authOauthError"),
           }}
         />
-        <AuthDivider label={t("authOrLoginWith")} />
+        {hasConfiguredOAuthProviders() ? (
+          <AuthDivider label={t("authOrLoginWith")} />
+        ) : null}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           <div className="space-y-2">
             <label className="block text-sm font-medium text-[var(--text-primary)]" htmlFor="email">

@@ -34,6 +34,14 @@ export function getProviderLabel(provider: OAuthProviderKey): string {
   return oauthProviders[provider].label;
 }
 
+export function isOAuthConfigured(provider: OAuthProviderKey): boolean {
+  return Boolean(oauthProviders[provider].clientId);
+}
+
+export function hasConfiguredOAuthProviders(): boolean {
+  return isOAuthConfigured("google") || isOAuthConfigured("github");
+}
+
 export function mapToApiProvider(provider: OAuthProviderKey): OAuthProvider {
   return provider === "google" ? "GOOGLE" : "GITHUB";
 }
