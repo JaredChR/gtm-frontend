@@ -75,6 +75,8 @@ desde una sesión autenticada.
 | `pnpm lint` | ESLint |
 | `pnpm exec tsc --noEmit` | Verificación de tipos |
 | `pnpm test` | Vitest + Testing Library |
+| `pnpm test:e2e` | Playwright contra una pila ya levantada (`E2E_BASE_URL`/`E2E_API_URL`) |
+| `pnpm test:e2e:stack` | Levanta la demo aislada con Docker Compose y ejecuta Playwright |
 | `pnpm build` | Build de producción |
 | `pnpm start` | Servidor de producción tras el build |
 
@@ -127,7 +129,35 @@ pnpm build
 Las pruebas cubren el cliente HTTP (cookies, CSRF, refresh, descarga binaria),
 adaptadores de cada feature, formularios de autenticación/recuperación,
 cabeceras de seguridad y flujos de UI principales. El CI de GitHub Actions
-ejecuta lint, typecheck, tests y build.
+ejecuta lint, typecheck, tests, build y, en un workflow separado, los E2E de
+Playwright contra la demo integrada.
+
+### E2E con Playwright (`GTM-QA-004`)
+
+Los recorridos E2E cubren login/protección de rutas, cookies HttpOnly,
+revocación de sesión, preferencias ES/EN y tema, tareas con etiquetas,
+subtareas, recordatorios, calendario, aislamiento entre cuentas, perfil,
+cambio de contraseña y eliminación de cuenta.
+
+Requisitos: Docker, pnpm y el repositorio hermano `../gtm-api` con
+`docker-compose.yml` y `docker-compose.demo.yml`, además de
+`pnpm exec playwright install chromium`.
+
+```powershell
+pnpm test:e2e:stack
+```
+
+- El script crea un proyecto Compose efímero (`gtm-e2e-<pid>`), usa puertos
+  `3000/2828/3307/8025` (sobrescribibles con `E2E_FRONTEND_PORT`,
+  `E2E_API_PORT`, `E2E_MYSQL_PORT`, `E2E_MAILPIT_PORT`), desactiva Turnstile y
+  límites de autenticación mediante `e2e/docker-compose.e2e.yml`, ejecuta
+  Playwright con zona horaria `America/Costa_Rica` y elimina sus contenedores
+  y volúmenes propios al terminar.
+- Para ejecutar solo Playwright contra una pila ya disponible:
+  `E2E_BASE_URL=http://localhost:3000 E2E_API_URL=http://localhost:2828/api/v2 pnpm test:e2e`
+  (en PowerShell: `$env:E2E_BASE_URL=...`).
+- Los usuarios de prueba se crean por API con correos únicos; la suite no usa
+  credenciales reales ni datos productivos.
 
 ## Documentación relacionada
 

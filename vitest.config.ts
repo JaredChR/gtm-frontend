@@ -8,6 +8,7 @@ export default defineConfig({
     globals: true,
     css: true,
     pool: "threads",
+    exclude: ["node_modules/**", ".next/**", "e2e/**"],
   },
   resolve: {
     alias: {

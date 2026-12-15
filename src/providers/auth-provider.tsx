@@ -36,10 +36,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     authService
       .getSession()
       .then((user) => {
-        if (active) setSessionState({ user });
+        if (active) {
+          setSessionState((current) => (current.user ? current : { user }));
+        }
       })
       .catch(() => {
-        if (active) setSessionState(defaultSession);
+        if (active) {
+          setSessionState((current) => (current.user ? current : defaultSession));
+        }
       })
       .finally(() => {
         if (active) setIsLoading(false);

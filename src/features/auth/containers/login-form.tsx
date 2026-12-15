@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { routes } from "@/config/routes";
 import { translateApiError } from "@/lib/translate-api-error";
 import { useAuth } from "@/providers/auth-provider";
@@ -15,12 +16,14 @@ import { AuthDivider } from "../components/auth-divider";
 import { LoginFormValues, createLoginSchema } from "../lib/validators";
 import { AuthCard } from "../components/auth-card";
 import { authService } from "../lib/auth-service";
+import { resolvePostLoginRedirect } from "../lib/post-login-redirect";
 import { OAuthButtons } from "../components/oauth-buttons";
 import { hasConfiguredOAuthProviders } from "../lib/oauth-providers";
 
 export function LoginFormContainer() {
   const { t } = useLanguage();
   const { setSession } = useAuth();
+  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
 
   const loginSchema = useMemo(
@@ -49,6 +52,7 @@ export function LoginFormContainer() {
     try {
       const user = await authService.login(values);
       setSession(user);
+      router.replace(resolvePostLoginRedirect(window.location.search));
     } catch (err) {
       setError(
         err instanceof Error

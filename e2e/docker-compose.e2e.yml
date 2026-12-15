@@ -1,0 +1,9 @@
+# Overlay solo para la suite Playwright local/CI.
+# Desactiva Turnstile y los límites de autenticación para pruebas deterministas.
+services:
+  api:
+    environment:
+      TURNSTILE_ENABLED: "false"
+      TURNSTILE_SECRET_KEY: ""
+      RATE_LIMIT_ENABLED: "false"
+      REMINDERS_ENABLED: "false"
