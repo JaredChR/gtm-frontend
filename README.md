@@ -182,6 +182,7 @@ con cifras, objetivos, hallazgos y limitaciones; requiere el repositorio hermano
 
 - Contrato de API v2 (repositorio backend): `gtm-api/docs/api/v2-contract.md`.
 - Decisiones de arquitectura: [`docs/adr/`](docs/adr/).
+- Matriz de regresión de seguridad (`GTM-QA-007`): [`docs/security/regression-matrix.md`](docs/security/regression-matrix.md).
 - Licencia MIT: [LICENSE](./LICENSE).
 
 ## Licencia
