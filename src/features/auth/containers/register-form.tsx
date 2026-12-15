@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMemo, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { routes } from "@/config/routes";
 import { translateApiError } from "@/lib/translate-api-error";
 import { useAuth } from "@/providers/auth-provider";
@@ -15,6 +16,7 @@ import { AuthDivider } from "../components/auth-divider";
 import { RegisterFormValues, createRegisterSchema } from "../lib/validators";
 import { AuthCard } from "../components/auth-card";
 import { authService } from "../lib/auth-service";
+import { resolvePostLoginRedirect } from "../lib/post-login-redirect";
 import { OAuthButtons } from "../components/oauth-buttons";
 import { hasConfiguredOAuthProviders } from "../lib/oauth-providers";
 import { CloudflareTurnstile } from "@/shared/components/cloudflare-turnstile";
@@ -23,6 +25,7 @@ import { env } from "@/lib/env";
 export function RegisterFormContainer() {
   const { t } = useLanguage();
   const { setSession } = useAuth();
+  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
 
@@ -66,6 +69,7 @@ export function RegisterFormContainer() {
       const payload = { ...rest, nombreUsuario: displayName, turnstileToken };
       const user = await authService.register(payload);
       setSession(user);
+      router.replace(resolvePostLoginRedirect(window.location.search));
     } catch (err) {
       setError(
         err instanceof Error

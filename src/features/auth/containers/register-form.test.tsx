@@ -6,6 +6,12 @@ import { authService } from "../lib/auth-service";
 import { renderWithProviders } from "@/test/test-utils";
 import { useEffect } from "react";
 
+const replaceMock = vi.hoisted(() => vi.fn());
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: replaceMock, push: vi.fn() }),
+}));
+
 // Mock Turnstile component to auto-verify
 vi.mock("@/shared/components/cloudflare-turnstile", () => ({
   CloudflareTurnstile: ({ onVerify }: { onVerify: (token: string) => void }) => {
@@ -75,6 +81,7 @@ describe("RegisterFormContainer", () => {
     );
     expect(sessionStorage.length).toBe(0);
     expect(localStorage.getItem("gtm_access_token")).toBeNull();
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/dashboard"));
   });
 
   it("muestra mensaje generico cuando el servicio devuelve un error inesperado", async () => {
