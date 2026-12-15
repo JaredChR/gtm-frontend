@@ -1,0 +1,44 @@
+# Validación de release frontend (`GTM-QA-008`)
+
+- Fecha: 2026-12-15
+- Estado: **candidato no aprobado todavía**; depende de la verificación manual de
+  accesibilidad y de acciones externas del backend/propietario.
+
+## Evidencia automatizada
+
+| Comprobación | Resultado de referencia |
+|---|---|
+| `pnpm lint` | 0 errores (5 warnings preexistentes) |
+| `pnpm exec tsc --noEmit` | OK |
+| `pnpm test` | 20 archivos / 66 pruebas OK |
+| `pnpm build` | Build standalone Next.js OK |
+| `pnpm test:e2e:stack` | 11/11 pruebas E2E, seguridad y axe WCAG 2.2 AA OK |
+| `pnpm test:perf:stack` | Baseline reproducible API/SQL/Web Vitals; ver `docs/testing/performance-baseline.md` |
+| `hadolint` sobre Dockerfile | OK con imagen fijada por digest |
+| Workflows CI/E2E | Lint, tipos, unitarias, build, hadolint, Playwright y accesibilidad en GitHub Actions |
+
+## Pendientes para aprobar el candidato
+
+1. Completar verificación manual `GTM-QA-006` (NVDA, zoom 200 %, móvil real y
+   revisión de lector de pantalla); ver `docs/testing/accessibility-audit.md`.
+2. Confirmar en backend `GTM-SEC-001` (revocación de credenciales históricas y
+   retirada del artefacto público) y la configuración remota de protección de
+   rama/checks.
+3. Validar despliegue real con HTTPS, `COOKIE_SECURE=true`, Turnstile real y
+   variables públicas del entorno; la demo local no sustituye esa comprobación.
+4. No se publicó tag/release ni imagen en registro externo.
+
+## Repetición antes de etiquetar
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm lint
+pnpm exec tsc --noEmit
+pnpm test
+pnpm build
+pnpm test:e2e:stack
+```
+
+Requiere el repositorio hermano `../gtm-api` actualizado en `main`, Docker,
+Chromium de Playwright y completes la lista manual de accesibilidad antes de
+aprobar el candidato.
