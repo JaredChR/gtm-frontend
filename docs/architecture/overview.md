@@ -167,8 +167,10 @@ sequenceDiagram
 
 La imagen Docker usa salida `standalone`, usuario no root y healthcheck en
 `/api/health`. `pnpm test:e2e:stack` y `pnpm test:perf:stack` levantan una
-pila efímera con el repositorio hermano. El procedimiento de release y los
-bloqueos conocidos están en `docs/operations/release-validation.md`.
+pila efímera con el repositorio hermano. La guía productiva de referencia (no
+desplegada) está en `docs/operations/production-deployment.md`; el
+procedimiento de release y los bloqueos conocidos están en
+`docs/operations/release-validation.md`.
 
 ## 7. Decisiones de arquitectura
 

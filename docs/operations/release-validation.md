@@ -26,6 +26,9 @@
    rama/checks.
 3. Validar despliegue real con HTTPS, `COOKIE_SECURE=true`, Turnstile real y
    variables públicas del entorno; la demo local no sustituye esa comprobación.
+   La configuración de referencia está preparada en
+   `docs/operations/production-deployment.md` (`GTM-INFRA-008`), pendiente de
+   proveedor y autorización (`GTM-INFRA-009`).
 4. No se publicó tag/release ni imagen en registro externo.
 
 ## Repetición antes de etiquetar
