@@ -1,0 +1,41 @@
+name: Propuesta de mejora
+description: Propón una funcionalidad o mejora para GTM Frontend.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Problema o necesidad
+      description: Qué necesidad de usuario resuelve la propuesta.
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Solución propuesta
+      description: Comportamiento esperado, pantallas o cambios de contrato si aplica.
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas consideradas
+    validations:
+      required: false
+  - type: textarea
+    id: accesibilidad
+    attributes:
+      label: Accesibilidad, i18n y temas
+      description: Impacto en WCAG 2.2 AA, ES/EN, tema claro/oscuro y móvil.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Comprobaciones
+      options:
+        - label: Revisé que la propuesta no incluye secretos ni datos personales.
+          required: true
+        - label: La propuesta respeta el alcance aprobado del proyecto.
+          required: true
