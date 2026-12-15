@@ -185,6 +185,7 @@ con cifras, objetivos, hallazgos y limitaciones; requiere el repositorio hermano
 - Matriz de regresión de seguridad (`GTM-QA-007`): [`docs/security/regression-matrix.md`](docs/security/regression-matrix.md).
 - Cadena de suministro, acciones e imágenes fijadas (`GTM-DEP-007`): [`docs/operations/supply-chain.md`](docs/operations/supply-chain.md).
 - Revisión de herramientas frontend (`GTM-DEP-006`): [`docs/operations/tooling.md`](docs/operations/tooling.md).
+- Validación de release (`GTM-QA-008`): [`docs/operations/release-validation.md`](docs/operations/release-validation.md).
 - Licencia MIT: [LICENSE](./LICENSE).
 
 ## Licencia
