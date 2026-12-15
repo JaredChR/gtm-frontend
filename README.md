@@ -181,12 +181,20 @@ con cifras, objetivos, hallazgos y limitaciones; requiere el repositorio hermano
 ## Documentación relacionada
 
 - Contrato de API v2 (repositorio backend): `gtm-api/docs/api/v2-contract.md`.
-- Decisiones de arquitectura: [`docs/adr/`](docs/adr/).
+- Arquitectura, rutas y secuencias (`GTM-OSS-004`): [`docs/architecture/overview.md`](docs/architecture/overview.md).
+- Decisiones de arquitectura: [`docs/adr/`](docs/adr/) ([índice de ADR](docs/adr/README.md)).
 - Matriz de regresión de seguridad (`GTM-QA-007`): [`docs/security/regression-matrix.md`](docs/security/regression-matrix.md).
 - Cadena de suministro, acciones e imágenes fijadas (`GTM-DEP-007`): [`docs/operations/supply-chain.md`](docs/operations/supply-chain.md).
 - Revisión de herramientas frontend (`GTM-DEP-006`): [`docs/operations/tooling.md`](docs/operations/tooling.md).
 - Validación de release (`GTM-QA-008`): [`docs/operations/release-validation.md`](docs/operations/release-validation.md).
 - Licencia MIT: [LICENSE](./LICENSE).
+
+## Contribución y gobernanza
+
+- Guía de contribución: [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- Código de conducta: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
+- Política de seguridad: [`SECURITY.md`](SECURITY.md)
+- Guía para agentes de desarrollo: [`AGENTS.md`](AGENTS.md)
 
 ## Licencia
 
