@@ -1,10 +1,11 @@
-# Cadena de suministro y reproducibilidad (`GTM-DEP-007`)
+# Cadena de suministro y reproducibilidad (`GTM-DEP-007` / `GTM-DEVOPS-003`)
 
 - Fecha: 2026-12-15
 - Decisión: fijar acciones de GitHub por SHA completo y bases de contenedor por
-  digest; Dependabot cubre `npm`, `docker` y `github-actions`.
+  digest; Dependabot cubre `npm`, `docker` y `github-actions`; incorporar
+  controles automáticos de seguridad en CI (`GTM-DEVOPS-003`).
 
-## Acciones fijadas (`ci.yml` y `e2e.yml`)
+## Acciones fijadas
 
 | Acción | Referencia fijada | Versión legible |
 |---|---|---|
@@ -12,6 +13,9 @@
 | `pnpm/action-setup` | `b906affcce14559ad1aafd4ab0e942779e9f58b1` | v4 |
 | `actions/setup-node` | `49933ea5288caeca8642d1e84afbd3f7d6820020` | v4 |
 | `actions/upload-artifact` | `ea165f8d65b6e75b540449e92b4886f43607fa02` | v4 |
+| `github/codeql-action/init`, `analyze`, `upload-sarif` | `536ab0cf61cdc964bbc218ac93b5274e7c297b2c` | v4.39.7 |
+| `actions/dependency-review-action` | `bbc44d14a204704ccc493733616cd1e93a0321ec` | v5.0.1 |
+| `aquasecurity/trivy-action` | `ed142fd0673e97e23eac54620cfb913e5ce36c25` | v0.36.0 (Trivy v0.77.0 fijado en `security.yml`) |
 
 ## Imágenes fijadas
 
@@ -24,17 +28,68 @@
 `ci.yml` valida el Dockerfile con `hadolint` fijado; `e2e.yml` construye la
 imagen del frontend dentro de la pila Compose efímera.
 
+### Endurecimiento del runtime (`GTM-DEVOPS-003`)
+
+- La etapa runtime elimina `npm`, `npx`, `corepack` y `yarn` (el servidor
+  standalone solo necesita `node server.js`). Esto elimina 22 alertas HIGH de
+  `tar` 7.5.22 empaquetado en npm dentro de la imagen base y reduce la
+  superficie de ataque del contenedor.
+- Se conservan usuario no root `nextjs`, healthcheck `/api/health`, salida
+  standalone y el digest fijado de `node:24-alpine`.
+- Verificación local con Trivy v0.77.0 sobre la imagen reconstruida
+  `gtm-frontend:devsec-test`: **0 vulnerabilidades HIGH/CRITICAL corregibles**.
+  El escaneo FS local de `pnpm-lock.yaml` también da 0 HIGH/CRITICAL.
+
+## Controles de seguridad en CI (`GTM-DEVOPS-003`)
+
+| Workflow / job | Disparadores | Permisos del job | Qué hace |
+|---|---|---|---|
+| `codeql.yml` / `analyze` | push `main`, PR, cron semanal, manual | `actions: read`, `contents: read`, `packages: read`, `security-events: write` | CodeQL `javascript-typescript` (`build-mode: none`) y SARIF a Code Scanning |
+| `security.yml` / `dependency-review` | solo PR | `contents: read`, `pull-requests: write` | Comprueba disponibilidad de Dependency Graph; si está activo ejecuta Dependency Review (`fail-on-severity: high`, resumen en fallo) |
+| `security.yml` / `trivy-fs-sbom` | push `main`, PR, cron semanal, manual | `contents: read`, `security-events: write` | Escanea FS (vuln CRITICAL/HIGH corregibles), sube SARIF `trivy-fs` y genera SBOM CycloneDX `sbom-web-fs` (artefacto 30 días) |
+| `security.yml` / `trivy-image-sbom` | push `main`, PR, cron semanal, manual | `contents: read`, `security-events: write` | Construye la imagen, escanea vuln CRITICAL/HIGH corregibles, sube SARIF `trivy-image` y genera SBOM CycloneDX `sbom-web-image` (artefacto 30 días) |
+
+- El workflow declara `permissions: contents: read` por defecto; la escritura
+  de eventos de seguridad solo se concede a los jobs de escaneo.
+- Los escaneos Trivy usan `scanners: vuln`, `ignore-unfixed: true`,
+  `limit-severities-for-sarif: true` y `exit-code: "1"`, por lo que bloquean
+  el job si aparecen vulnerabilidades HIGH/CRITICAL con parche disponible.
+- Evidencia de PR #50 (rama `security/gtm-devops-003-security-controls`):
+  `Analyze (javascript-typescript)` pass, `trivy-fs-sbom` pass,
+  `trivy-image-sbom` pass, `lint-typecheck-test-build` pass, `e2e-playwright`
+  pass; artefactos `sbom-web-fs` (6 440 B) y `sbom-web-image` (4 805 B).
+  `dependency-review` termina en pass con aviso porque Dependency Graph
+  devuelve HTTP 404 en el repositorio (ver bloqueos).
+
 ## Procedimiento de actualización
 
 1. Revisar notas de versión y compatibilidad con Node 24/pnpm 12/runners.
 2. Resolver SHA/digest nuevo con `git ls-remote` o
    `docker buildx imagetools inspect`.
 3. Actualizar workflow/Dockerfile conservando el comentario de versión.
-4. Ejecutar `pnpm lint`, `tsc`, `test`, `build` y `pnpm test:e2e:stack`.
+4. Ejecutar `pnpm lint`, `tsc`, `test`, `build` y `pnpm test:e2e:stack`;
+   verificar los checks `CodeQL` y `Security` en el PR.
 5. Dependabot semanal propone cambios; las actualizaciones mayores requieren
    validación explícita.
 
-## Limitaciones residuales
+## Bloqueos externos y limitaciones residuales
 
-- Escaneo automático de vulnerabilidades de imagen/SBOM en CI pendiente de las
-  tareas de seguridad/DevOps/release.
+- **Dependency Graph / Dependency Review deshabilitado en GitHub** (HTTP 404
+  en `/dependency-graph/sbom` y 403 en `/dependency-graph/compare` en ambos
+  repositorios). El job detecta la indisponibilidad, emite un aviso y omite la
+  acción para no romper los PRs; se activará automáticamente cuando el
+  propietario habilite Dependency Graph/Dependency Review en los ajustes del
+  repositorio. Requiere configuración remota y autorización (`GTM-DEVOPS-004`).
+- **Protección remota de `main`, checks obligatorios y evaluación de alertas**
+  (Code Scanning/Dependabot security updates, actualmente `disabled`):
+  requieren configuración remota no realizada. Secret scanning y push
+  protection sí están habilitados por GitHub; los patrones no proveedor y
+  validity checks están deshabilitados. No se modificó ninguna configuración
+  remota.
+- **SBOM**: se generan como artefactos temporales del workflow (retención 30
+  días); no se firman ni publican como assets de release. La procedencia,
+  atestaciones y publicación de artefactos corresponden a `GTM-DEVOPS-006`,
+  que depende de la aprobación de `GTM-QA-008` y de autorización expresa.
+- **Release**: el candidato sigue sin aprobar por `GTM-QA-006` manual,
+  `GTM-SEC-001` en backend, configuración remota y definición de despliegue;
+  no se publicó tag, release ni imagen en registro externo.
