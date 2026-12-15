@@ -78,6 +78,7 @@ desde una sesión autenticada.
 | `pnpm test:e2e` | Playwright contra una pila ya levantada (`E2E_BASE_URL`/`E2E_API_URL`) |
 | `pnpm test:e2e:stack` | Levanta la demo aislada con Docker Compose y ejecuta Playwright |
 | `pnpm test:perf:stack` | Levanta la demo aislada, carga fixtures sintéticos y genera el baseline de rendimiento (API, SQL, Web Vitals) |
+| `pnpm capture:evidence` | Levanta la demo aislada con datos sintéticos y genera capturas y video en `docs/presentation/` (`GTM-DOC-001`) |
 | `pnpm build` | Build de producción |
 | `pnpm start` | Servidor de producción tras el build |
 
@@ -188,6 +189,7 @@ con cifras, objetivos, hallazgos y limitaciones; requiere el repositorio hermano
 - Revisión de herramientas frontend (`GTM-DEP-006`): [`docs/operations/tooling.md`](docs/operations/tooling.md).
 - Validación de release (`GTM-QA-008`): [`docs/operations/release-validation.md`](docs/operations/release-validation.md).
 - Despliegue productivo de referencia (`GTM-INFRA-008`): [`docs/operations/production-deployment.md`](docs/operations/production-deployment.md).
+- Evidencia visual con datos sintéticos (`GTM-DOC-001`): [`docs/presentation/evidence.md`](docs/presentation/evidence.md).
 - Licencia MIT: [LICENSE](./LICENSE).
 
 ## Contribución y gobernanza
