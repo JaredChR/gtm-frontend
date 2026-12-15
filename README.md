@@ -77,6 +77,7 @@ desde una sesión autenticada.
 | `pnpm test` | Vitest + Testing Library |
 | `pnpm test:e2e` | Playwright contra una pila ya levantada (`E2E_BASE_URL`/`E2E_API_URL`) |
 | `pnpm test:e2e:stack` | Levanta la demo aislada con Docker Compose y ejecuta Playwright |
+| `pnpm test:perf:stack` | Levanta la demo aislada, carga fixtures sintéticos y genera el baseline de rendimiento (API, SQL, Web Vitals) |
 | `pnpm build` | Build de producción |
 | `pnpm start` | Servidor de producción tras el build |
 
@@ -162,6 +163,20 @@ pnpm test:e2e:stack
   claro/oscuro, reflow a 320 px, enlace de salto, foco visible, errores
   asociados y movimiento reducido. Evidencia y verificación manual pendiente en
   `docs/testing/accessibility-audit.md`.
+
+### Baseline de rendimiento (`GTM-QA-005`)
+
+```powershell
+pnpm test:perf:stack
+```
+
+El script `scripts/perf-baseline.mjs` crea un proyecto Compose efímero, siembra
+100 usuarios y 100 tareas por usuario mediante SQL, registra hardware/versiones,
+mide p50/p95/p99 de listado/detalle/escritura con concurrencia 10, cuenta
+sentencias de datos por solicitud con `mysql.general_log` y mide TTFB/FCP/LCP/CLS
+en Chromium headless. Genera [`docs/testing/performance-baseline.md`](docs/testing/performance-baseline.md)
+con cifras, objetivos, hallazgos y limitaciones; requiere el repositorio hermano
+`../gtm-api` y Docker.
 
 ## Documentación relacionada
 

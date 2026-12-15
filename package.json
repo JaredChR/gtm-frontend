@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:e2e:stack": "node scripts/e2e-stack.mjs"
+    "test:e2e:stack": "node scripts/e2e-stack.mjs",
+    "test:perf:stack": "node scripts/perf-baseline.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
