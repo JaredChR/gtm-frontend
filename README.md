@@ -184,6 +184,7 @@ con cifras, objetivos, hallazgos y limitaciones; requiere el repositorio hermano
 - Decisiones de arquitectura: [`docs/adr/`](docs/adr/).
 - Matriz de regresión de seguridad (`GTM-QA-007`): [`docs/security/regression-matrix.md`](docs/security/regression-matrix.md).
 - Cadena de suministro, acciones e imágenes fijadas (`GTM-DEP-007`): [`docs/operations/supply-chain.md`](docs/operations/supply-chain.md).
+- Revisión de herramientas frontend (`GTM-DEP-006`): [`docs/operations/tooling.md`](docs/operations/tooling.md).
 - Licencia MIT: [LICENSE](./LICENSE).
 
 ## Licencia
