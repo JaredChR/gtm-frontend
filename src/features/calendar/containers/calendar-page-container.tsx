@@ -71,7 +71,7 @@ export function CalendarPageContainer() {
 
   const goToday = () => {
     const now = new Date();
-    setCursor(startOfMonth(now));
+    setCursor(view === "week" ? startOfWeek(now) : startOfMonth(now));
     setSelectedDate(formatDateKey(now));
   };
 
