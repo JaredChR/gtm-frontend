@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* El tema se controla con data-theme para respetar la preferencia guardada. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /*
  * Identidad «Agenda de estudio».
  * Tokens semánticos compartidos por tema claro y oscuro.

@@ -135,7 +135,7 @@ export default function HomePage() {
               <CardContent className="space-y-5 p-6">
                 <div className="flex items-center justify-between">
                   <div className="space-y-1">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-orange-600 dark:text-orange-400">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-strong)]">
                       {t("heroCardTitle")}
                     </p>
                     <p className="text-lg font-bold text-[var(--text-primary)]">{t("heroCardDay")}</p>
@@ -158,7 +158,7 @@ export default function HomePage() {
                         <p className="text-sm font-semibold text-[var(--text-primary)]">{task.title}</p>
                         <p className="text-xs text-[var(--text-muted)]">{task.tag}</p>
                       </div>
-                      <span className="text-xs font-semibold text-orange-600 dark:text-orange-400">{task.time}</span>
+                      <span className="text-xs font-semibold text-[var(--accent-strong)]">{task.time}</span>
                     </div>
                   ))}
                 </div>
@@ -277,7 +277,7 @@ export default function HomePage() {
           <Card className="relative overflow-hidden border-[var(--border)] bg-[var(--card)] shadow-lg shadow-[var(--glow)]">
             <CardContent className="space-y-4 p-6">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold text-orange-600 dark:text-orange-400">{t("planStudentName")}</p>
+                <p className="text-sm font-semibold text-[var(--accent-strong)]">{t("planStudentName")}</p>
                 <span className="rounded-full bg-emerald-700 px-3 py-1 text-xs font-semibold text-white">
                   {t("planStudentBadge")}
                 </span>
@@ -317,8 +317,8 @@ export default function HomePage() {
           <Card className="relative overflow-hidden border-2 border-orange-500 bg-[var(--card)] shadow-xl shadow-[var(--glow)]">
             <CardContent className="space-y-4 p-6">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold text-orange-600 dark:text-orange-400">{t("planContributorName")}</p>
-                <span className="rounded-full bg-orange-500 px-3 py-1 text-xs font-semibold text-white">
+                <p className="text-sm font-semibold text-[var(--accent-strong)]">{t("planContributorName")}</p>
+                <span className="rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-semibold text-white">
                   {t("planContributorBadge")}
                 </span>
               </div>
@@ -343,7 +343,7 @@ export default function HomePage() {
                   {t("planContributorFeature3")}
                 </li>
                 <li className="flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-orange-500" />
+                  <Zap className="h-4 w-4 text-[var(--accent-strong)]" />
                   <span className="font-medium">{t("planContributorFeature4Coming")}</span> {t("planContributorFeature4")}
                 </li>
               </ul>
@@ -395,7 +395,7 @@ export default function HomePage() {
       </section>
 
       <section className="rounded-3xl border border-[var(--border)] bg-[var(--card)] px-8 py-10 text-center shadow-lg shadow-[var(--glow)] transition hover:-translate-y-1">
-        <GraduationCap className="mx-auto h-12 w-12 text-orange-500" />
+        <GraduationCap className="mx-auto h-12 w-12 text-[var(--accent-strong)]" />
         <h3 className="mt-4 text-2xl font-bold text-[var(--text-primary)]">
           {t("ctaTitle")}
         </h3>

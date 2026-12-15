@@ -114,10 +114,18 @@ export function RegisterFormContainer() {
               id="displayName" 
               autoComplete="username"
               placeholder={t("authUsernamePlaceholder")}
+              aria-invalid={errors.displayName ? true : undefined}
+              aria-describedby={errors.displayName ? "register-display-name-error" : undefined}
               {...register("displayName")} 
             />
             {errors.displayName ? (
-              <p className="text-sm font-medium text-red-500 dark:text-red-400">{errors.displayName.message}</p>
+              <p
+                id="register-display-name-error"
+                role="alert"
+                className="text-sm font-medium text-red-500 dark:text-red-400"
+              >
+                {errors.displayName.message}
+              </p>
             ) : null}
           </div>
           <div className="space-y-1">
@@ -129,10 +137,18 @@ export function RegisterFormContainer() {
               type="email" 
               autoComplete="email" 
               placeholder={t("authEmailPlaceholder")}
+              aria-invalid={errors.email ? true : undefined}
+              aria-describedby={errors.email ? "register-email-error" : undefined}
               {...register("email")} 
             />
             {errors.email ? (
-              <p className="text-sm font-medium text-red-500 dark:text-red-400">{errors.email.message}</p>
+              <p
+                id="register-email-error"
+                role="alert"
+                className="text-sm font-medium text-red-500 dark:text-red-400"
+              >
+                {errors.email.message}
+              </p>
             ) : null}
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -147,10 +163,18 @@ export function RegisterFormContainer() {
                 id="password"
                 autoComplete="new-password"
                 placeholder={t("authPasswordPlaceholder")}
+                aria-invalid={errors.password ? true : undefined}
+                aria-describedby={errors.password ? "register-password-error" : undefined}
                 {...register("password")}
               />
               {errors.password ? (
-                <p className="text-sm font-medium text-red-500 dark:text-red-400">{errors.password.message}</p>
+                <p
+                  id="register-password-error"
+                  role="alert"
+                  className="text-sm font-medium text-red-500 dark:text-red-400"
+                >
+                  {errors.password.message}
+                </p>
               ) : null}
             </div>
             <div className="space-y-1">
@@ -164,10 +188,16 @@ export function RegisterFormContainer() {
                 id="confirmPassword"
                 autoComplete="new-password"
                 placeholder={t("authConfirmPasswordPlaceholder")}
+                aria-invalid={errors.confirmPassword ? true : undefined}
+                aria-describedby={errors.confirmPassword ? "register-confirm-password-error" : undefined}
                 {...register("confirmPassword")}
               />
               {errors.confirmPassword ? (
-                <p className="text-sm font-medium text-red-500 dark:text-red-400">
+                <p
+                  id="register-confirm-password-error"
+                  role="alert"
+                  className="text-sm font-medium text-red-500 dark:text-red-400"
+                >
                   {errors.confirmPassword.message}
                 </p>
               ) : null}
@@ -198,6 +228,8 @@ export function RegisterFormContainer() {
                     type="checkbox"
                     checked={field.value}
                     onChange={field.onChange}
+                    aria-invalid={errors.acceptTos ? true : undefined}
+                    aria-describedby={errors.acceptTos ? "register-tos-error" : undefined}
                     className="mt-0.5 h-4 w-4 rounded border-[var(--border)] bg-[var(--card)] text-[var(--accent)] focus:ring-[var(--accent)] focus:ring-offset-0"
                     style={{ accentColor: "var(--accent)" }}
                   />
@@ -215,7 +247,13 @@ export function RegisterFormContainer() {
               )}
             />
             {errors.acceptTos ? (
-              <p className="text-sm font-medium text-red-500 dark:text-red-400">{errors.acceptTos.message}</p>
+              <p
+                id="register-tos-error"
+                role="alert"
+                className="text-sm font-medium text-red-500 dark:text-red-400"
+              >
+                {errors.acceptTos.message}
+              </p>
             ) : null}
           </div>
 
@@ -224,7 +262,7 @@ export function RegisterFormContainer() {
           </Button>
         </form>
         {error ? (
-          <div className="rounded-md bg-red-50 p-3 dark:bg-red-900/20">
+          <div role="alert" className="rounded-md bg-red-50 p-3 dark:bg-red-900/20">
             <p className="text-sm font-medium text-red-600 dark:text-red-400">{error}</p>
           </div>
         ) : null}

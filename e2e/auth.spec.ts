@@ -58,18 +58,18 @@ test.describe("Autenticación y sesión web", () => {
     const user = await registerTestUser("prefs");
     await loginThroughUi(page, user);
 
-    await page.getByRole("button", { name: "EN" }).click();
+    await page.getByRole("button", { name: "English EN", exact: true }).click();
     await expect(page.getByRole("link", { name: "Tasks", exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Today's summary" })).toBeVisible();
 
-    const toggle = page.getByRole("button", { name: "Cambiar a modo oscuro" });
+    const toggle = page.getByRole("button", { name: "Switch to dark mode" });
     await toggle.click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
     await page.reload();
     await expect(page.getByRole("link", { name: "Dashboard", exact: true })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await page.getByRole("button", { name: "ES" }).click();
+    await page.getByRole("button", { name: "Español ES", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Resumen de hoy" })).toBeVisible();
     await page.getByRole("button", { name: "Cambiar a modo claro" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");

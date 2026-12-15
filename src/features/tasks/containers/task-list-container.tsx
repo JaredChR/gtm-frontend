@@ -117,6 +117,8 @@ export function TaskListContainer() {
                   onChange={(event) => setTitulo(event.target.value)}
                   placeholder={t("taskTitlePlaceholder")}
                   maxLength={120}
+                  aria-invalid={formError ? true : undefined}
+                  aria-describedby={formError ? "nueva-tarea-error" : undefined}
                 />
               </div>
               <div className="space-y-1">
@@ -174,7 +176,11 @@ export function TaskListContainer() {
               </Button>
             </div>
             {formError ? (
-              <p role="alert" className="text-sm font-medium text-[var(--danger)]">
+              <p
+                id="nueva-tarea-error"
+                role="alert"
+                className="text-sm font-medium text-[var(--danger)]"
+              >
                 {formError}
               </p>
             ) : null}

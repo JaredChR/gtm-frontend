@@ -17,6 +17,7 @@ const translations: Record<Language, Messages> = {
   es: {
     // Header & Nav
     brand: "GTM",
+    skipToContent: "Saltar al contenido principal",
     home: "Inicio",
     features: "Características",
     pricing: "Precios",
@@ -32,6 +33,11 @@ const translations: Record<Language, Messages> = {
     register: "Registro",
     themeLight: "Claro",
     themeDark: "Oscuro",
+    themeToggleToDark: "Cambiar a modo oscuro",
+    themeToggleToLight: "Cambiar a modo claro",
+    scrollToTop: "Volver al inicio",
+    showPassword: "Mostrar contraseña",
+    hidePassword: "Ocultar contraseña",
     language: "Idioma",
     
     // Footer
@@ -536,6 +542,7 @@ const translations: Record<Language, Messages> = {
   en: {
     // Header & Nav
     brand: "GTM",
+    skipToContent: "Skip to main content",
     home: "Home",
     features: "Features",
     pricing: "Pricing",
@@ -551,6 +558,11 @@ const translations: Record<Language, Messages> = {
     register: "Sign Up",
     themeLight: "Light",
     themeDark: "Dark",
+    themeToggleToDark: "Switch to dark mode",
+    themeToggleToLight: "Switch to light mode",
+    scrollToTop: "Back to top",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
     language: "Language",
     
     // Footer

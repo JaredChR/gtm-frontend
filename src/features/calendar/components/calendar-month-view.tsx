@@ -68,7 +68,7 @@ export function CalendarMonthView({
                       type="button"
                       onClick={() => onSelectDate(key)}
                       aria-pressed={selected}
-                      aria-label={`${t("calendarSelectDay")}: ${key}, ${tasks.length} ${t("calendarTasksLabel").toLowerCase()}`}
+                      aria-label={`${dayNumber}, ${t("calendarSelectDay")}: ${key}, ${tasks.length} ${t("calendarTasksLabel").toLowerCase()}`}
                       className={`flex min-h-8 w-full items-center justify-between rounded px-1 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
                         selected
                           ? "bg-[var(--accent)] text-white"
