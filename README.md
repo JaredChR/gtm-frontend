@@ -158,6 +158,10 @@ pnpm test:e2e:stack
   (en PowerShell: `$env:E2E_BASE_URL=...`).
 - Los usuarios de prueba se crean por API con correos únicos; la suite no usa
   credenciales reales ni datos productivos.
+- `e2e/a11y.spec.ts` cubre `GTM-QA-006`: axe-core WCAG 2.2 AA en ES/EN y
+  claro/oscuro, reflow a 320 px, enlace de salto, foco visible, errores
+  asociados y movimiento reducido. Evidencia y verificación manual pendiente en
+  `docs/testing/accessibility-audit.md`.
 
 ## Documentación relacionada
 

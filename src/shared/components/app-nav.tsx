@@ -22,14 +22,14 @@ export function AppNav() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--card)]/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6">
         <Link
           href={routes.protected.dashboard}
-          className="text-lg font-semibold tracking-tight text-[var(--foreground)] transition hover:text-[var(--accent)]"
+          className="shrink-0 text-lg font-semibold tracking-tight text-[var(--foreground)] transition hover:text-[var(--accent)]"
         >
           {t("brand")}
         </Link>
-        <nav className="flex items-center gap-3 text-sm font-medium">
+        <nav className="order-3 flex w-full flex-wrap items-center justify-center gap-1 text-sm font-medium lg:order-2 lg:w-auto lg:justify-start lg:gap-3">
           {navItems.map((link) => {
             const isActive = pathname === link.href || pathname?.startsWith(`${link.href}/`);
             return (
@@ -37,7 +37,7 @@ export function AppNav() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "rounded-md px-3 py-2 transition hover:-translate-y-0.5",
+                  "inline-flex min-h-11 items-center rounded-md px-2 py-2 transition hover:-translate-y-0.5 sm:px-3",
                   isActive
                     ? "bg-gradient-to-r from-[var(--accent)] to-[var(--accent-strong)] text-white shadow-lg shadow-[var(--glow)]"
                     : "text-[var(--foreground)] hover:bg-[var(--muted-soft)] dark:hover:bg-slate-800",
@@ -48,9 +48,9 @@ export function AppNav() {
             );
           })}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="order-2 ml-auto flex items-center gap-2 lg:order-3 lg:ml-0">
           <LanguageSwitcher />
-          <ThemeToggle />
+          <ThemeToggle className="h-11 w-11" />
         </div>
       </div>
     </header>

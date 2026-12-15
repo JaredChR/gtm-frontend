@@ -95,10 +95,18 @@ export function LoginFormContainer() {
               type="email"
               autoComplete="email"
               placeholder={t("authEmailPlaceholder")}
+              aria-invalid={errors.email ? true : undefined}
+              aria-describedby={errors.email ? "login-email-error" : undefined}
               {...register("email")}
             />
             {errors.email ? (
-              <p className="text-sm font-medium text-red-500 dark:text-red-400">{errors.email.message}</p>
+              <p
+                id="login-email-error"
+                role="alert"
+                className="text-sm font-medium text-red-500 dark:text-red-400"
+              >
+                {errors.email.message}
+              </p>
             ) : null}
           </div>
           <div className="space-y-2">
@@ -112,10 +120,18 @@ export function LoginFormContainer() {
               id="password"
               autoComplete="current-password"
               placeholder={t("authPasswordPlaceholder")}
+              aria-invalid={errors.password ? true : undefined}
+              aria-describedby={errors.password ? "login-password-error" : undefined}
               {...register("password")}
             />
             {errors.password ? (
-              <p className="text-sm font-medium text-red-500 dark:text-red-400">{errors.password.message}</p>
+              <p
+                id="login-password-error"
+                role="alert"
+                className="text-sm font-medium text-red-500 dark:text-red-400"
+              >
+                {errors.password.message}
+              </p>
             ) : null}
             <div className="flex justify-end pt-1">
               <Link
@@ -131,7 +147,7 @@ export function LoginFormContainer() {
           </Button>
         </form>
         {error ? (
-          <div className="rounded-md bg-red-50 p-3 dark:bg-red-900/20">
+          <div role="alert" className="rounded-md bg-red-50 p-3 dark:bg-red-900/20">
             <p className="text-sm font-medium text-red-600 dark:text-red-400">{error}</p>
           </div>
         ) : null}

@@ -14,17 +14,17 @@ export function LanguageSwitcher({ className }: LanguageSwitcherProps) {
   return (
     <div
       className={cn(
-        "flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-sm font-medium shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg",
+        "flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-sm font-medium shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg sm:gap-2 sm:px-3",
         className,
       )}
     >
-      <span className="text-[var(--text-secondary)]">{t("language")}</span>
+      <span className="hidden text-[var(--text-secondary)] sm:inline">{t("language")}</span>
       <div className="flex overflow-hidden rounded-full border border-[var(--border)] bg-[var(--muted-soft)] text-xs">
         <button
           type="button"
           onClick={() => setLang("es")}
           className={cn(
-            "flex items-center gap-1 px-3 py-1 transition",
+            "flex min-h-8 items-center gap-1 px-2 py-1 transition sm:px-3",
             lang === "es"
               ? "bg-[var(--accent)] text-white"
               : "text-[var(--text-secondary)] hover:bg-orange-100 hover:text-orange-700 dark:hover:bg-zinc-700 dark:hover:text-orange-300",
@@ -43,7 +43,7 @@ export function LanguageSwitcher({ className }: LanguageSwitcherProps) {
           type="button"
           onClick={() => setLang("en")}
           className={cn(
-            "flex items-center gap-1 px-3 py-1 transition",
+            "flex min-h-8 items-center gap-1 px-2 py-1 transition sm:px-3",
             lang === "en"
               ? "bg-[var(--accent)] text-white"
               : "text-[var(--text-secondary)] hover:bg-orange-100 hover:text-orange-700 dark:hover:bg-zinc-700 dark:hover:text-orange-300",

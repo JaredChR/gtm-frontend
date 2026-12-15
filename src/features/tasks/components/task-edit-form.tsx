@@ -124,10 +124,16 @@ export function TaskEditForm({ task }: { task: Task }) {
             <Input
               id="edit-task-title"
               maxLength={120}
+              aria-invalid={errors.titulo ? true : undefined}
+              aria-describedby={errors.titulo ? "edit-task-title-error" : undefined}
               {...register("titulo")}
             />
             {errors.titulo ? (
-              <p role="alert" className="text-sm font-medium text-[var(--danger)]">
+              <p
+                id="edit-task-title-error"
+                role="alert"
+                className="text-sm font-medium text-[var(--danger)]"
+              >
                 {errors.titulo.message}
               </p>
             ) : null}

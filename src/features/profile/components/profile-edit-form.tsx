@@ -150,7 +150,12 @@ export function ProfileEditForm({ profile }: { profile: UserProfile }) {
             </label>
             <select
               id="profile-timezone"
-              aria-describedby="profile-timezone-help"
+              aria-invalid={errors.timezone ? true : undefined}
+              aria-describedby={
+                errors.timezone
+                  ? "profile-timezone-help profile-timezone-error"
+                  : "profile-timezone-help"
+              }
               className="min-h-11 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
               {...register("timezone")}
             >
@@ -164,7 +169,11 @@ export function ProfileEditForm({ profile }: { profile: UserProfile }) {
               {t("profileTimezoneHelp")}
             </p>
             {errors.timezone ? (
-              <p role="alert" className="text-sm font-medium text-[var(--danger)]">
+              <p
+                id="profile-timezone-error"
+                role="alert"
+                className="text-sm font-medium text-[var(--danger)]"
+              >
                 {errors.timezone.message}
               </p>
             ) : null}
