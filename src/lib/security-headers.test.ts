@@ -8,6 +8,7 @@ describe("buildSecurityHeaders", () => {
 
     expect(byKey["X-Content-Type-Options"]).toBe("nosniff");
     expect(byKey["X-Frame-Options"]).toBe("DENY");
+    expect(byKey["Strict-Transport-Security"]).toBe("max-age=31536000");
     expect(byKey["Referrer-Policy"]).toBe("strict-origin-when-cross-origin");
     expect(byKey["Content-Security-Policy"]).toContain("default-src 'self'");
     expect(byKey["Content-Security-Policy"]).toContain("https://api.example.com");
@@ -22,5 +23,6 @@ describe("buildSecurityHeaders", () => {
     expect(csp).toContain("'unsafe-eval'");
     expect(csp).toContain("ws:");
     expect(csp).not.toContain("upgrade-insecure-requests");
+    expect(headers.some((h) => h.key === "Strict-Transport-Security")).toBe(false);
   });
 });
