@@ -30,10 +30,10 @@
    `Analyze (javascript-typescript)`, `trivy-fs-sbom`, `trivy-image-sbom` y
    `dependency-review`, bypass del rol Admin). Dependency Graph y Dependency
    Review están activos (HTTP 200; acción real verificada en PR) y Dependabot
-   security updates está habilitado: permanecen 28 alertas abiertas en
-   dependencias de desarrollo con PRs de seguridad #51-#56 que requieren
-   rebase sobre `main`/triage y merge, además de la revisión periódica de Code
-   Scanning.
+   security updates está habilitado; se mergearon los PRs de seguridad #51-#56
+   y quedan 6 alertas abiertas en dependencias de desarrollo (`brace-expansion`,
+   `@babel/core`, `picomatch`, `minimatch`) pendientes de triage, además de la
+   revisión periódica de Code Scanning.
    CodeQL, Trivy FS/imagen con bloqueo HIGH/CRITICAL corregibles y SBOM
    CycloneDX ya están integrados y verificados en PR; los SBOM son artefactos
    temporales (30 días), no assets publicados.
