@@ -18,7 +18,9 @@ privadas no indicaban `noindex`.
   de desarrollo; sin `unsafe-eval` en producción.
 - Añadir `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`,
   `Permissions-Policy`, `Cross-Origin-Opener-Policy` y
-  `X-DNS-Prefetch-Control`.
+  `X-DNS-Prefetch-Control`. En producción (`isDev=false`) se añade
+  `Strict-Transport-Security: max-age=31536000`, que el navegador solo aplica
+  sobre HTTPS; el proxy inverso debe servir TLS y redirigir HTTP a HTTPS.
 - Metadata/OpenGraph/Twitter/viewport con `NEXT_PUBLIC_APP_URL`, `robots.txt`,
   `sitemap.xml` y layout protegido con `robots: noindex, nofollow`.
 
