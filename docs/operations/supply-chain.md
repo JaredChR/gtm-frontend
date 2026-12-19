@@ -34,6 +34,9 @@ imagen del frontend dentro de la pila Compose efímera.
   standalone solo necesita `node server.js`). Esto elimina 22 alertas HIGH de
   `tar` 7.5.22 empaquetado en npm dentro de la imagen base y reduce la
   superficie de ataque del contenedor.
+- La etapa runtime ejecuta `apk upgrade --no-cache` para aplicar parches de
+  seguridad de Alpine (por ejemplo `CVE-2026-124747` en busybox
+  1.38.0-r9 → 1.38.0-r13).
 - Se conservan usuario no root `nextjs`, healthcheck `/api/health`, salida
   standalone y el digest fijado de `node:24-alpine`.
 - Verificación local con Trivy v0.77.0 sobre la imagen reconstruida
