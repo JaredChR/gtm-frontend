@@ -1,6 +1,6 @@
 # Validación de release frontend (`GTM-QA-008`)
 
-- Fecha: 2026-12-15
+- Fecha: 2026-12-18
 - Estado: **candidato no aprobado todavía**; depende de la verificación manual de
   accesibilidad y de acciones externas del backend/propietario.
 
@@ -23,14 +23,19 @@
 1. Completar verificación manual `GTM-QA-006` (NVDA, zoom 200 %, móvil real y
    revisión de lector de pantalla); ver `docs/testing/accessibility-audit.md`.
 2. Confirmar en backend `GTM-SEC-001` (revocación de credenciales históricas y
-   retirada del artefacto público) y la configuración remota de protección de
-   rama/checks. Dependency Graph/Dependency Review está deshabilitado en
-   GitHub (HTTP 404/403): el job `dependency-review` detecta el bloqueo, emite
-   aviso y omite la acción hasta que el propietario lo habilite
-   (`GTM-DEVOPS-004`); la evaluación de alertas y Dependabot security updates
-   también requieren configuración remota. CodeQL, Trivy FS/imagen con bloqueo
-   HIGH/CRITICAL corregibles y SBOM CycloneDX ya están integrados y verificados
-   en PR; los SBOM son artefactos temporales (30 días), no assets publicados.
+   retirada del artefacto público). La protección de `main` está activa mediante
+   el ruleset `protect-main` (id `29966852`, activado el 2026-12-18: PR
+   obligatorio, solo squash, hilos resueltos, borrado y force-push bloqueados,
+   checks `lint-typecheck-test-build`, `e2e-playwright`,
+   `Analyze (javascript-typescript)`, `trivy-fs-sbom`, `trivy-image-sbom` y
+   `dependency-review`, bypass del rol Admin). Dependency Graph/Dependency
+   Review está deshabilitado en GitHub (HTTP 404/403): el job
+   `dependency-review` detecta el bloqueo, emite aviso y omite la acción hasta
+   que el propietario lo habilite (`GTM-DEVOPS-004`); la evaluación de alertas
+   y Dependabot security updates también requieren configuración remota.
+   CodeQL, Trivy FS/imagen con bloqueo HIGH/CRITICAL corregibles y SBOM
+   CycloneDX ya están integrados y verificados en PR; los SBOM son artefactos
+   temporales (30 días), no assets publicados.
 3. Validar despliegue real con HTTPS, `COOKIE_SECURE=true`, Turnstile real y
    variables públicas del entorno; la demo local no sustituye esa comprobación.
    La configuración de referencia está preparada en

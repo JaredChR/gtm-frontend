@@ -37,7 +37,8 @@ ENV HOSTNAME=0.0.0.0
 
 # El runtime standalone solo necesita Node: se retiran npm/corepack/yarn para
 # reducir superficie de ataque y vulnerabilidades de herramientas de build.
-RUN rm -rf /usr/local/lib/node_modules \
+RUN apk upgrade --no-cache \
+    && rm -rf /usr/local/lib/node_modules \
         /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
         /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-v1.22.22 \
     && addgroup -S nextjs && adduser -S -G nextjs nextjs
