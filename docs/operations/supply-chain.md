@@ -1,6 +1,6 @@
 # Cadena de suministro y reproducibilidad (`GTM-DEP-007` / `GTM-DEVOPS-003`)
 
-- Fecha: 2026-12-15
+- Fecha: 2026-12-18
 - Decisión: fijar acciones de GitHub por SHA completo y bases de contenedor por
   digest; Dependabot cubre `npm`, `docker` y `github-actions`; incorporar
   controles automáticos de seguridad en CI (`GTM-DEVOPS-003`).
@@ -34,6 +34,9 @@ imagen del frontend dentro de la pila Compose efímera.
   standalone solo necesita `node server.js`). Esto elimina 22 alertas HIGH de
   `tar` 7.5.22 empaquetado en npm dentro de la imagen base y reduce la
   superficie de ataque del contenedor.
+- La etapa runtime ejecuta `apk upgrade --no-cache` para aplicar parches de
+  seguridad de Alpine (por ejemplo `CVE-2026-124747` en busybox
+  1.38.0-r9 → 1.38.0-r13).
 - Se conservan usuario no root `nextjs`, healthcheck `/api/health`, salida
   standalone y el digest fijado de `node:24-alpine`.
 - Verificación local con Trivy v0.77.0 sobre la imagen reconstruida
@@ -58,8 +61,10 @@ imagen del frontend dentro de la pila Compose efímera.
   `Analyze (javascript-typescript)` pass, `trivy-fs-sbom` pass,
   `trivy-image-sbom` pass, `lint-typecheck-test-build` pass, `e2e-playwright`
   pass; artefactos `sbom-web-fs` (6 440 B) y `sbom-web-image` (4 805 B).
-  `dependency-review` termina en pass con aviso porque Dependency Graph
-  devuelve HTTP 404 en el repositorio (ver bloqueos).
+  Tras habilitar Dependency Graph y Dependabot security updates (2026-12-18),
+  `/dependency-graph/sbom` responde HTTP 200 y `dependency-review` ejecuta la
+  acción real en PRs; en la reejecución sobre el PR #56 la acción no detectó
+  vulnerabilidades nuevas ≥ high.
 
 ## Procedimiento de actualización
 
@@ -72,20 +77,38 @@ imagen del frontend dentro de la pila Compose efímera.
 5. Dependabot semanal propone cambios; las actualizaciones mayores requieren
    validación explícita.
 
+## Protección de `main` (`GTM-DEVOPS-004`)
+
+- Fecha de activación: 2026-12-18.
+- Ruleset `protect-main` (id `29966852`), `target: branch`,
+  `enforcement: active`, condición `~DEFAULT_BRANCH`.
+- PR obligatorio con 0 aprobaciones requeridas (mantenedor único), solo
+  `squash merge`, descarte de revisiones obsoletas e hilos de revisión
+  resueltos.
+- Bloquea borrado y `non_fast_forward` (force-push); no exige rama actualizada
+  antes de mergear (`strict_required_status_checks_policy: false`).
+- Checks obligatorios: `lint-typecheck-test-build`, `e2e-playwright`,
+  `Analyze (javascript-typescript)`, `trivy-fs-sbom`, `trivy-image-sbom` y
+  `dependency-review`.
+- Bypass: `RepositoryRole` Admin (`actor_id: 5`) con `always` para no bloquear
+  al mantenedor único; usar solo en emergencias y documentar.
+- Verificación: `gh api repos/JaredChR/gtm-frontend/rules/branches/main`
+  devuelve las reglas activas y el ruleset figura `active`.
+
 ## Bloqueos externos y limitaciones residuales
 
-- **Dependency Graph / Dependency Review deshabilitado en GitHub** (HTTP 404
-  en `/dependency-graph/sbom` y 403 en `/dependency-graph/compare` en ambos
-  repositorios). El job detecta la indisponibilidad, emite un aviso y omite la
-  acción para no romper los PRs; se activará automáticamente cuando el
-  propietario habilite Dependency Graph/Dependency Review en los ajustes del
-  repositorio. Requiere configuración remota y autorización (`GTM-DEVOPS-004`).
-- **Protección remota de `main`, checks obligatorios y evaluación de alertas**
-  (Code Scanning/Dependabot security updates, actualmente `disabled`):
-  requieren configuración remota no realizada. Secret scanning y push
-  protection sí están habilitados por GitHub; los patrones no proveedor y
-  validity checks están deshabilitados. No se modificó ninguna configuración
-  remota.
+- **Dependency Graph y Dependency Review**: activos desde 2026-12-18 (endpoint
+  `/dependency-graph/sbom` HTTP 200); `dependency-review` ejecuta la acción real
+  en PRs. Dependabot security updates también está activo y generó los PRs de
+  seguridad #51-#56, aunque al 2026-12-18 permanecen 28 alertas abiertas en
+  dependencias de desarrollo (`pnpm-lock.yaml`) que requieren rebase sobre
+  `main`/triage y merge.
+- **Triage de alertas**: el ruleset `protect-main` está activo desde 2026-12-18;
+  queda el triage/merge de los PRs de seguridad #51-#56 (base anterior a las
+  correcciones de Docker) y de las actualizaciones mayores de acciones/Node, y
+  la revisión periódica de alertas de Code Scanning. Secret scanning y push
+  protection están habilitados por GitHub; los patrones no proveedor y validity
+  checks están deshabilitados. No se modificó ninguna otra configuración remota.
 - **SBOM**: se generan como artefactos temporales del workflow (retención 30
   días); no se firman ni publican como assets de release. La procedencia,
   atestaciones y publicación de artefactos corresponden a `GTM-DEVOPS-006`,
