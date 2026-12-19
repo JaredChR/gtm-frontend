@@ -48,7 +48,16 @@ export function parseEnv(raw: Record<string, string | undefined>) {
   });
 }
 
-const parsed = parseEnv(process.env);
+// Cada variable debe leerse con una referencia estática `process.env.NEXT_PUBLIC_*`
+// para que Next.js la sustituya en el bundle cliente. Pasar `process.env` completo
+// a parseEnv deja el objeto vacío en el navegador y hace caer los valores por defecto.
+const parsed = parseEnv({
+  NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
+  NEXT_PUBLIC_APP_ENV: process.env.NEXT_PUBLIC_APP_ENV,
+  NEXT_PUBLIC_GOOGLE_CLIENT_ID: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+  NEXT_PUBLIC_GITHUB_CLIENT_ID: process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID,
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+});
 
 if (!parsed.success) {
   console.error("Error al validar las variables de entorno", parsed.error);
