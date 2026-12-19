@@ -78,6 +78,7 @@ desde una sesión autenticada.
 | `pnpm test:e2e` | Playwright contra una pila ya levantada (`E2E_BASE_URL`/`E2E_API_URL`) |
 | `pnpm test:e2e:stack` | Levanta la demo aislada con Docker Compose y ejecuta Playwright |
 | `pnpm test:perf:stack` | Levanta la demo aislada, carga fixtures sintéticos y genera el baseline de rendimiento (API, SQL, Web Vitals) |
+| `pnpm capture:evidence` | Levanta la demo aislada con datos sintéticos y genera capturas y video en `docs/presentation/` (`GTM-DOC-001`) |
 | `pnpm build` | Build de producción |
 | `pnpm start` | Servidor de producción tras el build |
 
@@ -181,10 +182,22 @@ con cifras, objetivos, hallazgos y limitaciones; requiere el repositorio hermano
 ## Documentación relacionada
 
 - Contrato de API v2 (repositorio backend): `gtm-api/docs/api/v2-contract.md`.
-- Decisiones de arquitectura: [`docs/adr/`](docs/adr/).
+- Arquitectura, rutas y secuencias (`GTM-OSS-004`): [`docs/architecture/overview.md`](docs/architecture/overview.md).
+- Decisiones de arquitectura: [`docs/adr/`](docs/adr/) ([índice de ADR](docs/adr/README.md)).
 - Matriz de regresión de seguridad (`GTM-QA-007`): [`docs/security/regression-matrix.md`](docs/security/regression-matrix.md).
 - Cadena de suministro, acciones e imágenes fijadas (`GTM-DEP-007`): [`docs/operations/supply-chain.md`](docs/operations/supply-chain.md).
+- Revisión de herramientas frontend (`GTM-DEP-006`): [`docs/operations/tooling.md`](docs/operations/tooling.md).
+- Validación de release (`GTM-QA-008`): [`docs/operations/release-validation.md`](docs/operations/release-validation.md).
+- Despliegue productivo de referencia (`GTM-INFRA-008`): [`docs/operations/production-deployment.md`](docs/operations/production-deployment.md).
+- Evidencia visual con datos sintéticos (`GTM-DOC-001`): [`docs/presentation/evidence.md`](docs/presentation/evidence.md).
 - Licencia MIT: [LICENSE](./LICENSE).
+
+## Contribución y gobernanza
+
+- Guía de contribución: [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- Código de conducta: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
+- Política de seguridad: [`SECURITY.md`](SECURITY.md)
+- Guía para agentes de desarrollo: [`AGENTS.md`](AGENTS.md)
 
 ## Licencia
 
