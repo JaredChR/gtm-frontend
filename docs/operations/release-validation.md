@@ -16,7 +16,7 @@
 | `pnpm test:perf:stack` | Baseline reproducible API/SQL/Web Vitals; ver `docs/testing/performance-baseline.md` |
 | `hadolint` sobre Dockerfile | OK con imagen fijada por digest |
 | Workflows CI/E2E | Lint, tipos, unitarias, build, hadolint, Playwright y accesibilidad en GitHub Actions |
-| Controles CI (`GTM-DEVOPS-003`, PR #50) | workflows `CodeQL` y `Security` | `Analyze (javascript-typescript)` pass; `trivy-fs-sbom` pass (SBOM `sbom-web-fs`); `trivy-image-sbom` pass (SBOM `sbom-web-image`, 0 HIGH/CRITICAL corregibles); `dependency-review` ejecuta la acción real con Dependency Graph activo (HTTP 200) en PRs; Dependabot security updates activo (28 alertas de desarrollo con PRs #51-#56 pendientes) |
+| Controles CI (`GTM-DEVOPS-003`, PR #50) | workflows `CodeQL` y `Security` | `Analyze (javascript-typescript)` pass; `trivy-fs-sbom` pass (SBOM `sbom-web-fs`); `trivy-image-sbom` pass (SBOM `sbom-web-image`, 0 HIGH/CRITICAL corregibles); `dependency-review` ejecuta la acción real con Dependency Graph activo (HTTP 200) en PRs; Dependabot security updates activo (0 alertas abiertas al 2026-12-19) |
 
 ## Pendientes para aprobar el candidato
 
@@ -30,10 +30,8 @@
    `Analyze (javascript-typescript)`, `trivy-fs-sbom`, `trivy-image-sbom` y
    `dependency-review`, bypass del rol Admin). Dependency Graph y Dependency
    Review están activos (HTTP 200; acción real verificada en PR) y Dependabot
-   security updates está habilitado; se mergearon los PRs de seguridad #51-#56
-   y quedan 6 alertas abiertas en dependencias de desarrollo (`brace-expansion`,
-   `@babel/core`, `picomatch`, `minimatch`) pendientes de triage, además de la
-   revisión periódica de Code Scanning.
+   security updates está habilitado. Al 2026-12-19 no hay alertas abiertas de
+   Dependabot, Code Scanning ni Secret Scanning.
    CodeQL, Trivy FS/imagen con bloqueo HIGH/CRITICAL corregibles y SBOM
    CycloneDX ya están integrados y verificados en PR; los SBOM son artefactos
    temporales (30 días), no assets publicados.
