@@ -22,8 +22,7 @@
 
 1. Completar verificación manual `GTM-QA-006` (NVDA, zoom 200 %, móvil real y
    revisión de lector de pantalla); ver `docs/testing/accessibility-audit.md`.
-2. Confirmar en backend `GTM-SEC-001` (revocación de credenciales históricas y
-   retirada del artefacto público). La protección de `main` está activa mediante
+2. `GTM-SEC-001` (backend) se cerró el 2026-12-20. La protección de `main` está activa mediante
    el ruleset `protect-main` (id `29966852`, activado el 2026-12-18: PR
    obligatorio, solo squash, hilos resueltos, borrado y force-push bloqueados,
    checks `lint-typecheck-test-build`, `e2e-playwright`,
