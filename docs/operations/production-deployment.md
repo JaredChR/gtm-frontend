@@ -123,5 +123,5 @@ proveedor ni autorización de despliegue.
 - Secretos y servicios reales (SMTP, Turnstile, OAuth opcional) definidos por el
   propietario; política de retención de logs/respaldos.
 - Monitorización/alertas y medición de carga real que valide los límites.
-- Cierre de bloqueos de release (`GTM-QA-006` manual, `GTM-SEC-001`,
+- Cierre de bloqueos de release (`GTM-QA-006` manual y
   `GTM-QA-008`) y autorización expresa de despliegue.

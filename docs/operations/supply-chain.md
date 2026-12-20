@@ -116,7 +116,7 @@ imagen del frontend dentro de la pila Compose efímera.
   atestaciones y publicación de artefactos corresponden a `GTM-DEVOPS-006`,
   que depende de la aprobación de `GTM-QA-008` y de autorización expresa.
 - **Release**: el candidato sigue sin aprobar por `GTM-QA-006` manual,
-  `GTM-SEC-001` en backend, configuración remota y definición de despliegue;
+  configuración remota y definición de despliegue;
   no se publicó tag, release ni imagen en registro externo.
 
 ## Cómo publicar una release (`GTM-DEVOPS-006`)
