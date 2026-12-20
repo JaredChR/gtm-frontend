@@ -118,3 +118,17 @@ imagen del frontend dentro de la pila Compose efímera.
 - **Release**: el candidato sigue sin aprobar por `GTM-QA-006` manual,
   `GTM-SEC-001` en backend, configuración remota y definición de despliegue;
   no se publicó tag, release ni imagen en registro externo.
+
+## Cómo publicar una release (`GTM-DEVOPS-006`)
+
+Requiere que el propietario haya aprobado el candidato (`GTM-QA-008`).
+
+1. En un PR, subir la versión en `package.json` y convertir `[Unreleased]` de
+   `CHANGELOG.md` en `[X.Y.Z] - fecha`.
+2. Tras el merge, crear y subir el tag `vX.Y.Z` sobre ese commit de `main`
+   cuando sus checks estén en verde.
+3. `release.yml` comprueba tag, versión, changelog y checks, y crea una release
+   en **borrador**. Se adjuntan el SBOM de la imagen y `SHA256SUMS`. No se publica ninguna imagen ni se atestigua su procedencia hasta elegir registro (`GTM-INFRA-009`).
+4. Revisar el borrador y publicarlo manualmente.
+
+`workflow_dispatch` ejecuta un ensayo que no crea tag ni release.

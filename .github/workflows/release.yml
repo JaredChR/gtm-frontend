@@ -1,0 +1,120 @@
+name: Release
+
+# GTM-DEVOPS-006. Un tag vX.Y.Z verifica el commit, construye la imagen, genera
+# su SBOM y crea una release en BORRADOR. No publica ninguna imagen: falta elegir
+# registro (GTM-INFRA-009). La ejecución manual es un ensayo sin crear nada.
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: release-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      checks: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Verify tag, version, changelog and CI result
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
+            || { echo "::error::El tag no apunta a un commit de main"; exit 1; }
+          project=$(node -p "require('./package.json').version")
+          [ "$project" = "$version" ] \
+            || { echo "::error::package.json es $project y el tag es $version"; exit 1; }
+          grep -qF "## [$version]" CHANGELOG.md \
+            || { echo "::error::Falta la sección [$version] en CHANGELOG.md"; exit 1; }
+          for check in lint-typecheck-test-build e2e-playwright; do
+            passed=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=$check" \
+              --jq '[.check_runs[] | select(.conclusion=="success")] | length')
+            [ "$passed" -gt 0 ] \
+              || { echo "::error::El commit no tiene $check en verde"; exit 1; }
+          done
+
+      - name: Build container image
+        run: docker build --pull -t gtm-frontend:release .
+
+      - name: Block fixable HIGH/CRITICAL vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: gtm-frontend:release
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+          hide-progress: true
+
+      - name: Generate image SBOM (CycloneDX)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: gtm-frontend:release
+          scanners: vuln
+          format: cyclonedx
+          output: sbom-web-image.cdx.json
+          list-all-pkgs: true
+          hide-progress: true
+
+      - name: Checksums and release notes
+        run: |
+          mkdir dist
+          mv sbom-web-image.cdx.json dist/
+          (cd dist && sha256sum -- * > SHA256SUMS)
+          version="${GITHUB_REF_NAME#v}"
+          awk -v head="## [$version]" \
+            'index($0, head) == 1 {found=1; next} found && /^## \[/ {exit} found' \
+            CHANGELOG.md > release-notes.md
+
+      - name: Upload release candidate
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-candidate
+          path: |
+            dist/
+            release-notes.md
+          if-no-files-found: error
+          retention-days: 14
+
+  draft-release:
+    name: release-draft
+    # Un ensayo manual puede lanzarse sobre un tag: solo un push crea el borrador.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download release candidate
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-candidate
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+            --title "$GITHUB_REF_NAME" --notes-file release-notes.md
