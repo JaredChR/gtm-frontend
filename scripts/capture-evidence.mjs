@@ -297,7 +297,8 @@ async function captureEvidence(user) {
       console.error((await page.locator("body").innerText()).slice(0, 600));
       throw error;
     }
-    await page.getByRole("heading", { name: "Resumen de hoy" }).waitFor();
+    // El encabezado del inicio es un saludo que depende de la hora.
+    await page.getByRole("heading", { level: 1 }).waitFor();
     await page.waitForTimeout(3000);
     await shot("02-dashboard-claro.png");
 
@@ -307,9 +308,9 @@ async function captureEvidence(user) {
     await page.getByRole("button", { name: "Cambiar a modo claro" }).click();
     await page.waitForTimeout(1200);
 
-    await page.getByRole("link", { name: "Tareas", exact: true }).click();
-    await page.waitForURL("**/tareas");
-    await page.getByRole("heading", { name: "Tus tareas y pendientes" }).waitFor();
+    // Se navega por URL: los nombres de la navegación cambian entre escritorio y móvil.
+    await page.goto("/tareas");
+    await page.getByRole("heading", { level: 1, name: "Mis tareas" }).waitFor();
     await page.waitForTimeout(3000);
     await shot("04-tareas.png");
 
@@ -319,15 +320,14 @@ async function captureEvidence(user) {
     await page.waitForTimeout(3000);
     await shot("05-detalle-tarea.png", { fullPage: true });
 
-    await page.getByRole("link", { name: "Calendario", exact: true }).click();
-    await page.waitForURL("**/calendario");
-    await page.getByRole("heading", { name: "Agenda de vencimientos" }).waitFor();
+    await page.goto("/calendario");
+    await page.getByRole("heading", { level: 1, name: "Calendario" }).waitFor();
     await page.getByRole("button", { name: "Semana", exact: true }).click();
     await page.waitForTimeout(3000);
     await shot("06-calendario-semana.png");
 
-    await page.getByRole("link", { name: "Etiquetas", exact: true }).click();
-    await page.waitForURL("**/etiquetas");
+    await page.goto("/etiquetas");
+    await page.getByRole("heading", { level: 1, name: "Materias y etiquetas" }).waitFor();
     await page.waitForTimeout(2500);
     await shot("07-etiquetas.png");
 
@@ -343,7 +343,7 @@ async function captureEvidence(user) {
     });
     const mobilePage = await mobileContext.newPage();
     await mobilePage.goto("/dashboard");
-    await mobilePage.getByRole("heading", { name: "Resumen de hoy" }).waitFor();
+    await mobilePage.getByRole("heading", { level: 1 }).waitFor();
     await mobilePage.waitForTimeout(1500);
     await mobilePage.screenshot({
       path: path.join(screenshotsDir, "08-movil-dashboard.png"),
@@ -351,7 +351,7 @@ async function captureEvidence(user) {
     screenshots.push("08-movil-dashboard.png");
     console.log("Captura: 08-movil-dashboard.png");
     await mobilePage.goto("/tareas");
-    await mobilePage.getByRole("heading", { name: "Tus tareas y pendientes" }).waitFor();
+    await mobilePage.getByRole("heading", { level: 1, name: "Mis tareas" }).waitFor();
     await mobilePage.waitForTimeout(1000);
     await mobilePage.screenshot({
       path: path.join(screenshotsDir, "09-movil-tareas.png"),
