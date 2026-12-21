@@ -219,6 +219,46 @@ describe("TaskDetailContainer", () => {
     );
   });
 
+  it("envía la versión con la que se abrió la edición", async () => {
+    mocks.get.mockResolvedValue({ ...task, version: 3 });
+    renderWithProviders(<TaskDetailContainer taskId="9" />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Editar" }));
+    const dialog = await screen.findByRole("dialog", { name: "Editar tarea" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Guardar cambios" }));
+
+    await waitFor(() =>
+      expect(mocks.save).toHaveBeenCalledWith("9", expect.objectContaining({ version: 3 })),
+    );
+  });
+
+  it("avisa de una edición obsoleta sin cerrar el diálogo ni perder lo escrito", async () => {
+    mocks.get.mockResolvedValue({ ...task, version: 3 });
+    mocks.save.mockRejectedValue(
+      new ApiClientError("El recurso fue modificado por otra sesión.", 409, {
+        success: false,
+        codigo: "CONCURRENT_MODIFICATION",
+      }),
+    );
+    renderWithProviders(<TaskDetailContainer taskId="9" />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Editar" }));
+    const dialog = await screen.findByRole("dialog", { name: "Editar tarea" });
+    const title = within(dialog).getByLabelText("Título");
+    await userEvent.clear(title);
+    await userEvent.type(title, "Mi versión");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Guardar cambios" }));
+
+    expect(
+      await within(dialog).findByText(
+        "Esta tarea cambió en otra pestaña o dispositivo. Copia tus cambios si los necesitas, cancela y vuelve a abrir la edición para ver la versión actual.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Editar tarea" })).toBeInTheDocument();
+    expect(title).toHaveValue("Mi versión");
+    expect(screen.queryByText("El recurso fue modificado por otra sesión.")).not.toBeInTheDocument();
+  });
+
   it("pide confirmación para eliminar y vuelve al listado", async () => {
     renderWithProviders(<TaskDetailContainer taskId="9" />);
 
