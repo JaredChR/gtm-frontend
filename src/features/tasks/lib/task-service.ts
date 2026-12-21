@@ -1,52 +1,15 @@
 import { apiClient } from "@/lib/api-client";
 import type { Task, TaskPriority, TaskStatus } from "@/types/task";
+import type { ApiSchema } from "@/types/api-schemas";
 
-interface EtiquetaApiDto {
-  id: number;
-  nombre: string;
-  colorHex: string;
-}
+export type TareaApiDto = ApiSchema<"TareaDto">;
 
-export interface TareaApiDto {
-  id: number;
-  titulo: string;
-  descripcion?: string | null;
-  prioridad: TaskPriority;
-  estado: TaskStatus;
-  fechaVencimiento?: string | null;
-  etiquetas?: EtiquetaApiDto[] | null;
-  version?: number | null;
-  createdAt?: string;
-  updatedAt?: string;
-}
+export type TareasPageApiDto = ApiSchema<"PageResponseTareaDto">;
 
-export interface TareasPageApiDto {
-  content: TareaApiDto[];
-  pageNumber: number;
-  pageSize: number;
-  totalElements: number;
-  totalPages: number;
-  last: boolean;
-}
+export type CrearTareaInput = ApiSchema<"CrearTareaRequest">;
 
-export interface CrearTareaInput {
-  titulo: string;
-  descripcion?: string;
-  prioridad?: TaskPriority;
-  fechaVencimiento?: string | null;
-  etiquetasIds?: number[];
-}
-
-export interface ActualizarTareaInput {
-  titulo?: string;
-  descripcion?: string | null;
-  prioridad?: TaskPriority;
-  estado?: TaskStatus;
-  fechaVencimiento?: string | null;
-  etiquetasIds?: number[];
-  /** Versión leída; si no coincide, la API responde 409 `CONCURRENT_MODIFICATION`. */
-  version?: number;
-}
+/** `version`: la leída; si no coincide, la API responde 409 `CONCURRENT_MODIFICATION`. */
+export type ActualizarTareaInput = ApiSchema<"ActualizarTareaRequest">;
 
 export type TaskSortField = "createdAt" | "fechaVencimiento" | "prioridad" | "titulo";
 
@@ -73,12 +36,7 @@ export interface TaskPage {
   last: boolean;
 }
 
-export interface TareasEstadisticasApiDto {
-  pendientes: number;
-  completadas: number;
-  canceladas: number;
-  total: number;
-}
+export type TareasEstadisticasApiDto = ApiSchema<"EstadisticasDto">;
 
 export interface ActualizarTareaFormInput {
   titulo: string;

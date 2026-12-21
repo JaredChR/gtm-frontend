@@ -1,13 +1,8 @@
 import { apiClient, apiDownload } from "@/lib/api-client";
 import type { Attachment } from "@/types/attachment";
+import type { ApiSchema } from "@/types/api-schemas";
 
-export interface AdjuntoApiDto {
-  id: number;
-  nombre: string;
-  mimeType: string;
-  sizeBytes?: number | null;
-  updatedAt?: string | null;
-}
+export type AdjuntoApiDto = ApiSchema<"AdjuntoDto">;
 
 export function mapAdjunto(dto: AdjuntoApiDto, taskId: string): Attachment {
   return {

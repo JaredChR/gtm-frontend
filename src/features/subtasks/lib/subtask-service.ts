@@ -1,11 +1,8 @@
 import { apiClient } from "@/lib/api-client";
 import type { Subtask } from "@/types/task";
+import type { ApiSchema } from "@/types/api-schemas";
 
-export interface SubtareaApiDto {
-  id: number;
-  titulo: string;
-  completada?: boolean | null;
-}
+export type SubtareaApiDto = ApiSchema<"SubtareaDto">;
 
 export interface GuardarSubtareaInput {
   title: string;

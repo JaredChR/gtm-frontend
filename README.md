@@ -92,7 +92,7 @@ src/
 ├── providers/       # Auth, Query, Theme and Language
 ├── shared/          # UI, layout, brand and shared components
 ├── test/            # Test utilities
-└── types/           # Transport and presentation models
+└── types/           # Presentation models; generated/ holds API transport types
 docs/adr/            # Client architecture decisions
 ```
 
@@ -185,6 +185,9 @@ using `docker-compose.demo.yml` (see the `gtm-api` README).
 | `pnpm exec tsc --noEmit` | Type checking |
 | `pnpm test` | Vitest + Testing Library |
 | `pnpm test:watch` | Vitest in watch mode |
+| `pnpm openapi:snapshot` | Refreshes `openapi/gtm-api-v2.json` from a running API (`OPENAPI_URL`, default `http://localhost:2828/v3/api-docs`) |
+| `pnpm openapi:types` | Regenerates `src/types/generated/api-v2.ts` from the snapshot |
+| `pnpm openapi:check` | Fails if the generated types do not match the snapshot (runs in CI) |
 | `pnpm test:e2e` | Playwright against an already running stack (`E2E_BASE_URL`/`E2E_API_URL`) |
 | `pnpm test:e2e:stack` | Starts the isolated demo with Docker Compose and runs Playwright |
 | `pnpm test:perf:stack` | Starts the isolated demo, loads synthetic fixtures and generates the performance baseline (API, SQL, Web Vitals) |
@@ -298,9 +301,19 @@ and removes its containers and volumes when finished. See
 ## API contract
 
 The frontend consumes the REST API v2. The source of truth for the contract
-is in the backend repository:
+is the backend's OpenAPI document, described in
 [`gtm-api/docs/api/v2-contract.md`](https://github.com/JaredChR/gtm-api/blob/main/docs/api/v2-contract.md).
-Check it before changing transport models in `src/types/`.
+
+Transport types are generated, not written by hand (ADR-0005):
+
+- `openapi/gtm-api-v2.json` is a reviewed snapshot of `/v3/api-docs` (v2 paths only).
+- `src/types/generated/api-v2.ts` is generated from it with `openapi-typescript`.
+  Never edit it; services alias it, for example `ApiSchema<"TareaDto">`.
+- CI fails if the generated types do not match the snapshot, and the E2E stack
+  fails if the running API (gtm-api `main`) differs from the snapshot.
+
+To pick up an API change, merge the backend first, start the API and run
+`pnpm openapi:snapshot && pnpm openapi:types`, then review the snapshot diff.
 
 ## Security
 

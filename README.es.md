@@ -94,7 +94,7 @@ src/
 ├── providers/       # Auth, Query, Theme y Language
 ├── shared/          # UI, layout, marca y componentes compartidos
 ├── test/            # Utilidades de prueba
-└── types/           # Modelos de transporte y presentación
+└── types/           # Modelos de presentación; generated/ con los tipos de la API
 docs/adr/            # Decisiones de arquitectura del cliente
 ```
 
@@ -187,6 +187,9 @@ con `docker-compose.demo.yml` (ver el README de `gtm-api`).
 | `pnpm exec tsc --noEmit` | Verificación de tipos |
 | `pnpm test` | Vitest + Testing Library |
 | `pnpm test:watch` | Vitest en modo watch |
+| `pnpm openapi:snapshot` | Actualiza `openapi/gtm-api-v2.json` desde una API en ejecución (`OPENAPI_URL`, por defecto `http://localhost:2828/v3/api-docs`) |
+| `pnpm openapi:types` | Regenera `src/types/generated/api-v2.ts` desde el snapshot |
+| `pnpm openapi:check` | Falla si los tipos generados no corresponden al snapshot (se ejecuta en CI) |
 | `pnpm test:e2e` | Playwright contra una pila ya levantada (`E2E_BASE_URL`/`E2E_API_URL`) |
 | `pnpm test:e2e:stack` | Levanta la demo aislada con Docker Compose y ejecuta Playwright |
 | `pnpm test:perf:stack` | Levanta la demo aislada, carga fixtures sintéticos y genera el baseline de rendimiento (API, SQL, Web Vitals) |
@@ -301,10 +304,21 @@ elimina sus contenedores y volúmenes al terminar. Ver
 
 ## Contrato de API
 
-El frontend consume la API REST v2. La fuente de verdad del contrato está en
-el repositorio backend:
+El frontend consume la API REST v2. La fuente de verdad del contrato es el
+documento OpenAPI del backend, descrito en
 [`gtm-api/docs/api/v2-contract.md`](https://github.com/JaredChR/gtm-api/blob/main/docs/api/v2-contract.md).
-Consúltalo antes de modificar modelos de transporte en `src/types/`.
+
+Los tipos de transporte se generan, no se escriben a mano (ADR-0005):
+
+- `openapi/gtm-api-v2.json` es un snapshot revisado de `/v3/api-docs` (solo rutas v2).
+- `src/types/generated/api-v2.ts` se genera desde él con `openapi-typescript`.
+  No se edita; los servicios crean alias, por ejemplo `ApiSchema<"TareaDto">`.
+- El CI falla si los tipos no corresponden al snapshot, y la pila E2E falla si
+  la API en ejecución (gtm-api `main`) difiere del snapshot.
+
+Para incorporar un cambio de la API: fusionar primero el backend, levantar la
+API y ejecutar `pnpm openapi:snapshot && pnpm openapi:types`; después revisar el
+diff del snapshot.
 
 ## Seguridad
 

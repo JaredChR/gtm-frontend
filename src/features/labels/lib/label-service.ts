@@ -1,11 +1,8 @@
 import { apiClient } from "@/lib/api-client";
 import type { Label } from "@/types/label";
+import type { ApiSchema } from "@/types/api-schemas";
 
-export interface EtiquetaApiDto {
-  id: number;
-  nombre: string;
-  colorHex: string;
-}
+export type EtiquetaApiDto = ApiSchema<"EtiquetaDto">;
 
 export interface GuardarEtiquetaInput {
   nombre: string;

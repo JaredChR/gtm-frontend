@@ -91,7 +91,7 @@ export function TaskQuickForm({
         titulo: values.titulo,
         descripcion: values.descripcion || undefined,
         prioridad: values.prioridad,
-        fechaVencimiento: buildDueDate(values.fecha, values.hora),
+        fechaVencimiento: buildDueDate(values.fecha, values.hora) ?? undefined,
         etiquetasIds: values.etiquetaId
           ? [Number(values.etiquetaId)]
           : undefined,

@@ -1,0 +1,4080 @@
+{
+  "components": {
+    "schemas": {
+      "ActualizarTareaRequest": {
+        "properties": {
+          "descripcion": {
+            "example": "Agregar gráfico de latencia por endpoint",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "estado": {
+            "description": "Estado de la tarea",
+            "enum": [
+              "PENDIENTE",
+              "COMPLETADA",
+              "CANCELADA"
+            ],
+            "type": "string"
+          },
+          "etiquetasIds": {
+            "description": "IDs de etiquetas asociadas; [] elimina todas",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "fechaVencimiento": {
+            "description": "Fecha de vencimiento en ISO; null explícito la elimina",
+            "example": "2025-12-31T12:00:00",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prioridad": {
+            "description": "Prioridad de la tarea",
+            "enum": [
+              "BAJA",
+              "MEDIA",
+              "ALTA"
+            ],
+            "type": "string"
+          },
+          "titulo": {
+            "example": "Actualizar dashboard de métricas",
+            "maxLength": 120,
+            "minLength": 3,
+            "type": "string"
+          },
+          "version": {
+            "description": "Versión de la tarea leída por el cliente (control optimista, ADR-0005). Si se envía y no coincide con la actual, la API responde 409 CONCURRENT_MODIFICATION. Si se omite, la edición se aplica sobre la versión vigente.",
+            "example": 3,
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "ActualizarUsuarioRequest": {
+        "properties": {
+          "nombreUsuario": {
+            "description": "Nombre de usuario a mostrar",
+            "example": "Juan Perez",
+            "maxLength": 120,
+            "minLength": 0,
+            "type": "string"
+          },
+          "zonaHoraria": {
+            "description": "Zona horaria IANA",
+            "example": "America/Costa_Rica",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "AdjuntoDto": {
+        "properties": {
+          "id": {
+            "example": 1,
+            "format": "int64",
+            "type": "integer"
+          },
+          "mimeType": {
+            "description": "Tipo MIME del archivo",
+            "example": "application/pdf",
+            "type": "string"
+          },
+          "nombre": {
+            "description": "Nombre original del archivo",
+            "example": "reporte.pdf",
+            "type": "string"
+          },
+          "sizeBytes": {
+            "description": "Tamaño del archivo en bytes",
+            "example": 2048,
+            "format": "int64",
+            "type": "integer"
+          },
+          "updatedAt": {
+            "description": "Fecha de carga",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "mimeType",
+          "nombre",
+          "sizeBytes",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "AdminHealthDto": {
+        "description": "Estado sanitizado del backend",
+        "properties": {
+          "checkedAt": {
+            "description": "Instante UTC de la consulta",
+            "format": "date-time",
+            "type": "string"
+          },
+          "components": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Estado por componente sin detalles sensibles",
+            "type": "object"
+          },
+          "status": {
+            "example": "UP",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ApiResponse": {
+        "description": "Respuesta estandar de la API. success=true cuando la operacion fue exitosa.",
+        "properties": {
+          "codigo": {
+            "description": "Código estable del error cuando success=false (ADR-0009). Es el campo contractual; message es informativo y puede cambiar.",
+            "example": "CONCURRENT_MODIFICATION",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "description": "Payload principal de la respuesta."
+          },
+          "errors": {
+            "description": "Detalles adicionales de error cuando success=false."
+          },
+          "message": {
+            "description": "Mensaje informativo o de error.",
+            "example": "Operacion realizada con exito",
+            "type": "string"
+          },
+          "success": {
+            "description": "Indica si la operacion fue exitosa.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ApiResponseAdjuntoDto": {
+        "description": "Respuesta estandar de la API. success=true cuando la operacion fue exitosa.",
+        "properties": {
+          "codigo": {
+            "description": "Código estable del error cuando success=false (ADR-0009). Es el campo contractual; message es informativo y puede cambiar.",
+            "example": "CONCURRENT_MODIFICATION",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/AdjuntoDto",
+            "description": "Payload principal de la respuesta."
+          },
+          "errors": {
+            "description": "Detalles adicionales de error cuando success=false."
+          },
+          "message": {
+            "description": "Mensaje informativo o de error.",
+            "example": "Operacion realizada con exito",
+            "type": "string"
+          },
+          "success": {
+            "description": "Indica si la operacion fue exitosa.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ApiResponseAdminHealthDto": {
+        "description": "Respuesta estandar de la API. success=true cuando la operacion fue exitosa.",
+        "properties": {
+          "codigo": {
+            "description": "Código estable del error cuando success=false (ADR-0009). Es el campo contractual; message es informativo y puede cambiar.",
+            "example": "CONCURRENT_MODIFICATION",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/AdminHealthDto",
+            "description": "Payload principal de la respuesta."
+          },
+          "errors": {
+            "description": "Detalles adicionales de error cuando success=false."
+          },
+          "message": {
+            "description": "Mensaje informativo o de error.",
+            "example": "Operacion realizada con exito",
+            "type": "string"
+          },
+          "success": {
+            "description": "Indica si la operacion fue exitosa.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ApiResponseEstadisticasDto": {
+        "description": "Respuesta estandar de la API. success=true cuando la operacion fue exitosa.",
+        "properties": {
+          "codigo": {
+            "description": "Código estable del error cuando success=false (ADR-0009). Es el campo contractual; message es informativo y puede cambiar.",
+            "example": "CONCURRENT_MODIFICATION",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/EstadisticasDto",
+            "description": "Payload principal de la respuesta."
+          },
+          "errors": {
+            "description": "Detalles adicionales de error cuando success=false."
+          },
+          "message": {
+            "description": "Mensaje informativo o de error.",
+            "example": "Operacion realizada con exito",
+            "type": "string"
+          },
+          "success": {
+            "description": "Indica si la operacion fue exitosa.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ApiResponseEtiquetaDto": {
+        "description": "Respuesta estandar de la API. success=true cuando la operacion fue exitosa.",
+        "properties": {
+          "codigo": {
+            "description": "Código estable del error cuando success=false (ADR-0009). Es el campo contractual; message es informativo y puede cambiar.",
+            "example": "CONCURRENT_MODIFICATION",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/EtiquetaDto",
+            "description": "Payload principal de la respuesta."
+          },
+          "errors": {
+            "description": "Detalles adicionales de error cuando success=false."
+          },
+          "message": {
+            "description": "Mensaje informativo o de error.",
+            "example": "Operacion realizada con exito",
+            "type": "string"
+          },
+          "success": {
+            "description": "Indica si la operacion fue exitosa.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ApiResponseListAdjuntoDto": {
+        "description": "Respuesta estandar de la API. success=true cuando la operacion fue exitosa.",
+        "properties": {
+          "codigo": {
+            "description": "Código estable del error cuando success=false (ADR-0009). Es el campo contractual; message es informativo y puede cambiar.",
+            "example": "CONCURRENT_MODIFICATION",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "description": "Payload principal de la respuesta.",
+            "items": {
+              "$ref": "#/components/schemas/AdjuntoDto"
+            },
+            "type": "array"
+          },
+          "errors": {
+            "description": "Detalles adicionales de error cuando success=false."
+          },
+          "message": {
+            "description": "Mensaje informativo o de error.",
+            "example": "Operacion realizada con exito",
+            "type": "string"
+          },
+          "success": {
+            "description": "Indica si la operacion fue exitosa.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ApiResponseListEtiquetaDto": {
+        "description": "Respuesta estandar de la API. success=true cuando la operacion fue exitosa.",
+        "properties": {
+          "codigo": {
+            "description": "Código estable del error cuando success=false (ADR-0009). Es el campo contractual; message es informativo y puede cambiar.",
+            "example": "CONCURRENT_MODIFICATION",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "description": "Payload principal de la respuesta.",
+            "items": {
+              "$ref": "#/components/schemas/EtiquetaDto"
+            },
+            "type": "array"
+          },
+          "errors": {
+            "description": "Detalles adicionales de error cuando success=false."
+          },
+          "message": {
+            "description": "Mensaje informativo o de error.",
+            "example": "Operacion realizada con exito",
+            "type": "string"
+          },
+          "success": {
+            "description": "Indica si la operacion fue exitosa.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ApiResponseListRecordatorioDto": {
+        "description": "Respuesta estandar de la API. success=true cuando la operacion fue exitosa.",
+        "properties": {
+          "codigo": {
+            "description": "Código estable del error cuando success=false (ADR-0009). Es el campo contractual; message es informativo y puede cambiar.",
+            "example": "CONCURRENT_MODIFICATION",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "description": "Payload principal de la respuesta.",
+            "items": {
+              "$ref": "#/components/schemas/RecordatorioDto"
+            },
+            "type": "array"
+          },
+          "errors": {
+            "description": "Detalles adicionales de error cuando success=false."
+          },
+          "message": {
+            "description": "Mensaje informativo o de error.",
+            "example": "Operacion realizada con exito",
+            "type": "string"
+          },
+          "success": {
+            "description": "Indica si la operacion fue exitosa.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ApiResponseListSesionActivaDto": {
+        "description": "Respuesta estandar de la API. success=true cuando la operacion fue exitosa.",
+        "properties": {
+          "codigo": {
+            "description": "Código estable del error cuando success=false (ADR-0009). Es el campo contractual; message es informativo y puede cambiar.",
+            "example": "CONCURRENT_MODIFICATION",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "description": "Payload principal de la respuesta.",
+            "items": {
+              "$ref": "#/components/schemas/SesionActivaDto"
+            },
+            "type": "array"
+          },
+          "errors": {
+            "description": "Detalles adicionales de error cuando success=false."
+          },
+          "message": {
+            "description": "Mensaje informativo o de error.",
+            "example": "Operacion realizada con exito",
+            "type": "string"
+          },
+          "success": {
+            "description": "Indica si la operacion fue exitosa.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ApiResponseListSubtareaDto": {
+        "description": "Respuesta estandar de la API. success=true cuando la operacion fue exitosa.",
+        "properties": {
+          "codigo": {
+            "description": "Código estable del error cuando success=false (ADR-0009). Es el campo contractual; message es informativo y puede cambiar.",
+            "example": "CONCURRENT_MODIFICATION",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "description": "Payload principal de la respuesta.",
+            "items": {
+              "$ref": "#/components/schemas/SubtareaDto"
+            },
+            "type": "array"
+          },
+          "errors": {
+            "description": "Detalles adicionales de error cuando success=false."
+          },
+          "message": {
+            "description": "Mensaje informativo o de error.",
+            "example": "Operacion realizada con exito",
+            "type": "string"
+          },
+          "success": {
+            "description": "Indica si la operacion fue exitosa.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ApiResponseListTareaDto": {
+        "description": "Respuesta estandar de la API. success=true cuando la operacion fue exitosa.",
+        "properties": {
+          "codigo": {
+            "description": "Código estable del error cuando success=false (ADR-0009). Es el campo contractual; message es informativo y puede cambiar.",
+            "example": "CONCURRENT_MODIFICATION",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "description": "Payload principal de la respuesta.",
+            "items": {
+              "$ref": "#/components/schemas/TareaDto"
+            },
+            "type": "array"
+          },
+          "errors": {
+            "description": "Detalles adicionales de error cuando success=false."
+          },
+          "message": {
+            "description": "Mensaje informativo o de error.",
+            "example": "Operacion realizada con exito",
+            "type": "string"
+          },
+          "success": {
+            "description": "Indica si la operacion fue exitosa.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ApiResponseMapStringString": {
+        "description": "Respuesta estandar de la API. success=true cuando la operacion fue exitosa.",
+        "properties": {
+          "codigo": {
+            "description": "Código estable del error cuando success=false (ADR-0009). Es el campo contractual; message es informativo y puede cambiar.",
+            "example": "CONCURRENT_MODIFICATION",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Payload principal de la respuesta.",
+            "type": "object"
+          },
+          "errors": {
+            "description": "Detalles adicionales de error cuando success=false."
+          },
+          "message": {
+            "description": "Mensaje informativo o de error.",
+            "example": "Operacion realizada con exito",
+            "type": "string"
+          },
+          "success": {
+            "description": "Indica si la operacion fue exitosa.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ApiResponseOAuthStartResponse": {
+        "description": "Respuesta estandar de la API. success=true cuando la operacion fue exitosa.",
+        "properties": {
+          "codigo": {
+            "description": "Código estable del error cuando success=false (ADR-0009). Es el campo contractual; message es informativo y puede cambiar.",
+            "example": "CONCURRENT_MODIFICATION",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/OAuthStartResponse",
+            "description": "Payload principal de la respuesta."
+          },
+          "errors": {
+            "description": "Detalles adicionales de error cuando success=false."
+          },
+          "message": {
+            "description": "Mensaje informativo o de error.",
+            "example": "Operacion realizada con exito",
+            "type": "string"
+          },
+          "success": {
+            "description": "Indica si la operacion fue exitosa.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ApiResponsePageResponseTareaDto": {
+        "description": "Respuesta estandar de la API. success=true cuando la operacion fue exitosa.",
+        "properties": {
+          "codigo": {
+            "description": "Código estable del error cuando success=false (ADR-0009). Es el campo contractual; message es informativo y puede cambiar.",
+            "example": "CONCURRENT_MODIFICATION",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageResponseTareaDto",
+            "description": "Payload principal de la respuesta."
+          },
+          "errors": {
+            "description": "Detalles adicionales de error cuando success=false."
+          },
+          "message": {
+            "description": "Mensaje informativo o de error.",
+            "example": "Operacion realizada con exito",
+            "type": "string"
+          },
+          "success": {
+            "description": "Indica si la operacion fue exitosa.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ApiResponseRecordatorioDto": {
+        "description": "Respuesta estandar de la API. success=true cuando la operacion fue exitosa.",
+        "properties": {
+          "codigo": {
+            "description": "Código estable del error cuando success=false (ADR-0009). Es el campo contractual; message es informativo y puede cambiar.",
+            "example": "CONCURRENT_MODIFICATION",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/RecordatorioDto",
+            "description": "Payload principal de la respuesta."
+          },
+          "errors": {
+            "description": "Detalles adicionales de error cuando success=false."
+          },
+          "message": {
+            "description": "Mensaje informativo o de error.",
+            "example": "Operacion realizada con exito",
+            "type": "string"
+          },
+          "success": {
+            "description": "Indica si la operacion fue exitosa.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ApiResponseSubtareaDto": {
+        "description": "Respuesta estandar de la API. success=true cuando la operacion fue exitosa.",
+        "properties": {
+          "codigo": {
+            "description": "Código estable del error cuando success=false (ADR-0009). Es el campo contractual; message es informativo y puede cambiar.",
+            "example": "CONCURRENT_MODIFICATION",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/SubtareaDto",
+            "description": "Payload principal de la respuesta."
+          },
+          "errors": {
+            "description": "Detalles adicionales de error cuando success=false."
+          },
+          "message": {
+            "description": "Mensaje informativo o de error.",
+            "example": "Operacion realizada con exito",
+            "type": "string"
+          },
+          "success": {
+            "description": "Indica si la operacion fue exitosa.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ApiResponseTareaDto": {
+        "description": "Respuesta estandar de la API. success=true cuando la operacion fue exitosa.",
+        "properties": {
+          "codigo": {
+            "description": "Código estable del error cuando success=false (ADR-0009). Es el campo contractual; message es informativo y puede cambiar.",
+            "example": "CONCURRENT_MODIFICATION",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/TareaDto",
+            "description": "Payload principal de la respuesta."
+          },
+          "errors": {
+            "description": "Detalles adicionales de error cuando success=false."
+          },
+          "message": {
+            "description": "Mensaje informativo o de error.",
+            "example": "Operacion realizada con exito",
+            "type": "string"
+          },
+          "success": {
+            "description": "Indica si la operacion fue exitosa.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ApiResponseUsuarioDto": {
+        "description": "Respuesta estandar de la API. success=true cuando la operacion fue exitosa.",
+        "properties": {
+          "codigo": {
+            "description": "Código estable del error cuando success=false (ADR-0009). Es el campo contractual; message es informativo y puede cambiar.",
+            "example": "CONCURRENT_MODIFICATION",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/UsuarioDto",
+            "description": "Payload principal de la respuesta."
+          },
+          "errors": {
+            "description": "Detalles adicionales de error cuando success=false."
+          },
+          "message": {
+            "description": "Mensaje informativo o de error.",
+            "example": "Operacion realizada con exito",
+            "type": "string"
+          },
+          "success": {
+            "description": "Indica si la operacion fue exitosa.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ApiResponseVoid": {
+        "description": "Respuesta estandar de la API. success=true cuando la operacion fue exitosa.",
+        "properties": {
+          "codigo": {
+            "description": "Código estable del error cuando success=false (ADR-0009). Es el campo contractual; message es informativo y puede cambiar.",
+            "example": "CONCURRENT_MODIFICATION",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "description": "Payload principal de la respuesta."
+          },
+          "errors": {
+            "description": "Detalles adicionales de error cuando success=false."
+          },
+          "message": {
+            "description": "Mensaje informativo o de error.",
+            "example": "Operacion realizada con exito",
+            "type": "string"
+          },
+          "success": {
+            "description": "Indica si la operacion fue exitosa.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "CambiarPasswordRequest": {
+        "properties": {
+          "contrasenaActual": {
+            "description": "Contraseña actual del usuario",
+            "example": "OldP@ssw0rd",
+            "minLength": 1,
+            "type": "string"
+          },
+          "nuevaContrasena": {
+            "description": "Nueva contraseña (min 8 caracteres)",
+            "example": "Nuev0P@ss!",
+            "maxLength": 2147483647,
+            "minLength": 8,
+            "type": "string"
+          }
+        },
+        "required": [
+          "contrasenaActual",
+          "nuevaContrasena"
+        ],
+        "type": "object"
+      },
+      "CrearRecordatorioRequest": {
+        "properties": {
+          "programadoPara": {
+            "description": "Fecha y hora UTC del recordatorio",
+            "example": "2026-12-20T15:00:00",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "programadoPara"
+        ],
+        "type": "object"
+      },
+      "CrearTareaRequest": {
+        "properties": {
+          "descripcion": {
+            "example": "Incluir endpoint de reportes y métricas",
+            "type": "string"
+          },
+          "etiquetasIds": {
+            "description": "IDs de etiquetas asociadas",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "fechaVencimiento": {
+            "description": "Fecha de vencimiento en ISO",
+            "example": "2025-12-31T12:00:00",
+            "format": "date-time",
+            "type": "string"
+          },
+          "prioridad": {
+            "description": "Prioridad de la tarea",
+            "enum": [
+              "BAJA",
+              "MEDIA",
+              "ALTA"
+            ],
+            "type": "string"
+          },
+          "titulo": {
+            "example": "Preparar demo",
+            "maxLength": 120,
+            "minLength": 3,
+            "type": "string"
+          }
+        },
+        "required": [
+          "titulo"
+        ],
+        "type": "object"
+      },
+      "CsrfToken": {
+        "properties": {
+          "headerName": {
+            "type": "string"
+          },
+          "parameterName": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "EliminarCuentaRequest": {
+        "properties": {
+          "passwordActual": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "passwordActual"
+        ],
+        "type": "object"
+      },
+      "EstadisticasDto": {
+        "properties": {
+          "canceladas": {
+            "description": "Cantidad de tareas canceladas",
+            "example": 5,
+            "format": "int64",
+            "type": "integer"
+          },
+          "completadas": {
+            "description": "Cantidad de tareas completadas",
+            "example": 30,
+            "format": "int64",
+            "type": "integer"
+          },
+          "pendientes": {
+            "description": "Cantidad de tareas pendientes",
+            "example": 12,
+            "format": "int64",
+            "type": "integer"
+          },
+          "total": {
+            "description": "Total de tareas",
+            "example": 47,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "canceladas",
+          "completadas",
+          "pendientes",
+          "total"
+        ],
+        "type": "object"
+      },
+      "EtiquetaDto": {
+        "properties": {
+          "colorHex": {
+            "description": "Color en formato hexadecimal",
+            "example": "#FF0000",
+            "minLength": 1,
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "type": "string"
+          },
+          "id": {
+            "example": 1,
+            "format": "int64",
+            "type": "integer"
+          },
+          "nombre": {
+            "description": "Nombre de la etiqueta",
+            "example": "Urgente",
+            "maxLength": 60,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "colorHex",
+          "nombre"
+        ],
+        "type": "object"
+      },
+      "LoginRequest": {
+        "description": "Solicitud de inicio de sesión con email y contraseña.",
+        "properties": {
+          "email": {
+            "description": "Email del usuario",
+            "example": "admin@example.com",
+            "format": "email",
+            "minLength": 1,
+            "type": "string"
+          },
+          "password": {
+            "description": "Contraseña en texto plano",
+            "example": "password123.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object"
+      },
+      "OAuthCallbackRequest": {
+        "description": "Callback OAuth con código y state",
+        "properties": {
+          "code": {
+            "description": "Authorization code del proveedor",
+            "maxLength": 2048,
+            "minLength": 0,
+            "type": "string"
+          },
+          "state": {
+            "description": "State generado por el servidor",
+            "maxLength": 256,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "state"
+        ],
+        "type": "object"
+      },
+      "OAuthStartResponse": {
+        "description": "Inicio de flujo OAuth gestionado por el servidor",
+        "properties": {
+          "authorizationUrl": {
+            "description": "URL de autorización del proveedor con state y code_challenge",
+            "type": "string"
+          },
+          "provider": {
+            "example": "google",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "PageResponseTareaDto": {
+        "description": "Respuesta paginada estándar.",
+        "properties": {
+          "content": {
+            "description": "Elementos de la página solicitada.",
+            "items": {
+              "$ref": "#/components/schemas/TareaDto"
+            },
+            "type": "array"
+          },
+          "last": {
+            "description": "Indica si es la última página.",
+            "example": false,
+            "type": "boolean"
+          },
+          "pageNumber": {
+            "description": "Número de página (0-based).",
+            "example": 0,
+            "format": "int32",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "Tamaño de página solicitado.",
+            "example": 20,
+            "format": "int32",
+            "type": "integer"
+          },
+          "totalElements": {
+            "description": "Total de elementos disponibles.",
+            "example": 125,
+            "format": "int64",
+            "type": "integer"
+          },
+          "totalPages": {
+            "description": "Total de páginas disponibles.",
+            "example": 7,
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "content",
+          "last",
+          "pageNumber",
+          "pageSize",
+          "totalElements",
+          "totalPages"
+        ],
+        "type": "object"
+      },
+      "RecordatorioDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "estado": {
+            "enum": [
+              "PENDIENTE",
+              "NOTIFICADO",
+              "LEIDO",
+              "CANCELADO"
+            ],
+            "example": "PENDIENTE",
+            "type": "string"
+          },
+          "id": {
+            "example": 1,
+            "format": "int64",
+            "type": "integer"
+          },
+          "leidoEn": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notificadoEn": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "programadoPara": {
+            "description": "Programación en UTC",
+            "example": "2026-12-20T15:00:00",
+            "format": "date-time",
+            "type": "string"
+          },
+          "tareaId": {
+            "example": 10,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "createdAt",
+          "estado",
+          "id",
+          "leidoEn",
+          "notificadoEn",
+          "programadoPara",
+          "tareaId"
+        ],
+        "type": "object"
+      },
+      "RegistroRequest": {
+        "description": "Solicitud de registro de usuario.",
+        "properties": {
+          "email": {
+            "description": "Email único del usuario",
+            "example": "nuevo@example.com",
+            "format": "email",
+            "minLength": 1,
+            "type": "string"
+          },
+          "nombreUsuario": {
+            "description": "Nombre visible del usuario",
+            "example": "Usuario GTM",
+            "maxLength": 120,
+            "minLength": 0,
+            "type": "string"
+          },
+          "password": {
+            "description": "Contraseña en texto plano",
+            "example": "PasswordSegura1!",
+            "maxLength": 2147483647,
+            "minLength": 8,
+            "type": "string"
+          },
+          "turnstileToken": {
+            "description": "Token de Cloudflare Turnstile para verificación",
+            "minLength": 1,
+            "type": "string"
+          },
+          "zonaHoraria": {
+            "description": "Zona horaria preferida",
+            "example": "America/Costa_Rica",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "turnstileToken"
+        ],
+        "type": "object"
+      },
+      "RestablecerPasswordRequest": {
+        "properties": {
+          "nuevaPassword": {
+            "maxLength": 72,
+            "minLength": 8,
+            "type": "string"
+          },
+          "token": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "nuevaPassword",
+          "token"
+        ],
+        "type": "object"
+      },
+      "RolDto": {
+        "properties": {
+          "id": {
+            "example": 1,
+            "format": "int64",
+            "type": "integer"
+          },
+          "nombreRol": {
+            "description": "Nombre del rol",
+            "example": "USER",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nombreRol"
+        ],
+        "type": "object"
+      },
+      "SesionActivaDto": {
+        "description": "Sesión activa del usuario autenticado",
+        "properties": {
+          "actual": {
+            "description": "Indica si corresponde a la sesión actual",
+            "example": true,
+            "type": "boolean"
+          },
+          "creadaEn": {
+            "description": "Fecha de creación en UTC",
+            "example": "2026-12-14T15:00:00",
+            "format": "date-time",
+            "type": "string"
+          },
+          "expiraEn": {
+            "description": "Fecha de expiración en UTC",
+            "example": "2027-01-13T15:00:00",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Identificador público de la sesión",
+            "example": 12,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "actual",
+          "creadaEn",
+          "expiraEn",
+          "id"
+        ],
+        "type": "object"
+      },
+      "SolicitudRecuperacionRequest": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      },
+      "SubtareaDto": {
+        "properties": {
+          "completada": {
+            "description": "Estado de completado",
+            "example": false,
+            "type": "boolean"
+          },
+          "id": {
+            "example": 1,
+            "format": "int64",
+            "type": "integer"
+          },
+          "titulo": {
+            "description": "Titulo de la subtarea",
+            "example": "Crear script de backup incremental",
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "titulo"
+        ],
+        "type": "object"
+      },
+      "TareaDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "descripcion": {
+            "description": "Descripcion detallada",
+            "example": "Hacer backup incremental de la base de datos",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "estado": {
+            "description": "Estado actual de la tarea",
+            "enum": [
+              "PENDIENTE",
+              "COMPLETADA",
+              "CANCELADA"
+            ],
+            "type": "string"
+          },
+          "etiquetas": {
+            "description": "Etiquetas asociadas",
+            "items": {
+              "$ref": "#/components/schemas/EtiquetaDto"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "fechaVencimiento": {
+            "description": "Fecha de vencimiento en formato ISO",
+            "example": "2025-12-31T23:59:59",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "example": 1,
+            "format": "int64",
+            "type": "integer"
+          },
+          "prioridad": {
+            "description": "Prioridad de la tarea",
+            "enum": [
+              "BAJA",
+              "MEDIA",
+              "ALTA"
+            ],
+            "type": "string"
+          },
+          "titulo": {
+            "description": "Titulo de la tarea",
+            "example": "Realizar backup semanal",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "description": "Versión para detección de conflictos de edición",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "createdAt",
+          "descripcion",
+          "estado",
+          "etiquetas",
+          "fechaVencimiento",
+          "id",
+          "prioridad",
+          "titulo",
+          "updatedAt",
+          "version"
+        ],
+        "type": "object"
+      },
+      "UsuarioDto": {
+        "properties": {
+          "activo": {
+            "description": "Indica si la cuenta está activa",
+            "example": true,
+            "type": "boolean"
+          },
+          "email": {
+            "description": "Correo electrónico",
+            "example": "user@example.com",
+            "type": "string"
+          },
+          "id": {
+            "example": 1,
+            "format": "int64",
+            "type": "integer"
+          },
+          "nombreUsuario": {
+            "description": "Nombre de usuario para mostrar",
+            "example": "Juan Perez",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "roles": {
+            "description": "Roles asociados al usuario",
+            "items": {
+              "$ref": "#/components/schemas/RolDto"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "zonaHoraria": {
+            "description": "Zona horaria IANA",
+            "example": "America/Costa_Rica",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "activo",
+          "email",
+          "id",
+          "nombreUsuario",
+          "roles",
+          "zonaHoraria"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "bearerFormat": "JWT",
+        "description": "Usa el token Bearer obtenido en /api/v1/auth/login",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "email": "contact@jaredchacon.com",
+      "name": "Jared Ch",
+      "url": "https://github.com/JaredChR"
+    },
+    "description": "API REST para autenticacion, gestion de tareas, subtareas, etiquetas, adjuntos y perfil de usuario.",
+    "license": {
+      "name": "MIT License",
+      "url": "https://opensource.org/licenses/MIT"
+    },
+    "title": "Gestor de Tareas Moderno - GTM API",
+    "version": "2.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v2/adjuntos/tarea/{tareaId}": {
+      "get": {
+        "description": "Muestra todos los archivos adjuntos de una tarea.",
+        "operationId": "obtenerAdjuntosPorTarea",
+        "parameters": [
+          {
+            "description": "ID de la tarea",
+            "example": 10,
+            "in": "path",
+            "name": "tareaId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListAdjuntoDto"
+                }
+              }
+            },
+            "description": "Adjuntos obtenidos"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Tarea no encontrada"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Obtener adjuntos de una tarea",
+        "tags": [
+          "Adjuntos"
+        ]
+      },
+      "post": {
+        "operationId": "subirAdjunto",
+        "parameters": [
+          {
+            "description": "ID de la tarea",
+            "example": 10,
+            "in": "path",
+            "name": "tareaId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAdjuntoDto"
+                }
+              }
+            },
+            "description": "Archivo subido"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Archivo invalido"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Tarea no encontrada"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Subir un archivo adjunto a una tarea",
+        "tags": [
+          "Adjuntos"
+        ]
+      }
+    },
+    "/api/v2/adjuntos/{adjuntoId}": {
+      "delete": {
+        "description": "Elimina un archivo del sistema y de la base de datos.",
+        "operationId": "eliminarAdjunto_1",
+        "parameters": [
+          {
+            "description": "ID del adjunto",
+            "example": 5,
+            "in": "path",
+            "name": "adjuntoId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description": "Adjunto eliminado"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Adjunto no encontrado"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Eliminar archivo adjunto",
+        "tags": [
+          "Adjuntos"
+        ]
+      }
+    },
+    "/api/v2/adjuntos/{adjuntoId}/descargar": {
+      "get": {
+        "description": "Descarga el archivo seleccionado.",
+        "operationId": "descargarAdjunto_1",
+        "parameters": [
+          {
+            "description": "ID del adjunto",
+            "example": 5,
+            "in": "path",
+            "name": "adjuntoId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Archivo descargado"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Adjunto no encontrado"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Descargar archivo adjunto",
+        "tags": [
+          "Adjuntos"
+        ]
+      }
+    },
+    "/api/v2/admin/health": {
+      "get": {
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAdminHealthDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Consultar estado sanitizado del backend (ADMIN)",
+        "tags": [
+          "Administración"
+        ]
+      }
+    },
+    "/api/v2/auth/csrf": {
+      "get": {
+        "operationId": "csrf",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "csrfToken",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/CsrfToken"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMapStringString"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Obtener token CSRF para escrituras",
+        "tags": [
+          "Autenticación v2"
+        ]
+      }
+    },
+    "/api/v2/auth/cuenta/eliminar": {
+      "post": {
+        "operationId": "eliminarCuenta",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EliminarCuentaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Eliminar la cuenta autenticada",
+        "tags": [
+          "Autenticación v2"
+        ]
+      }
+    },
+    "/api/v2/auth/login": {
+      "post": {
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUsuarioDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Iniciar sesión y crear cookies HttpOnly",
+        "tags": [
+          "Autenticación v2"
+        ]
+      }
+    },
+    "/api/v2/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "gtm_refresh",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Cerrar sesión y revocar el refresh token",
+        "tags": [
+          "Autenticación v2"
+        ]
+      }
+    },
+    "/api/v2/auth/oauth/{provider}/callback": {
+      "post": {
+        "operationId": "oauthCallback",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "gtm_oauth_state",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OAuthCallbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUsuarioDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Completar callback OAuth con state y PKCE",
+        "tags": [
+          "Autenticación v2"
+        ]
+      }
+    },
+    "/api/v2/auth/oauth/{provider}/link/start": {
+      "post": {
+        "operationId": "oauthLinkStart",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOAuthStartResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Iniciar vinculación OAuth para la cuenta autenticada",
+        "tags": [
+          "Autenticación v2"
+        ]
+      }
+    },
+    "/api/v2/auth/oauth/{provider}/start": {
+      "get": {
+        "operationId": "oauthStart",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOAuthStartResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Iniciar flujo OAuth con state y PKCE gestionados por el servidor",
+        "tags": [
+          "Autenticación v2"
+        ]
+      }
+    },
+    "/api/v2/auth/recuperacion": {
+      "post": {
+        "operationId": "recuperacion",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudRecuperacionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Solicitar recuperación de contraseña",
+        "tags": [
+          "Autenticación v2"
+        ]
+      }
+    },
+    "/api/v2/auth/refresh": {
+      "post": {
+        "operationId": "refresh",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "gtm_refresh",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUsuarioDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Renovar sesión rotando el refresh token",
+        "tags": [
+          "Autenticación v2"
+        ]
+      }
+    },
+    "/api/v2/auth/registro": {
+      "post": {
+        "operationId": "registrar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistroRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUsuarioDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Registrar usuario",
+        "tags": [
+          "Autenticación v2"
+        ]
+      }
+    },
+    "/api/v2/auth/restablecer": {
+      "post": {
+        "operationId": "restablecer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestablecerPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Restablecer contraseña con token de un solo uso",
+        "tags": [
+          "Autenticación v2"
+        ]
+      }
+    },
+    "/api/v2/auth/sesion": {
+      "get": {
+        "operationId": "sesion",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUsuarioDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Obtener la sesión actual",
+        "tags": [
+          "Autenticación v2"
+        ]
+      }
+    },
+    "/api/v2/auth/sesiones": {
+      "delete": {
+        "operationId": "revocarTodasLasSesiones",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Revocar todas las sesiones activas",
+        "tags": [
+          "Autenticación v2"
+        ]
+      },
+      "get": {
+        "operationId": "sesiones",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "gtm_refresh",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListSesionActivaDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Listar sesiones activas del usuario",
+        "tags": [
+          "Autenticación v2"
+        ]
+      }
+    },
+    "/api/v2/auth/sesiones/{id}": {
+      "delete": {
+        "operationId": "revocarSesion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "gtm_refresh",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Revocar una sesión propia",
+        "tags": [
+          "Autenticación v2"
+        ]
+      }
+    },
+    "/api/v2/etiquetas": {
+      "get": {
+        "description": "Lista completa de etiquetas personalizadas.",
+        "operationId": "obtenerEtiquetas_1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListEtiquetaDto"
+                }
+              }
+            },
+            "description": "Etiquetas obtenidas"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Obtener todas las etiquetas del usuario",
+        "tags": [
+          "Etiquetas"
+        ]
+      },
+      "post": {
+        "description": "Crea una etiqueta con nombre y color hexadecimal unicos.",
+        "operationId": "crearEtiqueta_1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EtiquetaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseEtiquetaDto"
+                }
+              }
+            },
+            "description": "Etiqueta creada"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Datos invalidos / duplicados"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Crear nueva etiqueta",
+        "tags": [
+          "Etiquetas"
+        ]
+      }
+    },
+    "/api/v2/etiquetas/{id}": {
+      "delete": {
+        "description": "Elimina una etiqueta y la desvincula de todas las tareas.",
+        "operationId": "eliminarEtiqueta",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "ID de la etiqueta",
+            "example": 3,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description": "Etiqueta eliminada"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Etiqueta no encontrada"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Eliminar etiqueta",
+        "tags": [
+          "Etiquetas"
+        ]
+      },
+      "get": {
+        "description": "Detalle de una etiqueta especifica.",
+        "operationId": "obtenerEtiquetaPorId",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "ID de la etiqueta",
+            "example": 3,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseEtiquetaDto"
+                }
+              }
+            },
+            "description": "Etiqueta encontrada"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Etiqueta no encontrada"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Obtener etiqueta por ID",
+        "tags": [
+          "Etiquetas"
+        ]
+      },
+      "put": {
+        "description": "Modifica el nombre y color de una etiqueta.",
+        "operationId": "actualizarEtiqueta",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "ID de la etiqueta",
+            "example": 3,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EtiquetaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseEtiquetaDto"
+                }
+              }
+            },
+            "description": "Etiqueta actualizada"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Datos invalidos / duplicados"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Etiqueta no encontrada"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Actualizar etiqueta",
+        "tags": [
+          "Etiquetas"
+        ]
+      }
+    },
+    "/api/v2/recordatorios": {
+      "get": {
+        "operationId": "listar",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListRecordatorioDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Listar recordatorios del usuario",
+        "tags": [
+          "Recordatorios"
+        ]
+      }
+    },
+    "/api/v2/recordatorios/tarea/{tareaId}": {
+      "get": {
+        "operationId": "listarPorTarea",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tareaId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListRecordatorioDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Listar recordatorios de una tarea",
+        "tags": [
+          "Recordatorios"
+        ]
+      },
+      "post": {
+        "operationId": "crear",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tareaId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrearRecordatorioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseRecordatorioDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Crear recordatorio interno para una tarea",
+        "tags": [
+          "Recordatorios"
+        ]
+      }
+    },
+    "/api/v2/recordatorios/{id}": {
+      "delete": {
+        "operationId": "eliminar",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Eliminar un recordatorio propio",
+        "tags": [
+          "Recordatorios"
+        ]
+      }
+    },
+    "/api/v2/recordatorios/{id}/leer": {
+      "patch": {
+        "operationId": "marcarLeido",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseRecordatorioDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Marcar recordatorio notificado como leído",
+        "tags": [
+          "Recordatorios"
+        ]
+      }
+    },
+    "/api/v2/subtareas/tarea/{tareaId}": {
+      "get": {
+        "description": "Muestra todas las subtareas de una tarea especifica.",
+        "operationId": "obtenerSubtareasPorTarea",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "ID de la tarea",
+            "example": 10,
+            "in": "path",
+            "name": "tareaId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListSubtareaDto"
+                }
+              }
+            },
+            "description": "Subtareas obtenidas"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Tarea no encontrada"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Obtener subtareas de una tarea",
+        "tags": [
+          "Subtareas"
+        ]
+      },
+      "post": {
+        "description": "Agrega una nueva subtarea a una tarea existente.",
+        "operationId": "crearSubtarea",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "ID de la tarea",
+            "example": 10,
+            "in": "path",
+            "name": "tareaId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubtareaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseSubtareaDto"
+                }
+              }
+            },
+            "description": "Subtarea creada"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Tarea no encontrada"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Crear subtarea",
+        "tags": [
+          "Subtareas"
+        ]
+      }
+    },
+    "/api/v2/subtareas/{id}": {
+      "delete": {
+        "description": "Elimina una subtarea.",
+        "operationId": "eliminarSubtarea",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "ID de la subtarea",
+            "example": 15,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description": "Subtarea eliminada"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Subtarea no encontrada"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Eliminar subtarea",
+        "tags": [
+          "Subtareas"
+        ]
+      },
+      "put": {
+        "description": "Modifica el titulo o estado de completado de una subtarea.",
+        "operationId": "actualizarSubtarea",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "ID de la subtarea",
+            "example": 15,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubtareaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseSubtareaDto"
+                }
+              }
+            },
+            "description": "Subtarea actualizada"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Subtarea no encontrada"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Actualizar subtarea",
+        "tags": [
+          "Subtareas"
+        ]
+      }
+    },
+    "/api/v2/tareas": {
+      "get": {
+        "description": "Lista paginada de tareas del usuario, ordenadas por fecha de creacion (DESC por defecto).",
+        "operationId": "obtenerTareas_1",
+        "parameters": [
+          {
+            "description": "Numero de pagina (0-based)",
+            "example": 0,
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Tamano de pagina",
+            "example": 10,
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Campo para ordenar",
+            "example": "createdAt",
+            "in": "query",
+            "name": "sortBy",
+            "required": false,
+            "schema": {
+              "default": "createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Direccion de orden",
+            "example": "DESC",
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "default": "DESC",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filtrar por estado",
+            "in": "query",
+            "name": "estado",
+            "required": false,
+            "schema": {
+              "enum": [
+                "PENDIENTE",
+                "COMPLETADA",
+                "CANCELADA"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filtrar por prioridad",
+            "in": "query",
+            "name": "prioridad",
+            "required": false,
+            "schema": {
+              "enum": [
+                "BAJA",
+                "MEDIA",
+                "ALTA"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filtrar por etiqueta",
+            "in": "query",
+            "name": "etiquetaId",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Texto a buscar en titulo/descripcion",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Vencimiento desde (ISO-8601 UTC u offset)",
+            "in": "query",
+            "name": "desde",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Vencimiento hasta (ISO-8601 UTC u offset)",
+            "in": "query",
+            "name": "hasta",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePageResponseTareaDto"
+                }
+              }
+            },
+            "description": "Tareas obtenidas"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Obtener todas las tareas",
+        "tags": [
+          "Tareas"
+        ]
+      },
+      "post": {
+        "description": "Crea una tarea con estado PENDIENTE por defecto.",
+        "operationId": "crearTarea_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrearTareaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTareaDto"
+                }
+              }
+            },
+            "description": "Tarea creada"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Crear nueva tarea",
+        "tags": [
+          "Tareas"
+        ]
+      }
+    },
+    "/api/v2/tareas/buscar": {
+      "get": {
+        "description": "Busqueda en titulo y descripcion de las tareas del usuario.",
+        "operationId": "buscarTareas",
+        "parameters": [
+          {
+            "description": "Texto a buscar",
+            "example": "login",
+            "in": "query",
+            "name": "texto",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Numero de pagina (0-based)",
+            "example": 0,
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Tamano de pagina",
+            "example": 10,
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePageResponseTareaDto"
+                }
+              }
+            },
+            "description": "Busqueda completada"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Buscar tareas por texto",
+        "tags": [
+          "Tareas"
+        ]
+      }
+    },
+    "/api/v2/tareas/calendario": {
+      "get": {
+        "description": "Tareas del usuario con vencimiento entre desde y hasta, excluyendo canceladas y ordenadas por fecha.",
+        "operationId": "obtenerTareasCalendario_1",
+        "parameters": [
+          {
+            "description": "Fecha/hora inicial ISO-8601 UTC u offset",
+            "example": "2026-12-01T06:00:00Z",
+            "in": "query",
+            "name": "desde",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Fecha/hora final ISO-8601 UTC u offset",
+            "example": "2027-01-01T05:59:59Z",
+            "in": "query",
+            "name": "hasta",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListTareaDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Obtener tareas en rango de calendario",
+        "tags": [
+          "Tareas"
+        ]
+      }
+    },
+    "/api/v2/tareas/estadisticas": {
+      "get": {
+        "description": "Conteo de tareas por estado para el usuario.",
+        "operationId": "obtenerEstadisticas_1",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseEstadisticasDto"
+                }
+              }
+            },
+            "description": "Estadisticas obtenidas"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Obtener estadisticas de tareas",
+        "tags": [
+          "Tareas"
+        ]
+      }
+    },
+    "/api/v2/tareas/etiqueta/{etiquetaId}": {
+      "get": {
+        "description": "Lista de tareas asociadas a una etiqueta especifica.",
+        "operationId": "obtenerTareasPorEtiqueta",
+        "parameters": [
+          {
+            "description": "ID de la etiqueta",
+            "example": 5,
+            "in": "path",
+            "name": "etiquetaId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Numero de pagina (0-based)",
+            "example": 0,
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Tamano de pagina",
+            "example": 10,
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePageResponseTareaDto"
+                }
+              }
+            },
+            "description": "Tareas encontradas"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Etiqueta no encontrada"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Obtener tareas por etiqueta",
+        "tags": [
+          "Tareas"
+        ]
+      }
+    },
+    "/api/v2/tareas/filtrar": {
+      "get": {
+        "description": "Filtra por estado, prioridad y/o titulo.",
+        "operationId": "filtrarTareas_1",
+        "parameters": [
+          {
+            "description": "Estado de la tarea",
+            "in": "query",
+            "name": "estado",
+            "required": false,
+            "schema": {
+              "enum": [
+                "PENDIENTE",
+                "COMPLETADA",
+                "CANCELADA"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Prioridad de la tarea",
+            "in": "query",
+            "name": "prioridad",
+            "required": false,
+            "schema": {
+              "enum": [
+                "BAJA",
+                "MEDIA",
+                "ALTA"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Parte del titulo",
+            "in": "query",
+            "name": "titulo",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Numero de pagina (0-based)",
+            "example": 0,
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Tamano de pagina",
+            "example": 10,
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePageResponseTareaDto"
+                }
+              }
+            },
+            "description": "Filtro aplicado"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Filtrar tareas",
+        "tags": [
+          "Tareas"
+        ]
+      }
+    },
+    "/api/v2/tareas/proximas-vencer": {
+      "get": {
+        "description": "Lista de tareas PENDIENTE que vencen en los proximos N dias.",
+        "operationId": "obtenerTareasProximasVencer",
+        "parameters": [
+          {
+            "description": "Cantidad de dias a futuro",
+            "example": 7,
+            "in": "query",
+            "name": "dias",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListTareaDto"
+                }
+              }
+            },
+            "description": "Lista obtenida"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Obtener tareas proximas a vencer",
+        "tags": [
+          "Tareas"
+        ]
+      }
+    },
+    "/api/v2/tareas/{id}": {
+      "delete": {
+        "description": "Elimina una tarea y todas sus subtareas y adjuntos asociados.",
+        "operationId": "eliminarTarea_1",
+        "parameters": [
+          {
+            "description": "ID de la tarea",
+            "example": 10,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description": "Tarea eliminada"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Tarea no encontrada"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Eliminar tarea",
+        "tags": [
+          "Tareas"
+        ]
+      },
+      "get": {
+        "description": "Detalle completo de una tarea.",
+        "operationId": "obtenerTareaPorId_1",
+        "parameters": [
+          {
+            "description": "ID de la tarea",
+            "example": 10,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTareaDto"
+                }
+              }
+            },
+            "description": "Tarea encontrada"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Tarea no encontrada"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Obtener una tarea por ID",
+        "tags": [
+          "Tareas"
+        ]
+      },
+      "patch": {
+        "description": "Modifica los campos de una tarea existente.",
+        "operationId": "actualizarTarea_3",
+        "parameters": [
+          {
+            "description": "ID de la tarea",
+            "example": 10,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActualizarTareaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTareaDto"
+                }
+              }
+            },
+            "description": "Tarea actualizada"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Tarea no encontrada"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Actualizar tarea",
+        "tags": [
+          "Tareas"
+        ]
+      },
+      "put": {
+        "description": "Modifica los campos de una tarea existente.",
+        "operationId": "actualizarTarea_2",
+        "parameters": [
+          {
+            "description": "ID de la tarea",
+            "example": 10,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActualizarTareaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTareaDto"
+                }
+              }
+            },
+            "description": "Tarea actualizada"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Tarea no encontrada"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Actualizar tarea",
+        "tags": [
+          "Tareas"
+        ]
+      }
+    },
+    "/api/v2/usuarios/cambiar-password": {
+      "patch": {
+        "description": "Modifica la contrasena del usuario autenticado.",
+        "operationId": "cambiarPassword",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambiarPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description": "Contrasena cambiada"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Cambiar contrasena",
+        "tags": [
+          "Usuarios"
+        ]
+      }
+    },
+    "/api/v2/usuarios/perfil": {
+      "get": {
+        "description": "Informacion completa del usuario.",
+        "operationId": "obtenerPerfil_1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUsuarioDto"
+                }
+              }
+            },
+            "description": "Perfil obtenido"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Obtener perfil del usuario autenticado",
+        "tags": [
+          "Usuarios"
+        ]
+      },
+      "put": {
+        "description": "Modificar nombre y zona horaria.",
+        "operationId": "actualizarPerfil_1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActualizarUsuarioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUsuarioDto"
+                }
+              }
+            },
+            "description": "Perfil actualizado"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Datos invalidos"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "No autenticado"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Actualizar perfil de usuario",
+        "tags": [
+          "Usuarios"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "description": "Endpoints publicos para registro, login, refresh y validacion de tokens JWT",
+      "name": "Autenticacion"
+    },
+    {
+      "description": "Gestion de todas las tareas del usuario",
+      "name": "Tareas"
+    },
+    {
+      "description": "Recordatorios internos de tareas",
+      "name": "Recordatorios"
+    },
+    {
+      "description": "Gestion de adjuntos en tareas.",
+      "name": "Adjuntos"
+    },
+    {
+      "description": "Gestion del perfil de usuario.",
+      "name": "Usuarios"
+    },
+    {
+      "description": "Gestion de etiquetas personalizadas para tareas.",
+      "name": "Etiquetas"
+    },
+    {
+      "description": "Estado y observabilidad para administradores",
+      "name": "Administración"
+    },
+    {
+      "description": "Sesión web con cookies HttpOnly y protección CSRF",
+      "name": "Autenticación v2"
+    },
+    {
+      "description": "Gestion de subtareas.",
+      "name": "Subtareas"
+    }
+  ]
+}

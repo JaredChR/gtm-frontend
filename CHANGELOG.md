@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+### Changed
+- Los tipos de transporte se generan desde un snapshot revisado del OpenAPI de `gtm-api` (`openapi/gtm-api-v2.json`, ADR-0005) en lugar de escribirse a mano. El CI comprueba los tipos y la pila E2E compara el snapshot con la API real.
+- Al crear una tarea sin fecha se omite `fechaVencimiento` en lugar de enviar `null`, como define el contrato.
+
 ## [1.0.0] - 2026-12-21
 
 Primera versión pública. Requiere `gtm-api` 2.0.0 (API v2).

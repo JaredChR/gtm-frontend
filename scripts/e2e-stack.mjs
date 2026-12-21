@@ -92,6 +92,15 @@ try {
   if (up !== 0) {
     throw new Error(`docker compose up falló con código ${up}`);
   }
+  // El contrato de la API real (gtm-api main en CI) debe coincidir con el
+  // snapshot del que salen los tipos del frontend (ADR-0005).
+  const contract = run("node", ["scripts/openapi.mjs", "check-snapshot"], {
+    cwd: repoRoot,
+    env: { ...process.env, OPENAPI_URL: `${apiUrl}/v3/api-docs` },
+  });
+  if (contract !== 0) {
+    throw new Error("El contrato OpenAPI de la API difiere del snapshot del frontend.");
+  }
   const status = run("pnpm", ["exec", "playwright", "test"], {
     cwd: repoRoot,
     env: {

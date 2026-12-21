@@ -23,6 +23,8 @@ describe("taskService", () => {
       fechaVencimiento: "2026-12-20T10:00:00",
       etiquetas: [{ id: 2, nombre: "Cálculo", colorHex: "#24547A" }],
       version: 3,
+      createdAt: "2026-12-01T08:00:00",
+      updatedAt: "2026-12-02T08:00:00",
     });
 
     expect(task).toMatchObject({
