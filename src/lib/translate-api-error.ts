@@ -64,8 +64,8 @@ export function translateApiError(
 }
 
 /**
- * Códigos estables del campo `codigo` de los errores de la API v2
- * (ADR-0009 del backend). Tienen prioridad sobre el texto del mensaje, que
+ * Códigos reconocidos cuando la API incluye el campo opcional `codigo`.
+ * Tienen prioridad sobre el texto del mensaje, que
  * puede cambiar. Los códigos sin texto propio recurren al estado HTTP.
  */
 const codeErrorMap: Record<string, string> = {

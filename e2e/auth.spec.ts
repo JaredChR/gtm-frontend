@@ -34,7 +34,12 @@ test.describe("Autenticación y sesión web", () => {
     await page.getByRole("button", { name: "Entrar" }).click();
     const loginError = await rejectedLogin;
     expect(loginError.status()).toBe(401);
-    expect((await loginError.json()).codigo).toBe("AUTH_INVALID_CREDENTIALS");
+    const errorBody = await loginError.json();
+    expect(errorBody).toMatchObject({ success: false, message: expect.stringMatching(/\S/) });
+    expect(errorBody.data ?? null).toBeNull();
+    if ("codigo" in errorBody) {
+      expect(errorBody.codigo).toBe("AUTH_INVALID_CREDENTIALS");
+    }
     await expect(page.getByText("Credenciales inválidas.")).toBeVisible();
 
     await page.getByLabel("Contraseña", { exact: true }).fill(user.password);

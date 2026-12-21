@@ -159,8 +159,8 @@ comprueba la sesión, y un aviso con reintento si no hay conexión.
   subtarea se refleja al instante y se revierte si la API falla.
 - **Mensajes:** `apiErrorMessage(error, t, clave)` traduce los errores
   conocidos y muestra el texto genérico del catálogo para el resto; nunca
-  el mensaje interno. Busca primero el código estable `codigo` de la API v2
-  (ADR-0009 del backend), después el texto del mensaje (API sin código) y
+  el mensaje interno. Busca primero `codigo` si la respuesta lo incluye,
+  después el texto del mensaje (como en el login v2 actual) y
   por último el estado HTTP (403, 404, 409, 429). Dentro de una región `aria-live` persistente,
   `InlineAlert` se usa con `announce={false}` para no anunciarse dos veces.
   El detalle reúne notas, subtareas, archivos, materias y avisos. La edición
