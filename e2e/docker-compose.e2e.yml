@@ -1,7 +1,10 @@
 # Overlay solo para la suite Playwright local/CI.
 # Desactiva Turnstile y los límites de autenticación para pruebas deterministas.
 services:
+  frontend:
+    image: "${COMPOSE_PROJECT_NAME}-frontend:e2e"
   api:
+    image: "${COMPOSE_PROJECT_NAME}-api:e2e"
     environment:
       TURNSTILE_ENABLED: "false"
       TURNSTILE_SECRET_KEY: ""

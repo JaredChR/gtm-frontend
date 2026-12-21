@@ -4,6 +4,16 @@ import { loginThroughUi, registerTestUser } from "./support/users";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
+async function expectNoHorizontalOverflow(page: Page) {
+  // El ancho útil excluye el espacio reservado por scrollbar-gutter: stable.
+  const overflow = () =>
+    page.evaluate(() => {
+      const root = document.documentElement;
+      return root.scrollWidth - Math.round(root.getBoundingClientRect().width);
+    });
+  await expect.poll(overflow).toBeLessThanOrEqual(0);
+}
+
 async function analyze(page: Page, label: string) {
   // Espera a que terminen transiciones de tema/color antes de medir contraste.
   await page.waitForTimeout(350);
@@ -22,7 +32,8 @@ async function analyze(page: Page, label: string) {
 
 test.describe("GTM-QA-006 - accesibilidad WCAG 2.2 AA", () => {
   test("páginas públicas sin violaciones axe en ES/EN y temas claro/oscuro", async ({ page }) => {
-    for (const path of ["/", "/auth/login", "/auth/registro", "/terminos"]) {
+    const accountPages = ["/auth/login", "/auth/registro", "/auth/recuperar-contrasena"];
+    for (const path of ["/", ...accountPages, "/terminos"]) {
       await page.goto(path);
       await analyze(page, `${path} ES claro`);
     }
@@ -32,6 +43,64 @@ test.describe("GTM-QA-006 - accesibilidad WCAG 2.2 AA", () => {
     await page.waitForTimeout(350);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await analyze(page, "/ EN oscuro");
+    for (const path of accountPages) {
+      await page.goto(path);
+      await analyze(page, `${path} EN oscuro`);
+    }
+  });
+
+  test("recuperación de contraseña desde el acceso a 320 px", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto("/auth/login");
+    await page.getByRole("link", { name: "¿Olvidaste tu contraseña?" }).click();
+    await expect(page).toHaveURL(/\/auth\/recuperar-contrasena$/);
+    await expect(page.getByRole("banner").getByRole("button", { name: "Menú" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Enviar enlace" }).click();
+    const email = page.getByLabel("Correo electrónico");
+    await expect(email).toBeFocused();
+    await expect(email).toHaveAccessibleDescription("Ingresa un correo electrónico válido");
+    await expectNoHorizontalOverflow(page);
+    await email.fill(`recovery-${Date.now()}@example.invalid`);
+    await email.press("Enter");
+    await expect(page.getByRole("heading", { name: "Revisa tu correo" })).toBeFocused();
+    await analyze(page, "confirmación de recuperación a 320 px");
+    await expectNoHorizontalOverflow(page);
+    await page.getByRole("link", { name: "Volver al inicio de sesión" }).click();
+    await expect(page).toHaveURL(/\/auth\/login$/);
+  });
+
+  test("agenda de solo lectura con control de reproducción a 320 px", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.getByRole("link", { name: "Ver la agenda" }).click();
+    const agenda = page.getByRole("figure", { name: /Vista previa de la agenda/ });
+    const control = agenda.getByRole("button");
+    await expect(control).toHaveAccessibleName("Reproducir demostración");
+    const fields = agenda.locator("input, select, textarea, [contenteditable], [draggable]");
+    await expect(fields).toHaveCount(0);
+    await expectNoHorizontalOverflow(page);
+    await control.press("Enter");
+    await expect(agenda.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "2");
+    await control.press("Space");
+    await expect(control).toHaveAccessibleName("Reproducir demostración");
+    await expect(control).toBeFocused();
+  });
+
+  test("menú móvil por teclado y registro sin desbordamiento", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto("/");
+    const menu = page.getByRole("button", { name: "Menú", exact: true });
+    await menu.click();
+    await expect(menu).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeFocused();
+    await expect(menu).toHaveAttribute("aria-expanded", "false");
+    await menu.click();
+    await page.getByRole("banner").getByRole("link", { name: "Crear cuenta" }).click();
+    await expect(page.locator("#displayName")).toBeVisible();
+    await expectNoHorizontalOverflow(page);
   });
 
   test("área autenticada sin violaciones axe, con reflow a 320 px y navegación por teclado", async ({
@@ -40,7 +109,8 @@ test.describe("GTM-QA-006 - accesibilidad WCAG 2.2 AA", () => {
     const user = await registerTestUser("a11y");
     await loginThroughUi(page, user);
     await page.goto("/tareas");
-    await page.getByLabel("Nueva tarea").fill("Tarea accesible");
+    await page.getByRole("banner").getByRole("button", { name: "Nueva tarea" }).click();
+    await page.getByRole("dialog").getByLabel("Título").fill("Tarea accesible");
     await page.getByRole("button", { name: "Crear tarea" }).click();
     const taskLink = page.getByRole("link", { name: "Tarea accesible" });
     await expect(taskLink).toBeVisible();
@@ -69,6 +139,22 @@ test.describe("GTM-QA-006 - accesibilidad WCAG 2.2 AA", () => {
     await page.setViewportSize({ width: 320, height: 800 });
     for (const path of ["/", "/auth/login", "/dashboard", "/tareas", "/calendario", "/perfil"]) {
       await page.goto(path);
+      if (path === "/calendario") {
+        const grid = page.getByRole("grid");
+        await expect(grid).toHaveAccessibleName(/\S/);
+        const selected = grid.getByRole("gridcell", { selected: true });
+        await selected.focus();
+        const initialDay = await selected.getAttribute("data-day");
+        expect(initialDay).toBeTruthy();
+        await page.keyboard.press("ArrowRight");
+        await expect(selected).not.toHaveAttribute("data-day", initialDay!);
+        await expect(selected).toBeFocused();
+        await expect(grid.locator('[tabindex="0"]')).toHaveCount(1);
+        await page.keyboard.press("ArrowLeft");
+        await expect(selected).toHaveAttribute("data-day", initialDay!);
+        await expect(selected).toBeFocused();
+        await analyze(page, "/calendario 320px EN oscuro");
+      }
       const overflow = await page.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,

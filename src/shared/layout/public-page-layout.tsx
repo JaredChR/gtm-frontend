@@ -1,102 +1,158 @@
 "use client";
 
 import Link from "next/link";
-import { ReactNode, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useRef, useState, type ReactNode } from "react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { routes } from "@/config/routes";
+import { site } from "@/config/site";
 import { cn } from "@/lib/cn";
-import { ThemeToggle } from "../components/theme-toggle";
-import { LanguageSwitcher } from "../components/language-switcher";
 import { useLanguage } from "@/providers/language-provider";
-import { SiteFooter } from "../components/site-footer";
+import { Logo } from "../brand/logo";
+import { LanguageSwitcher } from "../components/language-switcher";
 import { ScrollToTopButton } from "../components/scroll-to-top";
+import { SiteFooter } from "../components/site-footer";
 import { SkipLink } from "../components/skip-link";
+import { ThemeToggle } from "../components/theme-toggle";
+import { buttonClasses } from "../ui/button";
 
 interface PublicPageLayoutProps {
   children: ReactNode;
   className?: string;
 }
 
-export function PublicPageLayout({
-  children,
-  className,
-}: PublicPageLayoutProps) {
+export function PublicPageLayout({ children, className }: PublicPageLayoutProps) {
   const { t } = useLanguage();
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 12);
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  const pathname = usePathname();
+  const isHome = pathname === routes.public.home;
+  const isEntry =
+    pathname === routes.public.login ||
+    pathname === routes.public.register ||
+    pathname === routes.public.forgotPassword ||
+    pathname === routes.public.resetPassword ||
+    pathname.startsWith("/auth/callback/");
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
 
   const navItems = [
-    { label: t("home"), href: routes.public.home },
-    { label: t("pricing"), href: "#precios" },
-    { label: t("contact"), href: "#contacto" },
+    { label: t("publicNavFeatures"), href: "/#funciones" },
+    { label: t("publicNavHow"), href: "/#como-funciona" },
   ];
+
   return (
-    <div className={cn("min-h-screen text-[var(--foreground)]", className)}>
+    <div className={cn("flex min-h-dvh flex-col bg-background text-foreground", className)}>
       <SkipLink />
       <header
-        className={cn(
-          "sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-xl transition-all duration-300 ease-out",
-          scrolled ? "shadow-lg translate-y-0 opacity-100" : "shadow-sm translate-y-0 opacity-95",
-        )}
+        className="sticky top-0 z-40 border-b border-rule bg-background"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        }}
+        onKeyDown={(event) => {
+          if (open && event.key === "Escape") {
+            setOpen(false);
+            trigger.current?.focus();
+          }
+        }}
       >
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6 sm:py-4">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-1 px-4 sm:h-19 sm:px-8 lg:gap-10">
           <Link
             href={routes.public.home}
-            className="group flex shrink-0 flex-col items-center transition-transform duration-300 hover:scale-105"
+            className="mr-auto flex rounded-lg lg:mr-0"
+            onClick={() => setOpen(false)}
           >
-            <span className="text-xl font-black tracking-[0.15em] bg-gradient-to-r from-orange-500 via-orange-600 to-orange-500 bg-clip-text text-transparent transition-all duration-300 group-hover:tracking-[0.35em] group-hover:from-orange-400 group-hover:via-orange-500 group-hover:to-orange-400 sm:text-2xl sm:tracking-[0.25em]">
-              GTM
-            </span>
-            <span className="hidden text-[8px] font-medium tracking-[0.15em] text-[var(--text-muted)] transition-all duration-300 group-hover:text-orange-600 dark:group-hover:text-orange-400 sm:block">
-              GESTOR DE TAREAS MODERNO
-            </span>
+            <Logo />
           </Link>
-          <nav className="order-3 flex w-full flex-wrap items-center justify-center gap-1 text-sm font-medium lg:order-2 lg:w-auto lg:gap-3">
-            {navItems.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="inline-flex min-h-11 items-center rounded-md px-2 py-2 text-[var(--text-secondary)] transition hover:-translate-y-0.5 hover:bg-orange-100 hover:text-orange-700 dark:hover:bg-zinc-800 dark:hover:text-orange-400 sm:px-3"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="order-2 ml-auto flex flex-col items-end gap-2 lg:order-3 lg:ml-0 lg:flex-row lg:items-center lg:gap-3">
-            <div className="flex items-center gap-2">
-              <LanguageSwitcher />
-              <ThemeToggle className="h-11 w-11" />
-            </div>
-            <div className="flex items-center gap-2">
+          {!isEntry && (
+            <>
               <Link
                 href={routes.public.login}
-                className="inline-flex min-h-11 items-center rounded-full border border-[var(--border)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition hover:-translate-y-0.5 hover:bg-orange-100 hover:text-orange-700 hover:border-orange-300 dark:hover:bg-zinc-800 dark:hover:text-orange-400 sm:px-4 sm:text-sm"
+                className={buttonClasses("ghost", "md", "px-3 lg:hidden")}
               >
-                {t("login")}
+                {t("publicLogin")}
               </Link>
-              <Link
-                href={routes.public.register}
-                className="inline-flex min-h-11 items-center rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--accent-strong)] px-3 py-2 text-xs font-semibold text-white shadow-lg shadow-[var(--glow)] transition hover:-translate-y-0.5 sm:px-4 sm:text-sm"
+              <button
+                type="button"
+                ref={trigger}
+                aria-expanded={open}
+                aria-label={t("publicMenu")}
+                aria-controls="public-menu"
+                onClick={() => setOpen(!open)}
+                className={buttonClasses("ghost", "icon", "lg:hidden")}
               >
-                {t("register")}
-              </Link>
+                {open ? <X aria-hidden /> : <Menu aria-hidden />}
+              </button>
+            </>
+          )}
+          <div
+            id="public-menu"
+            className={cn(
+              "flex flex-1 items-center lg:justify-between",
+              isEntry
+                ? "justify-end lg:justify-end"
+                : "absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] flex-col items-stretch gap-3 overflow-auto border-b border-border bg-background px-5 py-4 shadow-raised lg:static lg:flex-row lg:items-center lg:overflow-visible lg:border-0 lg:p-0 lg:shadow-none",
+              !isEntry && !open && "hidden lg:flex",
+            )}
+          >
+            {!isEntry && (
+              <nav
+                aria-label={t("publicNav")}
+                className="flex flex-col gap-1 text-sm font-medium lg:flex-row"
+              >
+                {navItems.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    className="flex min-h-11 items-center rounded-lg px-3 hover:text-accent"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+                <a
+                  href={site.repositories.frontend}
+                  className="flex min-h-11 items-center gap-1 rounded-lg px-3 hover:text-accent"
+                >
+                  {t("publicNavGithub")} <ArrowUpRight size={15} aria-hidden />
+                </a>
+              </nav>
+            )}
+            <div className="flex items-center gap-1">
+              <LanguageSwitcher className="border-transparent bg-transparent p-0 [&_button]:min-w-9 [&_button]:px-1 [&_button]:shadow-none [&_button[aria-pressed=true]]:bg-muted-soft" />
+              <ThemeToggle className="border-transparent bg-transparent" />
+              {!isEntry && (
+                <>
+                  <span aria-hidden className="mx-2 hidden h-5 w-px bg-border lg:block" />
+                  <Link
+                    href={routes.public.login}
+                    className={buttonClasses("ghost", "md", "hidden lg:inline-flex")}
+                  >
+                    {t("publicLogin")}
+                  </Link>
+                  <Link
+                    href={routes.public.register}
+                    onClick={() => setOpen(false)}
+                    className={buttonClasses("primary", "md", "ml-auto px-3 lg:ml-2 lg:px-5")}
+                  >
+                    {t("publicRegister")}
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>
       </header>
-      <main id="contenido-principal" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 outline-none sm:px-6 sm:py-10">
+      <main
+        id="contenido-principal"
+        tabIndex={-1}
+        className={cn(
+          "flex-1 outline-none",
+          isEntry && "grid bg-surface",
+          !isHome && !isEntry && "mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10",
+        )}
+      >
         {children}
       </main>
-      <SiteFooter />
+      <SiteFooter compact={isEntry} />
       <ScrollToTopButton />
     </div>
   );

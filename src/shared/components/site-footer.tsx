@@ -1,50 +1,98 @@
 "use client";
 
-import { Github, Mail } from "lucide-react";
 import Link from "next/link";
+import { routes } from "@/config/routes";
+import { site } from "@/config/site";
 import { useLanguage } from "@/providers/language-provider";
+import { Logo } from "../brand/logo";
+import { ArrowUpRight } from "lucide-react";
 
-export function SiteFooter() {
+const linkClasses =
+  "inline-flex min-h-11 items-center text-sm text-muted underline-offset-4 transition-colors hover:text-foreground hover:underline";
+
+export function SiteFooter({ compact = false }: { compact?: boolean }) {
   const { t } = useLanguage();
+  const legal = (
+    <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 px-5 py-3 text-xs text-muted sm:px-8">
+      <p>
+        © {new Date().getFullYear()} GTM · {t("footerLicense")}
+      </p>
+      <div className="flex flex-wrap gap-x-6">
+        <Link href={routes.public.terms} className={linkClasses}>
+          {t("footerTerms")}
+        </Link>
+        <a href={`mailto:${site.contactEmail}`} className={linkClasses}>
+          {t("footerContact")}
+        </a>
+      </div>
+    </div>
+  );
+  if (compact) return <footer className="border-t border-rule">{legal}</footer>;
 
   return (
-    <footer className="mt-10 border-t border-[var(--border)] bg-[var(--card)]">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-10 md:flex-row md:items-center md:justify-between">
-        <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-            {t("footerTitle")}
-          </p>
-          <p className="text-lg font-semibold text-[var(--text-primary)]">
-            {t("footerDesc")}
-          </p>
-          <p className="text-sm text-[var(--text-secondary)]">
-            {t("footerSubline")}
-          </p>
-          <div className="h-1 w-20 rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--accent-strong)]" />
-        </div>
-
-        <div className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--muted-soft)] p-5 shadow-lg shadow-[var(--glow)] transition hover:-translate-y-1">
-          <p className="text-sm font-semibold text-[var(--text-primary)]">
-            {t("contact")}
-          </p>
-          <div className="flex items-center gap-3 text-sm text-[var(--text-secondary)]">
-            <Mail className="h-4 w-4 text-[var(--accent)]" />
-            <a href="mailto:jaredjosue888@gmail.com" className="hover:underline">
-              jaredjosue888@gmail.com
-            </a>
-          </div>
-          <Link
-            href="https://github.com/JaredChR"
-            className="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--border)] px-3 py-1.5 text-sm font-medium text-[var(--text-secondary)] transition hover:-translate-y-0.5 hover:bg-orange-100 hover:text-orange-700 dark:hover:bg-zinc-800 dark:hover:text-orange-400"
-          >
-            <Github className="h-4 w-4" />
-            GitHub
+    <footer className="border-t border-border">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-8 px-5 py-12 sm:px-8 md:grid-cols-[2fr_1fr_1fr_1fr] md:py-16">
+        <div className="col-span-2 max-w-64 space-y-3 md:col-span-1">
+          <Link href="/" className="inline-flex">
+            <Logo />
           </Link>
-          <p className="text-xs text-[var(--text-muted)]">
-            {t("footerNote")}
-          </p>
+          <p className="text-sm text-muted">{t("footerTagline")}</p>
         </div>
+        <nav aria-labelledby="footer-producto">
+          <h2 id="footer-producto" className="mb-2 text-sm font-semibold">
+            {t("footerProduct")}
+          </h2>
+          <ul>
+            <li>
+              <Link href="/#funciones" className={linkClasses}>
+                {t("publicNavFeatures")}
+              </Link>
+            </li>
+            <li>
+              <Link href="/#como-funciona" className={linkClasses}>
+                {t("publicNavHow")}
+              </Link>
+            </li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-cuenta">
+          <h2 id="footer-cuenta" className="mb-2 text-sm font-semibold">
+            {t("footerAccount")}
+          </h2>
+          <ul>
+            <li>
+              <Link href={routes.public.register} className={linkClasses}>
+                {t("publicRegister")}
+              </Link>
+            </li>
+            <li>
+              <Link href={routes.public.login} className={linkClasses}>
+                {t("publicLogin")}
+              </Link>
+            </li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-proyecto" className="col-span-2 md:col-span-1">
+          <h2 id="footer-proyecto" className="mb-2 text-sm font-semibold">
+            {t("footerProject")}
+          </h2>
+          <ul className="grid grid-cols-2 gap-x-4 md:block">
+            <li>
+              <a href={site.repositories.frontend} className={linkClasses}>
+                {t("landingOpenFrontend")}{" "}
+                <ArrowUpRight aria-hidden className="ml-1 size-4 shrink-0" />
+              </a>
+            </li>
+            <li>
+              <a href={site.repositories.backend} className={linkClasses}>
+                {t("landingOpenBackend")}{" "}
+                <ArrowUpRight aria-hidden className="ml-1 size-4 shrink-0" />
+              </a>
+            </li>
+          </ul>
+        </nav>
       </div>
+      <div className="border-t border-border">{legal}</div>
     </footer>
   );
 }

@@ -8,6 +8,17 @@ process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ??= "test-google-client-id";
 process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID ??= "test-github-client-id";
 process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ??= "1x00000000000000000000AA";
 
+// jsdom no implementa la API modal de <dialog>; se emula lo mínimo.
+if (typeof HTMLDialogElement !== "undefined" && !HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+    this.removeAttribute("open");
+    this.dispatchEvent(new Event("close"));
+  };
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();

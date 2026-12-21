@@ -82,4 +82,14 @@ describe("profileService", () => {
     await profileService.revokeAllSessions();
     expect(apiClientMock).toHaveBeenCalledWith("/auth/sesiones", { method: "DELETE" });
   });
+
+  it("cierra varias sesiones una a una y se detiene en el primer error", async () => {
+    apiClientMock.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("Fallo"));
+
+    await expect(profileService.revokeSessions([4, 5, 6])).rejects.toThrow("Fallo");
+
+    expect(apiClientMock).toHaveBeenCalledTimes(2);
+    expect(apiClientMock).toHaveBeenNthCalledWith(1, "/auth/sesiones/4", { method: "DELETE" });
+    expect(apiClientMock).toHaveBeenNthCalledWith(2, "/auth/sesiones/5", { method: "DELETE" });
+  });
 });

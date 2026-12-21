@@ -1,6 +1,6 @@
 "use client";
 
-import { Github, Loader2 } from "lucide-react";
+import { Github, LoaderCircle } from "lucide-react";
 import { ReactNode, useState } from "react";
 import { isOAuthConfigured, startOAuthFlow } from "../lib/oauth-providers";
 import { Button } from "@/shared/ui/button";
@@ -45,7 +45,14 @@ export function OAuthButtons({ onError, labels }: OAuthButtonsProps) {
       {configuredProviders.includes("google") ? (
         <OAuthButton
           label={loadingProvider === "google" ? labels.openingGoogle : labels.continueWithGoogle}
-          icon={loadingProvider === "google" ? <Loader2 className="h-5 w-5 animate-spin" /> : <GoogleIcon />}
+          icon={
+            loadingProvider === "google" ? (
+              <LoaderCircle aria-hidden className="size-5 motion-safe:animate-spin" />
+            ) : (
+              <GoogleIcon />
+            )
+          }
+          busy={loadingProvider === "google"}
           onClick={() => handleProviderClick("google")}
           disabled={Boolean(loadingProvider)}
         />
@@ -53,7 +60,14 @@ export function OAuthButtons({ onError, labels }: OAuthButtonsProps) {
       {configuredProviders.includes("github") ? (
         <OAuthButton
           label={loadingProvider === "github" ? labels.openingGitHub : labels.continueWithGitHub}
-          icon={loadingProvider === "github" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Github className="h-5 w-5" />}
+          icon={
+            loadingProvider === "github" ? (
+              <LoaderCircle aria-hidden className="size-5 motion-safe:animate-spin" />
+            ) : (
+              <Github aria-hidden className="size-5" />
+            )
+          }
+          busy={loadingProvider === "github"}
           onClick={() => handleProviderClick("github")}
           disabled={Boolean(loadingProvider)}
         />
@@ -67,11 +81,13 @@ function OAuthButton({
   icon,
   onClick,
   disabled,
+  busy,
 }: {
   label: string;
   icon: ReactNode;
   onClick: () => void;
   disabled?: boolean;
+  busy?: boolean;
 }) {
   return (
     <Button
@@ -80,6 +96,7 @@ function OAuthButton({
       className="w-full justify-center py-3"
       onClick={onClick}
       disabled={disabled}
+      aria-busy={busy || undefined}
     >
       {icon}
       <span className="font-semibold">{label}</span>

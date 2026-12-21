@@ -1,124 +1,136 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { useLanguage } from "@/providers/language-provider";
 import { routes } from "@/config/routes";
-import { Card } from "@/shared/ui/card";
+import { site } from "@/config/site";
+import { useLanguage } from "@/providers/language-provider";
+
+const LAST_UPDATED = "2025-12-01";
+
+const SECTIONS = [
+  { id: "introduccion", title: "tosIntroTitle", body: ["tosIntroText"] },
+  { id: "aceptacion", title: "tosAcceptanceTitle", body: ["tosAcceptanceText"] },
+  {
+    id: "uso-del-servicio",
+    title: "tosServiceUseTitle",
+    body: ["tosServiceUseText"],
+    items: ["tosServiceUseItem1", "tosServiceUseItem2", "tosServiceUseItem3", "tosServiceUseItem4"],
+  },
+  { id: "cuenta", title: "tosAccountTitle", body: ["tosAccountText"] },
+  { id: "privacidad", title: "tosPrivacyTitle", body: ["tosPrivacyText"] },
+  { id: "propiedad-intelectual", title: "tosIntellectualTitle", body: ["tosIntellectualText"] },
+  { id: "responsabilidad", title: "tosLiabilityTitle", body: ["tosLiabilityText"] },
+  { id: "modificaciones", title: "tosModificationsTitle", body: ["tosModificationsText"] },
+] as const;
+
+const tocLink =
+  "block rounded-md border-l-2 border-transparent py-1.5 pl-3 text-sm text-muted transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent";
 
 export default function TermsOfServicePage() {
   const { t, lang } = useLanguage();
-  const lastUpdated = lang === "es" ? "1 de diciembre de 2025" : "December 1, 2025";
+  const lastUpdated = new Intl.DateTimeFormat(lang === "es" ? "es" : "en", {
+    dateStyle: "long",
+    timeZone: "UTC",
+  }).format(new Date(`${LAST_UPDATED}T00:00:00Z`));
 
   return (
-    <div className="min-h-screen bg-[var(--background)] py-12 px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl">
-        <Card className="overflow-hidden border-[var(--border)] bg-[var(--card)] shadow-xl shadow-[var(--glow)]">
-          <div className="bg-gradient-to-r from-[var(--accent)]/5 to-transparent px-8 py-10 sm:px-12 sm:py-12 border-b border-[var(--border)]">
-            <Link
-              href={routes.public.home}
-              className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
+    <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-16">
+      <aside className="hidden lg:block">
+        <nav aria-labelledby="terminos-indice" className="sticky top-28">
+          <h2 id="terminos-indice" className="mb-3 text-sm font-semibold">
+            {t("tosOnThisPage")}
+          </h2>
+          <ol className="space-y-0.5">
+            {SECTIONS.map((section) => (
+              <li key={section.id}>
+                <a href={`#${section.id}`} className={tocLink}>
+                  {t(section.title)}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href="#contacto" className={tocLink}>
+                {t("tosContactTitle")}
+              </a>
+            </li>
+          </ol>
+        </nav>
+      </aside>
+
+      <article className="max-w-[68ch]">
+        <Link
+          href={routes.public.home}
+          className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-muted transition-colors hover:text-foreground"
+        >
+          <ArrowLeft aria-hidden className="size-4" />
+          {t("tosBackToHome")}
+        </Link>
+
+        <header className="mt-4 border-b border-border pb-8">
+          <h1 className="text-balance text-4xl font-bold tracking-[-0.04em] sm:text-5xl">
+            {t("tosTitle")}
+          </h1>
+          <p className="mt-4 text-sm text-muted">
+            {t("tosLastUpdated")}: <time dateTime={LAST_UPDATED}>{lastUpdated}</time>
+          </p>
+        </header>
+
+        <div className="divide-y divide-rule">
+          {SECTIONS.map((section) => (
+            <section
+              key={section.id}
+              id={section.id}
+              aria-labelledby={`${section.id}-titulo`}
+              className="scroll-mt-28 py-8"
             >
-              ← {t("tosBackToHome")}
-            </Link>
-            <h1 className="text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-              {t("tosTitle")}
-            </h1>
-            <p className="mt-4 text-sm text-[var(--text-muted)]">
-              {t("tosLastUpdated")}: {lastUpdated}
-            </p>
-          </div>
-
-          <div className="px-8 py-10 sm:px-12 sm:py-12">
-            <div className="space-y-12 text-[var(--text-secondary)]">
-              {/* Introducción */}
-              <section>
-                <h2 className="mb-4 text-xl font-bold text-[var(--text-primary)]">
-                  {t("tosIntroTitle")}
-                </h2>
-                <p className="leading-relaxed text-base">{t("tosIntroText")}</p>
-              </section>
-
-              {/* Aceptación */}
-              <section>
-                <h2 className="mb-4 text-xl font-bold text-[var(--text-primary)]">
-                  {t("tosAcceptanceTitle")}
-                </h2>
-                <p className="leading-relaxed text-base">{t("tosAcceptanceText")}</p>
-              </section>
-
-              {/* Uso del servicio */}
-              <section>
-                <h2 className="mb-4 text-xl font-bold text-[var(--text-primary)]">
-                  {t("tosServiceUseTitle")}
-                </h2>
-                <p className="mb-4 leading-relaxed text-base">{t("tosServiceUseText")}</p>
-                <ul className="list-inside list-disc space-y-2 pl-4 text-base marker:text-[var(--accent)]">
-                  <li>{t("tosServiceUseItem1")}</li>
-                  <li>{t("tosServiceUseItem2")}</li>
-                  <li>{t("tosServiceUseItem3")}</li>
-                  <li>{t("tosServiceUseItem4")}</li>
-                </ul>
-              </section>
-
-              {/* Cuenta de usuario */}
-              <section>
-                <h2 className="mb-4 text-xl font-bold text-[var(--text-primary)]">
-                  {t("tosAccountTitle")}
-                </h2>
-                <p className="leading-relaxed text-base">{t("tosAccountText")}</p>
-              </section>
-
-              {/* Privacidad */}
-              <section>
-                <h2 className="mb-4 text-xl font-bold text-[var(--text-primary)]">
-                  {t("tosPrivacyTitle")}
-                </h2>
-                <p className="leading-relaxed text-base">{t("tosPrivacyText")}</p>
-              </section>
-
-              {/* Propiedad intelectual */}
-              <section>
-                <h2 className="mb-4 text-xl font-bold text-[var(--text-primary)]">
-                  {t("tosIntellectualTitle")}
-                </h2>
-                <p className="leading-relaxed text-base">{t("tosIntellectualText")}</p>
-              </section>
-
-              {/* Limitación de responsabilidad */}
-              <section>
-                <h2 className="mb-4 text-xl font-bold text-[var(--text-primary)]">
-                  {t("tosLiabilityTitle")}
-                </h2>
-                <p className="leading-relaxed text-base">{t("tosLiabilityText")}</p>
-              </section>
-
-              {/* Modificaciones */}
-              <section>
-                <h2 className="mb-4 text-xl font-bold text-[var(--text-primary)]">
-                  {t("tosModificationsTitle")}
-                </h2>
-                <p className="leading-relaxed text-base">{t("tosModificationsText")}</p>
-              </section>
-
-              {/* Contacto */}
-              <section className="rounded-lg bg-[var(--muted-soft)] p-6 border border-[var(--border)]">
-                <h2 className="mb-3 text-lg font-bold text-[var(--text-primary)]">
-                  {t("tosContactTitle")}
-                </h2>
-                <p className="leading-relaxed text-base">
-                  {t("tosContactText")}{" "}
-                  <a
-                    href="mailto:jaredjosue888@gmail.com"
-                    className="font-medium text-[var(--accent)] transition-colors hover:text-[var(--accent-strong)] hover:underline"
-                  >
-                    jaredjosue888@gmail.com
-                  </a>
+              <h2
+                id={`${section.id}-titulo`}
+                className="text-xl font-semibold tracking-tight"
+              >
+                {t(section.title)}
+              </h2>
+              {section.body.map((key) => (
+                <p key={key} className="mt-3 text-pretty leading-7 text-muted">
+                  {t(key)}
                 </p>
-              </section>
-            </div>
-          </div>
-        </Card>
-      </div>
+              ))}
+              {"items" in section && (
+                <ul className="mt-4 space-y-2.5">
+                  {section.items.map((key) => (
+                    <li key={key} className="flex gap-3 leading-7 text-muted">
+                      <span
+                        aria-hidden
+                        className="mt-[0.7rem] size-1.5 shrink-0 rounded-full bg-accent"
+                      />
+                      {t(key)}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
+
+          <section
+            id="contacto"
+            aria-labelledby="contacto-titulo"
+            className="scroll-mt-28 py-8"
+          >
+            <h2 id="contacto-titulo" className="text-xl font-semibold tracking-tight">
+              {t("tosContactTitle")}
+            </h2>
+            <p className="mt-3 text-pretty leading-7 text-muted">
+              {t("tosContactText")}{" "}
+              <a
+                href={`mailto:${site.contactEmail}`}
+                className="font-medium text-accent underline underline-offset-4 hover:text-accent-strong"
+              >
+                {site.contactEmail}
+              </a>
+            </p>
+          </section>
+        </div>
+      </article>
     </div>
   );
 }

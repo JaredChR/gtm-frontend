@@ -2,197 +2,183 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useMemo } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
-import { translateApiError } from "@/lib/translate-api-error";
+import { useNow } from "@/lib/use-now";
 import { useAuth } from "@/providers/auth-provider";
 import { useLanguage } from "@/providers/language-provider";
+import { InlineAlert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
-import { Card, CardContent, CardHeader } from "@/shared/ui/card";
-import { Input } from "@/shared/ui/input";
+import { Input, Select } from "@/shared/ui/input";
 import type { UserProfile } from "@/types/user";
+import { profileErrorText } from "../lib/profile-errors";
 import { profileService } from "../lib/profile-service";
+import {
+  DEFAULT_TIMEZONE,
+  deviceTimeZone,
+  isValidTimeZone,
+  timezoneGroupsFor,
+  zoneClock,
+  zoneName,
+} from "../lib/timezones";
 
-const COMMON_TIMEZONES = [
-  "America/Costa_Rica",
-  "America/Mexico_City",
-  "America/Bogota",
-  "America/Lima",
-  "America/Santiago",
-  "America/Argentina/Buenos_Aires",
-  "America/New_York",
-  "America/Chicago",
-  "America/Los_Angeles",
-  "Europe/Madrid",
-  "Europe/London",
-  "UTC",
-];
+const NAME_ERROR_ID = "profile-display-name-error";
+const TIMEZONE_HELP_ID = "profile-timezone-help";
+const TIMEZONE_DEVICE_ID = "profile-timezone-device";
+const TIMEZONE_ERROR_ID = "profile-timezone-error";
 
+/** Datos personales: nombre visible y zona horaria. */
 export function ProfileEditForm({ profile }: { profile: UserProfile }) {
-  const { t } = useLanguage();
+  const { t, tf, locale } = useLanguage();
   const { updateUser } = useAuth();
   const queryClient = useQueryClient();
-  const [success, setSuccess] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const now = useNow();
 
-  const timezoneOptions = useMemo(() => {
-    const base = [...COMMON_TIMEZONES];
-    if (profile.timezone && !base.includes(profile.timezone)) {
-      base.unshift(profile.timezone);
-    }
-    return base;
-  }, [profile.timezone]);
+  // Solo se monta en cliente (tras cargar el perfil), así que el navegador está disponible.
+  const device = useMemo(() => deviceTimeZone(), []);
+  const savedTimezone = isValidTimeZone(profile.timezone) ? profile.timezone : undefined;
+  const initialTimezone = savedTimezone ?? device ?? DEFAULT_TIMEZONE;
 
   const schema = useMemo(
     () =>
       z.object({
-        displayName: z
-          .string()
-          .trim()
-          .min(1, t("profileValidationName"))
-          .max(120, t("profileValidationName")),
-        timezone: z.string().min(1, t("profileValidationTimezone")),
+        displayName: z.string().trim().min(1, t("profileViewNameError")).max(120, t("profileViewNameError")),
+        timezone: z.string().refine(isValidTimeZone, t("profileViewTimezoneError")),
       }),
     [t],
   );
-
-  type EditValues = z.infer<typeof schema>;
+  type DetailsValues = z.infer<typeof schema>;
 
   const {
+    control,
     register,
     handleSubmit,
     reset,
-    formState: { errors },
-  } = useForm<EditValues>({
+    setValue,
+    formState: { errors, isDirty },
+  } = useForm<DetailsValues>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      displayName: profile.displayName,
-      timezone: profile.timezone ?? "America/Costa_Rica",
-    },
+    defaultValues: { displayName: profile.displayName, timezone: initialTimezone },
   });
+  const selectedTimezone = useWatch({ control, name: "timezone" });
+
+  const groups = useMemo(() => {
+    const collator = new Intl.Collator(locale);
+    return timezoneGroupsFor([savedTimezone, device]).map((group) => ({
+      label: t(group.labelKey),
+      zones: group.zones
+        .map((zone) => ({ id: zone.id, name: zoneName(zone.id, t) }))
+        .sort((a, b) => collator.compare(a.name, b.name)),
+    }));
+  }, [savedTimezone, device, locale, t]);
 
   const mutation = useMutation({
-    mutationFn: (values: EditValues) =>
-      profileService.updateProfile({
-        displayName: values.displayName.trim(),
-        timezone: values.timezone,
-      }),
+    mutationFn: (values: DetailsValues) =>
+      profileService.updateProfile({ displayName: values.displayName.trim(), timezone: values.timezone }),
     onSuccess: (updated) => {
-      setError(null);
-      setSuccess(true);
       updateUser(updated);
       queryClient.setQueryData(["perfil"], updated);
-      reset({
-        displayName: updated.displayName,
-        timezone: updated.timezone ?? "America/Costa_Rica",
-      });
-    },
-    onError: (err) => {
-      setSuccess(false);
-      setError(
-        err instanceof Error
-          ? translateApiError(err.message, t)
-          : t("profileSaveError"),
-      );
+      reset({ displayName: updated.displayName, timezone: updated.timezone ?? initialTimezone });
     },
   });
 
+  // Sin zona guardada, la propuesta (dispositivo) también cuenta como cambio pendiente.
+  const hasChanges = isDirty || (!mutation.isSuccess && savedTimezone !== initialTimezone);
+  const showDeviceHint = Boolean(device && selectedTimezone !== device);
+  const timezoneDescribedBy = [
+    TIMEZONE_HELP_ID,
+    showDeviceHint ? TIMEZONE_DEVICE_ID : null,
+    errors.timezone ? TIMEZONE_ERROR_ID : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <Card>
-      <CardHeader>
-        <h3 className="text-lg font-semibold text-[var(--text-primary)]">
-          {t("profileEditTitle")}
-        </h3>
-        <p className="text-sm text-[var(--text-secondary)]">
-          {t("profileEditDescription")}
+    <form
+      noValidate
+      className="space-y-5"
+      onSubmit={handleSubmit((values) => mutation.mutate(values))}
+    >
+      <div className="space-y-1.5">
+        <label htmlFor="profile-display-name" className="block text-sm font-medium">
+          {t("profileViewNameLabel")}
+        </label>
+        <Input
+          id="profile-display-name"
+          autoComplete="name"
+          placeholder={t("profileViewNamePlaceholder")}
+          aria-invalid={errors.displayName ? true : undefined}
+          aria-describedby={errors.displayName ? NAME_ERROR_ID : undefined}
+          {...register("displayName")}
+        />
+        {errors.displayName ? (
+          <p id={NAME_ERROR_ID} role="alert" className="text-sm text-danger">
+            {errors.displayName.message}
+          </p>
+        ) : null}
+      </div>
+
+      <div className="space-y-1.5">
+        <label htmlFor="profile-timezone" className="block text-sm font-medium">
+          {t("profileViewTimezoneLabel")}
+        </label>
+        <p id={TIMEZONE_HELP_ID} className="text-sm text-muted">
+          {t("profileViewTimezoneHelp")}
         </p>
-      </CardHeader>
-      <CardContent>
-        <form
-          onSubmit={handleSubmit((values) => {
-            setSuccess(false);
-            mutation.mutate(values);
-          })}
-          className="space-y-3"
-          noValidate
+        <Select
+          id="profile-timezone"
+          className="tabular-nums"
+          aria-invalid={errors.timezone ? true : undefined}
+          aria-describedby={timezoneDescribedBy}
+          {...register("timezone")}
         >
-          <div className="space-y-1">
-            <label
-              htmlFor="profile-display-name"
-              className="block text-sm font-medium text-[var(--text-primary)]"
-            >
-              {t("profileDisplayNameLabel")}
-            </label>
-            <Input
-              id="profile-display-name"
-              autoComplete="name"
-              placeholder={t("profileDisplayNamePlaceholder")}
-              aria-describedby={errors.displayName ? "profile-display-name-error" : undefined}
-              {...register("displayName")}
-            />
-            {errors.displayName ? (
-              <p
-                id="profile-display-name-error"
-                role="alert"
-                className="text-sm font-medium text-[var(--danger)]"
-              >
-                {errors.displayName.message}
-              </p>
-            ) : null}
-          </div>
-          <div className="space-y-1">
-            <label
-              htmlFor="profile-timezone"
-              className="block text-sm font-medium text-[var(--text-primary)]"
-            >
-              {t("profileTimezone")}
-            </label>
-            <select
-              id="profile-timezone"
-              aria-invalid={errors.timezone ? true : undefined}
-              aria-describedby={
-                errors.timezone
-                  ? "profile-timezone-help profile-timezone-error"
-                  : "profile-timezone-help"
-              }
-              className="min-h-11 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
-              {...register("timezone")}
-            >
-              {timezoneOptions.map((timezone) => (
-                <option key={timezone} value={timezone}>
-                  {timezone}
+          {groups.map((group) => (
+            <optgroup key={group.label} label={group.label}>
+              {group.zones.map((zone) => (
+                <option key={zone.id} value={zone.id}>
+                  {now ? `${zone.name} · ${zoneClock(zone.id, now, locale)}` : zone.name}
                 </option>
               ))}
-            </select>
-            <p id="profile-timezone-help" className="text-xs text-[var(--text-secondary)]">
-              {t("profileTimezoneHelp")}
+            </optgroup>
+          ))}
+        </Select>
+        {errors.timezone ? (
+          <p id={TIMEZONE_ERROR_ID} role="alert" className="text-sm text-danger">
+            {errors.timezone.message}
+          </p>
+        ) : null}
+        {showDeviceHint && device ? (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p id={TIMEZONE_DEVICE_ID} className="text-sm text-muted">
+              {tf("profileViewTimezoneDevice", {
+                zone: zoneName(device, t),
+                time: now ? zoneClock(device, now, locale) : "",
+              })}
             </p>
-            {errors.timezone ? (
-              <p
-                id="profile-timezone-error"
-                role="alert"
-                className="text-sm font-medium text-[var(--danger)]"
-              >
-                {errors.timezone.message}
-              </p>
-            ) : null}
+            <Button
+              variant="ghost"
+              className="-ml-2 px-2 text-accent-strong"
+              onClick={() => setValue("timezone", device, { shouldDirty: true })}
+            >
+              {t("profileViewTimezoneUseDevice")}
+            </Button>
           </div>
-          {error ? (
-            <p role="alert" className="text-sm font-medium text-[var(--danger)]">
-              {error}
-            </p>
-          ) : null}
-          {success ? (
-            <p role="status" className="text-sm font-medium text-[var(--success)]">
-              {t("profileSaveSuccess")}
-            </p>
-          ) : null}
-          <Button type="submit" className="min-h-11" disabled={mutation.isPending}>
-            {mutation.isPending ? t("profileSaving") : t("profileSaveButton")}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+        ) : null}
+      </div>
+
+      {mutation.isError ? (
+        <InlineAlert tone="danger">
+          {profileErrorText(mutation.error, t, t("profileViewSaveError"))}
+        </InlineAlert>
+      ) : null}
+      {mutation.isSuccess && !isDirty ? (
+        <InlineAlert tone="success">{t("profileViewSaveSuccess")}</InlineAlert>
+      ) : null}
+
+      <Button type="submit" disabled={!hasChanges || mutation.isPending}>
+        {mutation.isPending ? t("profileViewSaving") : t("profileViewSave")}
+      </Button>
+    </form>
   );
 }

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { LoginRequest, RegisterRequest } from "@/types/auth";
+import type { LoginRequest } from "@/types/auth";
 
 export interface ValidationMessages {
   emailInvalid: string;

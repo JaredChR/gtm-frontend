@@ -1,31 +1,50 @@
 import { type ButtonHTMLAttributes, forwardRef } from "react";
 import { cn } from "@/lib/cn";
 
-type ButtonVariant = "primary" | "ghost" | "outline";
+export type ButtonVariant = "primary" | "outline" | "ghost" | "danger";
+export type ButtonSize = "sm" | "md" | "lg" | "icon";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
+  size?: ButtonSize;
 }
 
 const variantStyles: Record<ButtonVariant, string> = {
-  primary:
-    "bg-[var(--accent)] text-white hover:bg-[var(--accent-strong)] focus-visible:outline-[var(--accent)]",
+  primary: "bg-accent text-on-accent hover:bg-accent-strong",
   outline:
-    "border border-[var(--border)] text-[var(--text-primary)] hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 focus-visible:outline-[var(--accent)] dark:text-[var(--text-primary)] dark:hover:border-orange-500/50 dark:hover:bg-orange-500/10 dark:hover:text-orange-300",
-  ghost:
-    "text-[var(--text-primary)] hover:bg-orange-50 hover:text-orange-700 focus-visible:outline-[var(--accent)] dark:hover:bg-orange-500/10 dark:hover:text-orange-300",
+    "border border-border-strong/60 bg-surface text-foreground hover:border-border-strong hover:bg-muted-soft",
+  ghost: "text-foreground hover:bg-muted-soft",
+  danger: "bg-danger text-surface hover:opacity-90",
 };
 
+const sizeStyles: Record<ButtonSize, string> = {
+  sm: "min-h-11 px-3 text-sm",
+  md: "min-h-11 px-4 text-sm",
+  lg: "min-h-12 px-6 text-base",
+  icon: "h-11 w-11 shrink-0",
+};
+
+/** Clases del botón para reutilizarlas en enlaces con apariencia de botón. */
+export function buttonClasses(
+  variant: ButtonVariant = "primary",
+  size: ButtonSize = "md",
+  className?: string,
+) {
+  return cn(
+    "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60",
+    variantStyles[variant],
+    sizeStyles[size],
+    className,
+  );
+}
+
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  function Button({ className, variant = "primary", ...props }, ref) {
+  function Button({ className, variant = "primary", size = "md", type = "button", ...props }, ref) {
     return (
       <button
         ref={ref}
-        className={cn(
-          "inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
-          variantStyles[variant],
-          className,
-        )}
+        type={type}
+        className={buttonClasses(variant, size, className)}
         {...props}
       />
     );

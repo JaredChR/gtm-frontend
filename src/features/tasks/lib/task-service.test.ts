@@ -82,6 +82,54 @@ describe("taskService", () => {
     );
   });
 
+  it("filtra por etiqueta y rango y ordena por vencimiento", async () => {
+    apiClientMock.mockResolvedValue({
+      content: [],
+      pageNumber: 0,
+      pageSize: 20,
+      totalElements: 0,
+      totalPages: 0,
+      last: true,
+    });
+
+    await taskService.list({
+      etiquetaId: "4",
+      estado: "PENDIENTE",
+      hasta: "2026-12-19T06:00:00.000Z",
+      sortBy: "fechaVencimiento",
+      direction: "ASC",
+      size: 20,
+    });
+
+    expect(apiClientMock).toHaveBeenCalledWith(
+      "/tareas?page=0&size=20&sortBy=fechaVencimiento&direction=ASC&estado=PENDIENTE&etiquetaId=4&hasta=2026-12-19T06%3A00%3A00.000Z",
+    );
+  });
+
+  it("listPage conserva los metadatos de paginación", async () => {
+    apiClientMock.mockResolvedValue({
+      content: [{ id: 9, titulo: "Leer", prioridad: "BAJA", estado: "PENDIENTE" }],
+      pageNumber: 2,
+      pageSize: 20,
+      totalElements: 61,
+      totalPages: 4,
+      last: false,
+    });
+
+    const page = await taskService.listPage({ page: 2, size: 20 });
+
+    expect(apiClientMock).toHaveBeenCalledWith(
+      "/tareas?page=2&size=20&sortBy=createdAt&direction=DESC",
+    );
+    expect(page).toMatchObject({
+      page: 2,
+      totalPages: 4,
+      totalElements: 61,
+      last: false,
+    });
+    expect(page.items[0].title).toBe("Leer");
+  });
+
   it("actualiza parcialmente con PATCH incluyendo estado", async () => {
     apiClientMock.mockResolvedValue({
       id: 1,

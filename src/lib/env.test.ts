@@ -7,14 +7,10 @@ describe("parseEnv", () => {
 
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data.NEXT_PUBLIC_API_BASE_URL).toBe(
-        "http://localhost:2828/api/v2",
-      );
+      expect(result.data.NEXT_PUBLIC_API_BASE_URL).toBe("http://localhost:2828/api/v2");
       expect(result.data.NEXT_PUBLIC_GOOGLE_CLIENT_ID).toBe("");
       expect(result.data.NEXT_PUBLIC_GITHUB_CLIENT_ID).toBe("");
-      expect(result.data.NEXT_PUBLIC_TURNSTILE_SITE_KEY).toBe(
-        TURNSTILE_TEST_SITE_KEY,
-      );
+      expect(result.data.NEXT_PUBLIC_TURNSTILE_SITE_KEY).toBe(TURNSTILE_TEST_SITE_KEY);
     }
   });
 
@@ -25,6 +21,12 @@ describe("parseEnv", () => {
     });
 
     expect(result.success).toBe(false);
+  });
+
+  it("rechaza una URL de API inválida y un entorno desconocido", () => {
+    expect(parseEnv({ NEXT_PUBLIC_API_BASE_URL: "no-es-una-url" }).success).toBe(false);
+    expect(parseEnv({ NEXT_PUBLIC_APP_ENV: "qa" }).success).toBe(false);
+    expect(parseEnv({ NEXT_PUBLIC_TURNSTILE_SITE_KEY: "" }).success).toBe(false);
   });
 
   it("acepta una configuración de producción con site key propia", () => {

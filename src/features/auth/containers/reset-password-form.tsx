@@ -1,21 +1,25 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowLeft, LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { routes } from "@/config/routes";
-import { AuthCard } from "@/features/auth/components/auth-card";
-import { authService } from "@/features/auth/lib/auth-service";
+import { apiErrorMessage } from "@/lib/translate-api-error";
 import { useLanguage } from "@/providers/language-provider";
-import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
+import { RecoveryLetter } from "@/shared/brand/sketches";
+import { InlineAlert } from "@/shared/ui/alert";
+import { Button, buttonClasses } from "@/shared/ui/button";
+import { PasswordInput } from "@/shared/ui/password-input";
+import { AccountLayout } from "../components/account-layout";
+import { authService } from "../lib/auth-service";
 
 export function ResetPasswordForm({ token }: { token: string }) {
   const { t } = useLanguage();
   const [success, setSuccess] = useState(false);
-  const [error, setError] = useState<string | null>(token ? null : t("authResetInvalidToken"));
+  const [error, setError] = useState<string | null>(null);
 
   const schema = useMemo(
     () =>
@@ -47,72 +51,92 @@ export function ResetPasswordForm({ token }: { token: string }) {
       await authService.resetPassword(token, values.password);
       setSuccess(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("authResetError"));
+      setError(apiErrorMessage(err, t, "authResetError"));
     }
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
-      <AuthCard
-        title={t("authResetTitle")}
-        description={t("authResetDescription")}
-        alternateCta={{ label: t("authBackToLogin"), href: routes.public.login }}
-        appName={t("authAppName")}
-        securityNote={t("authSecurityNote")}
-        homeLabel={t("home")}
-      >
-        {success ? (
-          <div className="space-y-4">
-            <p role="status" className="text-sm font-medium text-[var(--success)]">
-              {t("authResetSuccess")}
-            </p>
-            <Link href={routes.public.login} className="text-sm font-medium text-[var(--accent)] underline">
-              {t("authBackToLogin")}
-            </Link>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-            <div className="space-y-1">
-              <label htmlFor="reset-password" className="block text-sm font-medium text-[var(--text-primary)]">
+    <AccountLayout
+      sketch={RecoveryLetter}
+      title={t("authResetTitle")}
+      description={t("authResetDescription")}
+    >
+      {success ? (
+        <div className="space-y-5">
+          <InlineAlert tone="success">{t("authResetSuccess")}</InlineAlert>
+          <Link href={routes.public.login} className={buttonClasses("primary", "lg", "w-full")}>
+            {t("authBackToLogin")}
+          </Link>
+        </div>
+      ) : (
+        <>
+          {!token ? (
+            <InlineAlert tone="danger" className="mb-5">
+              {t("authResetInvalidToken")}
+            </InlineAlert>
+          ) : null}
+          <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            <div className="space-y-2">
+              <label className="block text-sm font-semibold" htmlFor="reset-password">
                 {t("authResetNewPassword")}
               </label>
-              <Input
+              <PasswordInput
                 id="reset-password"
-                type="password"
                 autoComplete="new-password"
+                className="min-h-12 text-base"
+                aria-invalid={errors.password ? true : undefined}
+                aria-describedby={errors.password ? "reset-password-error" : undefined}
                 {...register("password")}
               />
               {errors.password ? (
-                <p role="alert" className="text-sm font-medium text-[var(--danger)]">
+                <p id="reset-password-error" role="alert" className="text-sm font-medium text-danger">
                   {errors.password.message}
                 </p>
               ) : null}
             </div>
-            <div className="space-y-1">
-              <label htmlFor="reset-confirm" className="block text-sm font-medium text-[var(--text-primary)]">
+            <div className="space-y-2">
+              <label className="block text-sm font-semibold" htmlFor="reset-confirm">
                 {t("authConfirmPasswordLabel")}
               </label>
-              <Input
+              <PasswordInput
                 id="reset-confirm"
-                type="password"
                 autoComplete="new-password"
+                className="min-h-12 text-base"
+                aria-invalid={errors.confirmPassword ? true : undefined}
+                aria-describedby={errors.confirmPassword ? "reset-confirm-error" : undefined}
                 {...register("confirmPassword")}
               />
               {errors.confirmPassword ? (
-                <p role="alert" className="text-sm font-medium text-[var(--danger)]">
+                <p id="reset-confirm-error" role="alert" className="text-sm font-medium text-danger">
                   {errors.confirmPassword.message}
                 </p>
               ) : null}
             </div>
-            {error ? (
-              <p role="alert" className="text-sm font-medium text-[var(--danger)]">{error}</p>
-            ) : null}
-            <Button type="submit" className="min-h-11 w-full" disabled={isSubmitting || !token}>
+            {error ? <InlineAlert tone="danger">{error}</InlineAlert> : null}
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full font-semibold"
+              disabled={isSubmitting || !token}
+              aria-busy={isSubmitting || undefined}
+            >
+              {isSubmitting ? (
+                <LoaderCircle aria-hidden className="size-[18px] motion-safe:animate-spin" />
+              ) : null}
               {isSubmitting ? t("authResetLoading") : t("authResetButton")}
             </Button>
           </form>
-        )}
-      </AuthCard>
-    </div>
+          <div className="mt-6 text-center">
+            <Link
+              href={routes.public.login}
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+            >
+              <ArrowLeft aria-hidden size={16} />
+              {t("authBackToLogin")}
+            </Link>
+          </div>
+        </>
+      )}
+    </AccountLayout>
   );
 }

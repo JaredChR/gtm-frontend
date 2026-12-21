@@ -1,6 +1,6 @@
 # Auditoría de accesibilidad (`GTM-QA-006`)
 
-- Fecha: 2026-12-14
+- Fecha inicial: 2026-12-14. Cobertura pública ampliada el 2026-12-20.
 - Objetivo: WCAG 2.2 AA en tema claro/oscuro, ES/EN, escritorio y móvil.
 
 ## Cobertura automatizada
@@ -10,16 +10,23 @@ workflow `E2E` contra la pila real (frontend + API + MySQL):
 
 - `@axe-core/playwright` con etiquetas `wcag2a`, `wcag2aa`, `wcag21a`,
   `wcag21aa` y `wcag22aa` sobre:
-  - Públicas: `/`, `/auth/login`, `/auth/registro`, `/terminos` en ES/tema claro
-    y `/` en EN/tema oscuro.
+  - Públicas: `/`, `/auth/login`, `/auth/registro` y `/auth/recuperar-contrasena`
+    en ES/tema claro y EN/tema oscuro; `/terminos` en ES/tema claro.
   - Autenticadas: `/dashboard`, `/tareas`, detalle de tarea, `/calendario`,
     `/etiquetas` y `/perfil` en ES/tema claro; `/dashboard` en EN/tema oscuro y
     a 320 CSS px.
 - Reflow a 320 CSS px sin desbordamiento horizontal en `/`, `/auth/login`,
-  `/dashboard`, `/tareas`, `/calendario` y `/perfil`.
+  `/auth/registro`, `/auth/recuperar-contrasena`, `/dashboard`, `/tareas`,
+  `/calendario` y `/perfil`.
+- Agenda de portada a 320 px: vista de solo lectura, inicio en pausa con
+  movimiento reducido, reproducción con Enter y pausa con la barra espaciadora.
+- Menú móvil: apertura, avance con Tab, cierre con Escape, devolución del foco
+  al botón y navegación al registro.
 - Enlace «Saltar al contenido principal» como primer foco con teclado, foco
   visible y transferencia de foco a `<main id="contenido-principal">`.
-- Errores de login asociados con `aria-describedby` y `aria-invalid`.
+- Errores de acceso y recuperación asociados con `aria-describedby` y
+  `aria-invalid`. En recuperación se verifica el foco del campo inválido,
+  el envío con Enter, la confirmación con axe a 320 px y el regreso al acceso.
 - `prefers-reduced-motion: reduce` reduce animaciones/transiciones a ≤ 1 ms.
 - Cambio de idioma actualiza `html[lang]` y los nombres accesibles de controles
   (tema, mostrar/ocultar contraseña, volver arriba).
@@ -34,6 +41,8 @@ workflow `E2E` contra la pila real (frontend + API + MySQL):
   contraste en tema oscuro.
 - Botones de día del calendario con nombre accesible sin el texto visible del
   número de día (`WCAG 2.5.3`).
+- Las pestañas de la portada conservan la abreviatura y la fecha visibles
+  en el nombre accesible. El nombre completo del día figura en la descripción.
 - Cabeceras públicas y privadas sin reflow a 320 px; ahora envuelven navegación
   y controles, manteniendo objetivos táctiles de 44 px en controles principales.
 - Ausencia de enlace de salto al contenido principal y de asociación explícita

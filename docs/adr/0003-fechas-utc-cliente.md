@@ -20,7 +20,7 @@ vencimientos al cambiar la zona horaria del navegador.
     local del navegador y el locale activo.
   - `localDayBoundsUtc` calcula los límites del día local como instantes UTC
     para `desde`/`hasta` del calendario y la agenda de hoy.
-- Las tareas se agrupan por día local (`groupTasksByDate`), no por prefijo de
+- Las tareas se agrupan por día local (`indexTasksByDay` en `calendar-model.ts`; `groupTasksByDue` en el listado), no por prefijo de
   cadena UTC.
 - Los servicios envían/reciben fechas ISO-8601 UTC; el backend normaliza y
   serializa con `Z`.

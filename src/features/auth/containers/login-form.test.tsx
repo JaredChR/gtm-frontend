@@ -16,6 +16,16 @@ describe("LoginFormContainer", () => {
     window.history.replaceState({}, "", "/auth/login");
   });
 
+  it("permite mostrar la contraseña y comunica a qué campo corresponde el control", async () => {
+    renderWithProviders(<LoginFormContainer />);
+    const reveal = screen.getByRole("button", { name: "Mostrar contraseña" });
+    expect(reveal).toHaveAttribute("aria-controls", "password");
+    await userEvent.click(reveal);
+    expect(screen.getByLabelText("Contraseña")).toHaveAttribute("type", "text");
+    await userEvent.click(screen.getByRole("button", { name: "Ocultar contraseña" }));
+    expect(screen.getByLabelText("Contraseña")).toHaveAttribute("type", "password");
+  });
+
   it("muestra mensajes de validacion cuando los campos son invalidos", async () => {
     renderWithProviders(<LoginFormContainer />);
     const user = userEvent.setup();
@@ -23,7 +33,9 @@ describe("LoginFormContainer", () => {
     await user.click(screen.getByRole("button", { name: /entrar/i }));
 
     expect(await screen.findByText("Ingresa un correo electrónico válido")).toBeInTheDocument();
-    expect(await screen.findByText("La contraseña debe tener al menos 8 caracteres")).toBeInTheDocument();
+    expect(
+      await screen.findByText("La contraseña debe tener al menos 8 caracteres"),
+    ).toBeInTheDocument();
   });
 
   it("envia credenciales validas y establece la sesion sin guardar tokens", async () => {
@@ -47,7 +59,9 @@ describe("LoginFormContainer", () => {
     );
     expect(sessionStorage.length).toBe(0);
     expect(localStorage.getItem("gtm_access_token")).toBeNull();
-    expect(screen.queryByText("No se pudo iniciar sesión. Intenta de nuevo.")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("No se pudo iniciar sesión. Intenta de nuevo."),
+    ).not.toBeInTheDocument();
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/dashboard"));
   });
 
@@ -78,8 +92,12 @@ describe("LoginFormContainer", () => {
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/dashboard"));
   });
 
-  it("muestra el error devuelto por el servicio y no guarda tokens", async () => {
-    vi.spyOn(authService, "login").mockRejectedValue(new Error("Credenciales inválidas"));
+  it("indica que está entrando y bloquea el envío mientras responde la API", async () => {
+    let resolveLogin: (user: { id: string; email: string; displayName: string }) => void = () => {};
+    const pending = new Promise<{ id: string; email: string; displayName: string }>((resolve) => {
+      resolveLogin = resolve;
+    });
+    vi.spyOn(authService, "login").mockReturnValue(pending);
     renderWithProviders(<LoginFormContainer />);
     const user = userEvent.setup();
 
@@ -87,7 +105,36 @@ describe("LoginFormContainer", () => {
     await user.type(screen.getByLabelText(/^contraseña$/i), "strong-pass");
     await user.click(screen.getByRole("button", { name: /entrar/i }));
 
-    expect(await screen.findByText("Credenciales inválidas")).toBeInTheDocument();
+    const submit = await screen.findByRole("button", { name: "Entrando…" });
+    expect(submit).toBeDisabled();
+    expect(submit).toHaveAttribute("aria-busy", "true");
+    resolveLogin({ id: "1", email: "user@example.com", displayName: "Tester" });
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/dashboard"));
+  });
+
+  it("muestra el error devuelto por el servicio y no guarda tokens", async () => {
+    vi.spyOn(authService, "login").mockRejectedValue(new Error("Credenciales inválidas."));
+    renderWithProviders(<LoginFormContainer />);
+    const user = userEvent.setup();
+
+    await user.type(screen.getByLabelText(/correo/i), "user@example.com");
+    await user.type(screen.getByLabelText(/^contraseña$/i), "strong-pass");
+    await user.click(screen.getByRole("button", { name: /entrar/i }));
+
+    expect(await screen.findByText("Credenciales inválidas.")).toBeInTheDocument();
     expect(sessionStorage.length).toBe(0);
+  });
+
+  it("no muestra mensajes internos del servidor", async () => {
+    vi.spyOn(authService, "login").mockRejectedValue(new Error("Error interno del servidor"));
+    renderWithProviders(<LoginFormContainer />);
+    const user = userEvent.setup();
+
+    await user.type(screen.getByLabelText(/correo/i), "user@example.com");
+    await user.type(screen.getByLabelText(/^contraseña$/i), "strong-pass");
+    await user.click(screen.getByRole("button", { name: /entrar/i }));
+
+    expect(await screen.findByText("No se pudo iniciar sesión. Intenta de nuevo.")).toBeInTheDocument();
+    expect(screen.queryByText("Error interno del servidor")).not.toBeInTheDocument();
   });
 });

@@ -54,6 +54,26 @@ describe("OAuthCallbackPage", () => {
     expect(replaceMock).not.toHaveBeenCalled();
   });
 
+  it("muestra una carga accesible mientras valida el código con el proveedor", async () => {
+    searchParams = new URLSearchParams({ code: "auth-code", state: "state-123" });
+    let resolveExchange: (user: { id: string; email: string; displayName: string }) => void = () => {};
+    const pending = new Promise<{ id: string; email: string; displayName: string }>((resolve) => {
+      resolveExchange = resolve;
+    });
+    vi.spyOn(authService, "completeOAuth").mockReturnValue(pending);
+
+    renderWithProviders(<OAuthCallbackPage />);
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Conectando con Google" }),
+    ).toBeInTheDocument();
+    const status = screen.getByRole("status");
+    expect(status).toHaveAttribute("aria-busy", "true");
+    expect(status).toHaveTextContent("Comprobando tu acceso…");
+    resolveExchange({ id: "1", email: "user@example.com", displayName: "Tester" });
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(routes.protected.dashboard));
+  });
+
   it("envía código y state al backend y redirige al dashboard sin guardar tokens", async () => {
     searchParams = new URLSearchParams({ code: "auth-code", state: "state-123" });
     const completeSpy = vi.spyOn(authService, "completeOAuth").mockResolvedValue({

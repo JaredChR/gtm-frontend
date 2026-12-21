@@ -82,4 +82,15 @@ export const profileService = {
   async revokeSession(sessionId: number): Promise<void> {
     await apiClient<void>(`/auth/sesiones/${sessionId}`, { method: "DELETE" });
   },
+
+  /**
+   * Cierra varias sesiones concretas (p. ej. «las demás»). La API solo ofrece
+   * revocar una o todas; se envían en serie para no saturarla y se detiene en
+   * el primer error para que la lista se vuelva a consultar.
+   */
+  async revokeSessions(sessionIds: number[]): Promise<void> {
+    for (const sessionId of sessionIds) {
+      await profileService.revokeSession(sessionId);
+    }
+  },
 };

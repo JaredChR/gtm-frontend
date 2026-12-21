@@ -1,293 +1,476 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { Plus, Search } from "lucide-react";
+import { StudyBreak } from "@/shared/brand/sketches";
+import { useEffect, useMemo, useState } from "react";
+import { useNewTask } from "@/features/app-shell/containers/new-task-provider";
+import { labelService } from "@/features/labels/lib/label-service";
+import { useDebouncedValue } from "@/lib/use-debounced-value";
+import { useNow } from "@/lib/use-now";
+import { cn } from "@/lib/cn";
+import { apiErrorMessage } from "@/lib/translate-api-error";
 import { useLanguage } from "@/providers/language-provider";
+import { PageHeader } from "@/shared/layout/page-header";
+import { InlineAlert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
-import { Card, CardContent } from "@/shared/ui/card";
-import { Input } from "@/shared/ui/input";
-import type { TaskPriority, TaskStatus } from "@/types/task";
-import { TaskList } from "../components/task-list";
-import { toApiDueDate } from "../components/task-edit-form";
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
+import { EmptyState, Skeleton } from "@/shared/ui/feedback";
+import { Input, Select } from "@/shared/ui/input";
+import { SegmentedControl } from "@/shared/ui/segmented";
+import type { Task, TaskPriority, TaskStatus } from "@/types/task";
+import { TaskRow } from "../components/task-row";
+import { groupTasksByDue, type TaskGroupKey } from "../lib/task-groups";
+import { invalidateTaskViews, taskKeys } from "../lib/task-queries";
 import { taskService } from "../lib/task-service";
 
-export function TaskListContainer() {
-  const { t } = useLanguage();
+type StatusView = "pending" | "done" | "cancelled" | "all";
+
+const STATUS_FILTER: Record<StatusView, TaskStatus | undefined> = {
+  pending: "PENDIENTE",
+  done: "COMPLETADA",
+  cancelled: "CANCELADA",
+  all: undefined,
+};
+
+const GROUP_TITLE: Record<TaskGroupKey, string> = {
+  overdue: "taskGroupOverdue",
+  today: "taskGroupToday",
+  tomorrow: "taskGroupTomorrow",
+  week: "taskGroupWeek",
+  later: "taskGroupLater",
+  nodate: "taskGroupNoDate",
+  done: "taskGroupDone",
+};
+
+interface Notice {
+  message: string;
+  undo?: () => void;
+}
+
+interface TaskListContainerProps {
+  /** Búsqueda inicial (p. ej. desde la barra superior: `/tareas?q=`). */
+  initialSearch?: string;
+  /** Materia activa (`/tareas?etiqueta=`); la URL es la fuente de verdad. */
+  etiquetaId?: string;
+  /** Pide cambiar la materia en la URL (`undefined` la quita). */
+  onEtiquetaChange?: (id: string | undefined) => void;
+}
+
+export function TaskListContainer({
+  initialSearch = "",
+  etiquetaId,
+  onEtiquetaChange,
+}: TaskListContainerProps = {}) {
+  const { t, tf } = useLanguage();
   const queryClient = useQueryClient();
-  const [titulo, setTitulo] = useState("");
-  const [descripcion, setDescripcion] = useState("");
-  const [prioridad, setPrioridad] = useState<TaskPriority>("MEDIA");
-  const [fechaVencimiento, setFechaVencimiento] = useState("");
-  const [formError, setFormError] = useState<string | null>(null);
+  const { openNewTask } = useNewTask();
+  // Minuto actual (estable entre renders); los datos se cargan en cliente.
+  const nowMinute = useNow()?.getTime();
 
-  const [search, setSearch] = useState("");
-  const [estadoFiltro, setEstadoFiltro] = useState<TaskStatus | "">("");
-  const [prioridadFiltro, setPrioridadFiltro] = useState<TaskPriority | "">("");
+  const [search, setSearch] = useState(initialSearch);
+  // Espera a que se deje de escribir: una petición por búsqueda, no por tecla.
+  const deferredSearch = useDebouncedValue(search.trim(), 300);
+  const [status, setStatus] = useState<StatusView>("pending");
+  const [priority, setPriority] = useState<TaskPriority | "">("");
+  const [toDelete, setToDelete] = useState<Task | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  // Estados que se muestran ya mientras la API confirma el cambio.
+  const [optimistic, setOptimistic] = useState<Record<string, TaskStatus>>({});
+  // El aviso con «Deshacer» no se cierra mientras se interactúa con él (WCAG 2.2.1).
+  const [pausedNotice, setPausedNotice] = useState<Notice | null>(null);
+  const noticePaused = notice !== null && pausedNotice === notice;
 
-  const filtrosActivos = Boolean(search.trim() || estadoFiltro || prioridadFiltro);
+  const narrowed = Boolean(deferredSearch || priority || etiquetaId);
+  const filtersActive = narrowed || status !== "pending";
 
-  const tareasQuery = useQuery({
-    queryKey: ["tareas", { search: search.trim(), estado: estadoFiltro, prioridad: prioridadFiltro }],
-    queryFn: () =>
-      taskService.list({
-        search: search.trim() || undefined,
-        estado: estadoFiltro || undefined,
-        prioridad: prioridadFiltro || undefined,
-      }),
+  useEffect(() => {
+    if (!notice || noticePaused) return;
+    const timer = window.setTimeout(() => setNotice(null), 8000);
+    return () => window.clearTimeout(timer);
+  }, [notice, noticePaused]);
+
+  const labelsQuery = useQuery({
+    queryKey: ["etiquetas"],
+    queryFn: () => labelService.list(),
+  });
+  const statsQuery = useQuery({
+    queryKey: taskKeys.stats(),
+    queryFn: () => taskService.getStats(),
   });
 
-  const invalidarTareas = () =>
-    queryClient.invalidateQueries({ queryKey: ["tareas"] });
+  const filters = {
+    search: deferredSearch || undefined,
+    estado: STATUS_FILTER[status],
+    prioridad: priority || undefined,
+    etiquetaId: etiquetaId || undefined,
+    // Orden de agenda en el servidor para que la paginación no salte fechas:
+    // lo pendiente por entrega más próxima; lo terminado, lo más reciente.
+    sortBy: "fechaVencimiento" as const,
+    direction: status === "pending" || status === "all" ? ("ASC" as const) : ("DESC" as const),
+  };
+  const tasksQuery = useInfiniteQuery({
+    queryKey: taskKeys.list({ ...filters, vista: "agenda" }),
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) =>
+      taskService.listPage({ ...filters, page: pageParam }),
+    getNextPageParam: (last, _, page) => (last.last ? undefined : page + 1),
+    // Al cambiar de filtro se conserva el listado anterior en lugar del esqueleto.
+    placeholderData: keepPreviousData,
+  });
 
-  const crearMutation = useMutation({
-    mutationFn: () =>
-      taskService.create({
-        titulo: titulo.trim(),
-        descripcion: descripcion.trim() || undefined,
-        prioridad,
-        fechaVencimiento: toApiDueDate(fechaVencimiento),
+  const groups = useMemo(
+    () =>
+      groupTasksByDue(
+        tasksQuery.data?.pages.flatMap((page) => page.items) ?? [],
+        nowMinute ? new Date(nowMinute) : new Date(),
+      ),
+    [tasksQuery.data, nowMinute],
+  );
+
+  const errorMessage = (error: unknown, fallback: string) =>
+    apiErrorMessage(error, t, fallback);
+
+  const statusMutation = useMutation({
+    mutationFn: ({
+      task,
+      estado,
+    }: {
+      task: Task;
+      estado: TaskStatus;
+      undoable: boolean;
+    }) => taskService.update(task.id, { estado }),
+    onMutate: ({ task, estado }) => {
+      setActionError(null);
+      setOptimistic((current) => ({ ...current, [task.id]: estado }));
+    },
+    onSettled: (_result, _error, { task }) =>
+      setOptimistic((current) => {
+        const rest = { ...current };
+        delete rest[task.id];
+        return rest;
       }),
-    onSuccess: async () => {
-      setTitulo("");
-      setDescripcion("");
-      setPrioridad("MEDIA");
-      setFechaVencimiento("");
-      setFormError(null);
-      await invalidarTareas();
+    onSuccess: async (_result, { task, estado, undoable }) => {
+      await invalidateTaskViews(queryClient);
+      if (!undoable) return setNotice(null);
+      const completed = estado === "COMPLETADA";
+      setNotice({
+        message: tf(completed ? "taskCompletedNotice" : "taskReopenedNotice", {
+          title: task.title,
+        }),
+        undo: () =>
+          statusMutation.mutate({ task, estado: task.status, undoable: false }),
+      });
+    },
+    onError: (error) => setActionError(errorMessage(error, "taskToggleError")),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (task: Task) => taskService.remove(task.id),
+    onMutate: () => setActionError(null),
+    onSuccess: async (_result, task) => {
+      setToDelete(null);
+      setNotice({ message: tf("taskDeletedNotice", { title: task.title }) });
+      await invalidateTaskViews(queryClient);
     },
     onError: (error) => {
-      setFormError(error instanceof Error ? error.message : t("taskCreateError"));
+      setToDelete(null);
+      setActionError(errorMessage(error, "taskDeleteError"));
     },
   });
 
-  const estadoMutation = useMutation({
-    mutationFn: ({ id, estado }: { id: string; estado: TaskStatus }) =>
-      taskService.update(id, { estado }),
-    onSuccess: invalidarTareas,
-  });
-
-  const eliminarMutation = useMutation({
-    mutationFn: (id: string) => taskService.remove(id),
-    onSuccess: invalidarTareas,
-  });
-
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (titulo.trim().length < 3 || titulo.trim().length > 120) {
-      setFormError(t("taskValidationTitle"));
-      return;
-    }
-    crearMutation.mutate();
-  };
+  const toggle = (task: Task) =>
+    statusMutation.mutate({
+      task,
+      estado: task.status === "COMPLETADA" ? "PENDIENTE" : "COMPLETADA",
+      undoable: true,
+    });
 
   const clearFilters = () => {
     setSearch("");
-    setEstadoFiltro("");
-    setPrioridadFiltro("");
+    setPriority("");
+    setStatus("pending");
+    if (etiquetaId) onEtiquetaChange?.(undefined);
   };
 
+  const stats = statsQuery.data;
+  const statusOptions = [
+    {
+      value: "pending" as const,
+      label: t("taskShowPending"),
+      count: narrowed ? undefined : stats?.pendientes,
+    },
+    {
+      value: "done" as const,
+      label: t("taskShowDone"),
+      count: narrowed ? undefined : stats?.completadas,
+    },
+    {
+      value: "cancelled" as const,
+      label: t("taskShowCancelled"),
+      count: narrowed ? undefined : stats?.canceladas,
+    },
+    {
+      value: "all" as const,
+      label: t("taskShowAll"),
+      count: narrowed ? undefined : stats?.total,
+    },
+  ];
+  const busy = deleteMutation.isPending;
+  const emptyKey = narrowed
+    ? "taskEmptyFiltered"
+    : status === "done"
+      ? "taskEmptyDone"
+      : status === "cancelled"
+        ? "taskEmptyCancelled"
+        : "taskEmptyPending";
+
   return (
-    <section className="space-y-4">
-      <div className="space-y-1">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-          {t("tasksEyebrow")}
-        </p>
-        <h2 className="text-xl font-semibold text-[var(--text-primary)]">
-          {t("tasksHeading")}
-        </h2>
-        <p className="text-sm text-[var(--text-secondary)]">
-          {t("tasksSubheading")}
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        page="tasks"
+        title={t("taskListTitle")}
+        description={
+          stats && stats.pendientes === 1
+            ? t("taskListLeadOne")
+            : stats && stats.pendientes > 0
+              ? tf("taskListLeadCount", { count: stats.pendientes })
+              : t("taskListLead")
+        }
+      />
 
-      <Card>
-        <CardContent>
-          <form onSubmit={onSubmit} className="space-y-3" noValidate>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1">
-                <label
-                  htmlFor="nueva-tarea-titulo"
-                  className="block text-sm font-medium text-[var(--text-primary)]"
-                >
-                  {t("taskNewTitleLabel")}
-                </label>
-                <Input
-                  id="nueva-tarea-titulo"
-                  value={titulo}
-                  onChange={(event) => setTitulo(event.target.value)}
-                  placeholder={t("taskTitlePlaceholder")}
-                  maxLength={120}
-                  aria-invalid={formError ? true : undefined}
-                  aria-describedby={formError ? "nueva-tarea-error" : undefined}
-                />
-              </div>
-              <div className="space-y-1">
-                <label
-                  htmlFor="nueva-tarea-descripcion"
-                  className="block text-sm font-medium text-[var(--text-primary)]"
-                >
-                  {t("taskDescriptionLabel")}
-                </label>
-                <Input
-                  id="nueva-tarea-descripcion"
-                  value={descripcion}
-                  onChange={(event) => setDescripcion(event.target.value)}
-                  placeholder={t("taskDescriptionPlaceholder")}
-                  maxLength={2000}
-                />
-              </div>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-3 sm:items-end">
-              <div className="space-y-1">
-                <label
-                  htmlFor="nueva-tarea-prioridad"
-                  className="block text-sm font-medium text-[var(--text-primary)]"
-                >
-                  {t("taskPriorityLabel")}
-                </label>
-                <select
-                  id="nueva-tarea-prioridad"
-                  value={prioridad}
-                  onChange={(event) => setPrioridad(event.target.value as TaskPriority)}
-                  className="min-h-11 w-full rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm text-[var(--foreground)]"
-                >
-                  <option value="BAJA">{t("taskPriorityLow")}</option>
-                  <option value="MEDIA">{t("taskPriorityMedium")}</option>
-                  <option value="ALTA">{t("taskPriorityHigh")}</option>
-                </select>
-              </div>
-              <div className="space-y-1">
-                <label
-                  htmlFor="nueva-tarea-vencimiento"
-                  className="block text-sm font-medium text-[var(--text-primary)]"
-                >
-                  {t("taskDueDateLabel")}
-                </label>
-                <input
-                  id="nueva-tarea-vencimiento"
-                  type="datetime-local"
-                  value={fechaVencimiento}
-                  onChange={(event) => setFechaVencimiento(event.target.value)}
-                  className="min-h-11 w-full rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--accent)] focus:outline-none"
-                />
-              </div>
-              <Button type="submit" disabled={crearMutation.isPending} className="min-h-11">
-                {crearMutation.isPending ? t("taskCreating") : t("taskCreateButton")}
-              </Button>
-            </div>
-            {formError ? (
-              <p
-                id="nueva-tarea-error"
-                role="alert"
-                className="text-sm font-medium text-[var(--danger)]"
-              >
-                {formError}
-              </p>
-            ) : null}
-          </form>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardContent className="space-y-3">
-          <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-            {t("taskFiltersTitle")}
-          </h3>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="space-y-1">
-              <label
-                htmlFor="filtro-tareas-buscar"
-                className="block text-xs font-medium text-[var(--text-secondary)]"
-              >
-                {t("taskSearchLabel")}
-              </label>
-              <Input
-                id="filtro-tareas-buscar"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder={t("taskSearchPlaceholder")}
-              />
-            </div>
-            <div className="space-y-1">
-              <label
-                htmlFor="filtro-tareas-estado"
-                className="block text-xs font-medium text-[var(--text-secondary)]"
-              >
-                {t("taskFilterStatus")}
-              </label>
-              <select
-                id="filtro-tareas-estado"
-                value={estadoFiltro}
-                onChange={(event) => setEstadoFiltro(event.target.value as TaskStatus | "")}
-                className="min-h-11 w-full rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm text-[var(--foreground)]"
-              >
-                <option value="">{t("taskFilterAll")}</option>
-                <option value="PENDIENTE">{t("taskStatusPending")}</option>
-                <option value="COMPLETADA">{t("taskStatusCompleted")}</option>
-                <option value="CANCELADA">{t("taskStatusCancelled")}</option>
-              </select>
-            </div>
-            <div className="space-y-1">
-              <label
-                htmlFor="filtro-tareas-prioridad"
-                className="block text-xs font-medium text-[var(--text-secondary)]"
-              >
-                {t("taskFilterPriority")}
-              </label>
-              <select
-                id="filtro-tareas-prioridad"
-                value={prioridadFiltro}
-                onChange={(event) =>
-                  setPrioridadFiltro(event.target.value as TaskPriority | "")
-                }
-                className="min-h-11 w-full rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm text-[var(--foreground)]"
-              >
-                <option value="">{t("taskFilterAll")}</option>
-                <option value="BAJA">{t("taskPriorityLow")}</option>
-                <option value="MEDIA">{t("taskPriorityMedium")}</option>
-                <option value="ALTA">{t("taskPriorityHigh")}</option>
-              </select>
-            </div>
+      <div className="space-y-3">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          <SegmentedControl
+            legend={t("taskShowLegend")}
+            value={status}
+            onChange={setStatus}
+            options={statusOptions}
+          />
+          <div className="relative xl:w-72">
+            <label htmlFor="filtro-tareas-buscar" className="sr-only">
+              {t("taskSearchLabel")}
+            </label>
+            <Search
+              aria-hidden
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle"
+            />
+            <Input
+              id="filtro-tareas-buscar"
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={t("taskSearchPlaceholder")}
+              className="pl-9"
+            />
           </div>
-          {filtrosActivos ? (
-            <Button type="button" variant="outline" onClick={clearFilters}>
+        </div>
+        <div className="grid min-[410px]:grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <div className="min-w-0 sm:w-52">
+            <label htmlFor="filtro-tareas-materia" className="sr-only">
+              {t("taskQuickSubject")}
+            </label>
+            <Select
+              id="filtro-tareas-materia"
+              value={etiquetaId ?? ""}
+              onChange={(event) =>
+                onEtiquetaChange?.(event.target.value || undefined)
+              }
+            >
+              <option value="">{t("taskFilterAllSubjects")}</option>
+              {(labelsQuery.data ?? []).map((label) => (
+                <option key={label.id} value={label.id}>
+                  {label.name}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div className="min-w-0 sm:w-48">
+            <label htmlFor="filtro-tareas-prioridad" className="sr-only">
+              {t("taskFilterPriority")}
+            </label>
+            <Select
+              id="filtro-tareas-prioridad"
+              value={priority}
+              onChange={(event) =>
+                setPriority(event.target.value as TaskPriority | "")
+              }
+            >
+              <option value="">{t("taskFilterAnyPriority")}</option>
+              <option value="ALTA">{t("taskPriorityHighLong")}</option>
+              <option value="MEDIA">{t("taskPriorityMediumLong")}</option>
+              <option value="BAJA">{t("taskPriorityLowLong")}</option>
+            </Select>
+          </div>
+          {filtersActive ? (
+            <Button
+              variant="ghost"
+              onClick={clearFilters}
+              className="col-span-full justify-self-start text-accent-strong"
+            >
               {t("taskClearFilters")}
             </Button>
           ) : null}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      {tareasQuery.isPending ? (
-        <Card>
-          <CardContent className="py-6 text-sm text-[var(--text-secondary)]">
-            {t("taskLoading")}
-          </CardContent>
-        </Card>
-      ) : tareasQuery.isError ? (
-        <Card>
-          <CardContent className="space-y-3 py-6 text-sm text-[var(--danger)]">
-            <div role="alert">
-              <p>{t("taskLoadError")}</p>
-            </div>
-            <Button type="button" variant="outline" onClick={() => tareasQuery.refetch()}>
+      <div
+        aria-live="polite"
+        className="empty:sr-only"
+        onMouseEnter={() => setPausedNotice(notice)}
+        onMouseLeave={() => setPausedNotice(null)}
+        onFocus={() => setPausedNotice(notice)}
+        onBlur={() => setPausedNotice(null)}
+      >
+        {notice ? (
+          <InlineAlert
+            tone="success"
+            announce={false}
+            action={
+              notice.undo ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={notice.undo}
+                  disabled={busy}
+                  className="text-success underline underline-offset-4"
+                >
+                  {t("taskUndo")}
+                </Button>
+              ) : null
+            }
+          >
+            {notice.message}
+          </InlineAlert>
+        ) : null}
+      </div>
+      {actionError ? (
+        <InlineAlert tone="danger">{actionError}</InlineAlert>
+      ) : null}
+
+      {tasksQuery.isPending ? (
+        <div className="space-y-2" aria-busy="true">
+          <span className="sr-only">{t("taskLoading")}</span>
+          <Skeleton className="h-4 w-24" />
+          {[0, 1, 2, 3].map((index) => (
+            <Skeleton key={index} className="h-16 w-full rounded-xl" />
+          ))}
+        </div>
+      ) : tasksQuery.isError && !tasksQuery.isFetchNextPageError ? (
+        <InlineAlert
+          tone="danger"
+          title={t("taskLoadError")}
+          action={
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => tasksQuery.refetch()}
+            >
               {t("taskRetry")}
             </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <TaskList
-          tasks={tareasQuery.data ?? []}
-          emptyMessage={filtrosActivos ? t("taskEmptyFiltered") : t("taskNoTasks")}
-          onToggle={(task) =>
-            estadoMutation.mutate({
-              id: task.id,
-              estado: task.status === "COMPLETADA" ? "PENDIENTE" : "COMPLETADA",
-            })
           }
-          onDelete={(task) => eliminarMutation.mutate(task.id)}
-          busy={estadoMutation.isPending || eliminarMutation.isPending}
-        />
+        >
+          {t("taskLoadErrorHint")}
+        </InlineAlert>
+      ) : groups.length === 0 ? (
+        <div className="flex flex-col items-center gap-2 border-y border-rule py-6 sm:flex-row sm:gap-8 sm:px-6">
+          <StudyBreak className="w-28 shrink-0 sm:w-36" />
+          <EmptyState
+            className="items-center py-2 text-center sm:items-start sm:text-left"
+            title={t(`${emptyKey}Title`)}
+            description={t(`${emptyKey}Body`)}
+            action={
+              !narrowed && (status === "pending" || status === "all") ? (
+                <Button variant="outline" onClick={() => openNewTask("")}>
+                  <Plus aria-hidden className="size-4" />
+                  {t("shellNewTask")}
+                </Button>
+              ) : null
+            }
+          />
+        </div>
+      ) : (
+        <div
+          className={cn("space-y-7 transition-opacity", tasksQuery.isPlaceholderData && "opacity-60")}
+          aria-busy={tasksQuery.isPlaceholderData || undefined}
+        >
+          {groups.map((group) => (
+            <section key={group.key} aria-labelledby={`grupo-${group.key}`}>
+              <h2
+                id={`grupo-${group.key}`}
+                className={cn(
+                  "flex w-fit items-baseline gap-3 rounded-t-lg px-4 py-1.5 text-sm font-semibold",
+                  group.key === "overdue" ? "bg-danger-soft text-danger"
+                    : group.key === "today" ? "bg-accent-soft text-accent-strong"
+                    : group.key === "done" ? "bg-success-soft text-success"
+                    : "bg-secondary-soft text-secondary",
+                )}
+              >
+                {t(GROUP_TITLE[group.key])}
+                <span className="text-xs font-semibold tabular-nums">
+                  <span className="sr-only">(</span>
+                  {group.tasks.length}
+                  <span className="sr-only">)</span>
+                </span>
+              </h2>
+              <ul
+                className={cn(
+                  "divide-y divide-rule rounded-lg rounded-tl-none border bg-surface",
+                  group.key === "overdue"
+                    ? "border-danger/30"
+                    : "border-border",
+                )}
+              >
+                {group.tasks.map((task) => (
+                  <TaskRow
+                    key={task.id}
+                    task={optimistic[task.id] ? { ...task, status: optimistic[task.id] } : task}
+                    group={group.key}
+                    busy={busy || task.id in optimistic}
+                    onToggle={toggle}
+                    onDelete={setToDelete}
+                  />
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       )}
-    </section>
+
+      {tasksQuery.isFetchNextPageError ? (
+        <InlineAlert tone="danger">{t("taskLoadError")}</InlineAlert>
+      ) : null}
+      {tasksQuery.hasNextPage ? (
+        <Button
+          variant="outline"
+          disabled={tasksQuery.isFetching}
+          onClick={() => tasksQuery.fetchNextPage()}
+        >
+          {t(tasksQuery.isFetchingNextPage ? "taskLoading" : "taskLoadMore")}
+        </Button>
+      ) : null}
+      <ConfirmDialog
+        open={toDelete !== null}
+        title={t("taskDeleteConfirmTitle")}
+        description={
+          toDelete
+            ? `«${toDelete.title}». ${t("taskDeleteConfirmBody")}`
+            : t("taskDeleteConfirmBody")
+        }
+        confirmLabel={t("taskDeleteConfirmAction")}
+        cancelLabel={t("shellCancel")}
+        closeLabel={t("shellClose")}
+        busy={deleteMutation.isPending}
+        onConfirm={() => toDelete && deleteMutation.mutate(toDelete)}
+        onCancel={() => setToDelete(null)}
+      />
+    </div>
   );
 }

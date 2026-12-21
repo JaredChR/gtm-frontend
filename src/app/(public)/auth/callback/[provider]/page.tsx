@@ -1,9 +1,10 @@
 "use client";
 
-import { CheckCircle2, Loader2, TriangleAlert } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { AuthCard } from "@/features/auth/components/auth-card";
+import { AccountLayout } from "@/features/auth/components/account-layout";
 import {
   getProviderLabel,
   isOAuthProvider,
@@ -13,8 +14,11 @@ import {
 } from "@/features/auth/lib/oauth-providers";
 import { authService } from "@/features/auth/lib/auth-service";
 import { routes } from "@/config/routes";
-import { translateApiError } from "@/lib/translate-api-error";
-import { Button } from "@/shared/ui/button";
+import { apiErrorMessage } from "@/lib/translate-api-error";
+import { PaperPlane } from "@/shared/brand/sketches";
+import { InlineAlert } from "@/shared/ui/alert";
+import { Button, buttonClasses } from "@/shared/ui/button";
+import { Skeleton } from "@/shared/ui/feedback";
 import { useAuth } from "@/providers/auth-provider";
 import { useLanguage } from "@/providers/language-provider";
 
@@ -52,7 +56,7 @@ export default function OAuthCallbackPage() {
     validationError ? "error" : "processing",
   );
   const [message, setMessage] = useState(
-    validationError ?? t("authValidatingCredentials"),
+    validationError ?? t("authCallbackChecking"),
   );
   const hasExchangedCode = useRef(false);
 
@@ -86,61 +90,74 @@ export default function OAuthCallbackPage() {
         router.replace(routes.protected.dashboard);
       } catch (error) {
         setStatus("error");
-        setMessage(
-          error instanceof Error
-            ? translateApiError(error.message, t)
-            : t("authCouldNotComplete"),
-        );
+        setMessage(apiErrorMessage(error, t, "authCouldNotComplete"));
       }
     };
 
     void exchangeCode();
   }, [provider, router, searchParams, setSession, t, validationError]);
 
-  const title = provider
-    ? `${t("authConnectingWith")} ${getProviderLabel(provider)}`
-    : t("authAuthError");
+  const title =
+    status === "error"
+      ? t("authCallbackErrorTitle")
+      : status === "success"
+        ? t("authCallbackSuccessTitle")
+        : provider
+          ? `${t("authConnectingWith")} ${getProviderLabel(provider)}`
+          : t("authAuthError");
+  const description =
+    status === "error"
+      ? t("authCallbackErrorDescription")
+      : status === "success"
+        ? t("authCallbackSuccessDescription")
+        : t("authCallbackProcessingDescription");
+
+  const retry = async (providerKey: OAuthProviderKey) => {
+    setStatus("processing");
+    setMessage(t("authCallbackChecking"));
+    try {
+      await startOAuthFlow(providerKey);
+    } catch (error) {
+      setStatus("error");
+      setMessage(apiErrorMessage(error, t, "authOauthError"));
+    }
+  };
 
   return (
-    <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
-      <AuthCard
-        title={title}
-        description={t("authValidatingSession")}
-        alternateCta={{ label: t("authBackToHome"), href: routes.public.home }}
-        appName={t("authAppName")}
-        securityNote={t("authSecurityNote")}
-        homeLabel={t("home")}
-      >
-        <div className="flex flex-col items-center gap-4 text-center">
-          {status === "processing" ? (
-            <Loader2 className="h-10 w-10 animate-spin text-[var(--accent)]" />
-          ) : status === "success" ? (
-            <CheckCircle2 className="h-10 w-10 text-green-600 dark:text-green-400" />
-          ) : (
-            <TriangleAlert className="h-10 w-10 text-red-600 dark:text-red-400" />
-          )}
-          <p className="text-sm text-[var(--text-secondary)]">{message}</p>
-          {status === "error" ? (
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <Button
-                variant="outline"
-                onClick={() => router.push(routes.public.login)}
-              >
-                {t("authGoToLogin")}
-              </Button>
-              {provider ? (
-                <Button onClick={() => retryOAuth(provider)}>{t("authRetry")}</Button>
-              ) : null}
-            </div>
-          ) : null}
+    <AccountLayout sketch={PaperPlane} title={title} description={description}>
+      {status === "processing" ? (
+        <div role="status" aria-live="polite" aria-busy="true" className="space-y-5">
+          <div className="flex items-center gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-secondary-soft text-secondary">
+              <LoaderCircle aria-hidden className="size-5 motion-safe:animate-spin" />
+            </span>
+            <p className="font-medium text-foreground">{message}</p>
+          </div>
+          <div aria-hidden className="space-y-2">
+            <Skeleton className="h-3 w-2/3" />
+            <Skeleton className="h-3 w-1/2" />
+          </div>
         </div>
-      </AuthCard>
-    </div>
+      ) : status === "success" ? (
+        <InlineAlert tone="success">{message}</InlineAlert>
+      ) : (
+        <div className="space-y-5">
+          <InlineAlert tone="danger">{message}</InlineAlert>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            {provider ? (
+              <Button size="lg" onClick={() => void retry(provider)}>
+                {t("authRetry")}
+              </Button>
+            ) : null}
+            <Link
+              href={routes.public.login}
+              className={buttonClasses(provider ? "outline" : "primary", "lg")}
+            >
+              {t("authGoToLogin")}
+            </Link>
+          </div>
+        </div>
+      )}
+    </AccountLayout>
   );
-}
-
-function retryOAuth(provider: OAuthProviderKey) {
-  void startOAuthFlow(provider).catch(() => {
-    // El error de inicio se muestra en la página de login/registro.
-  });
 }

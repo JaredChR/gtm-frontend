@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .page { fill: #19272a; }
+    .ribbon { fill: #b13f16; }
+    @media (prefers-color-scheme: dark) {
+      .page { fill: #eef3f3; }
+      .ribbon { fill: #ffa575; }
+    }
+  </style>
+  <path class="ribbon" d="M1 6a1.6 1.6 0 0 1 2-1.55Q10 5.5 15 10v9l-7-5.5a1 1 0 0 0-1.46 1.33L15 26v3Q10 25.7 3 25a2.2 2.2 0 0 1-2-2.2Z"/>
+  <path class="page" d="M17 10Q22 5.5 29 4.45A1.6 1.6 0 0 1 31 6v16.8a2.2 2.2 0 0 1-2 2.2q-7 .7-12 4v-3l11.5-17a.85.85 0 0 0-1.28-1.1L17 19Z"/>
+</svg>

@@ -1,0 +1,103 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
+import { useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { buildDueDate, dateInputValue } from "@/features/tasks/lib/due-date";
+import { taskService } from "@/features/tasks/lib/task-service";
+import { apiErrorMessage } from "@/lib/translate-api-error";
+import { useLanguage } from "@/providers/language-provider";
+import { Button } from "@/shared/ui/button";
+import type { Task } from "@/types/task";
+
+interface QuickCaptureProps {
+  now: Date;
+  onCreated: (task: Task) => Promise<void> | void;
+}
+
+/** Captura en línea: título y hora opcional; vence hoy. */
+export function QuickCapture({ now, onCreated }: QuickCaptureProps) {
+  const { t } = useLanguage();
+  const [serverError, setServerError] = useState<string | null>(null);
+  const schema = useMemo(
+    () =>
+      z.object({
+        titulo: z.string().trim().min(3, t("taskValidationTitle")).max(120, t("taskValidationTitle")),
+        hora: z.string(),
+      }),
+    [t],
+  );
+  type Values = z.infer<typeof schema>;
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setFocus,
+    formState: { errors },
+  } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { titulo: "", hora: "" } });
+
+  const mutation = useMutation({
+    mutationFn: (values: Values) =>
+      taskService.create({
+        titulo: values.titulo,
+        prioridad: "MEDIA",
+        fechaVencimiento: buildDueDate(dateInputValue(now), values.hora),
+      }),
+    onSuccess: async (task) => {
+      setServerError(null);
+      reset();
+      setFocus("titulo");
+      await onCreated(task);
+    },
+    onError: (error) =>
+      setServerError(apiErrorMessage(error, t, "taskCreateError")),
+  });
+
+  const error = errors.titulo?.message ?? serverError;
+
+  return (
+    <form noValidate onSubmit={handleSubmit((values) => mutation.mutate(values))} className="space-y-1.5">
+      {/* En móvil el título ocupa la primera fila; hora y botón comparten la segunda. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1.5 rounded-xl border border-border-strong bg-surface p-1.5 transition-shadow focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto]">
+        <Plus className="ml-2 hidden h-5 w-5 shrink-0 text-subtle sm:block" aria-hidden />
+        <label htmlFor="captura-hoy" className="sr-only">
+          {t("todayCaptureLabel")}
+        </label>
+        <input
+          id="captura-hoy"
+          autoComplete="off"
+          maxLength={120}
+          placeholder={t("todayCapturePlaceholder")}
+          aria-invalid={errors.titulo ? true : undefined}
+          aria-describedby={error ? "captura-hoy-error" : "captura-hoy-ayuda"}
+          className="col-span-2 h-11 min-w-0 bg-transparent px-2 sm:col-span-1 text-base text-foreground placeholder:text-subtle focus:outline-none sm:text-sm"
+          {...register("titulo")}
+        />
+        <label htmlFor="captura-hoy-hora" className="sr-only">
+          {t("todayCaptureTime")}
+        </label>
+        <input
+          id="captura-hoy-hora"
+          type="time"
+          className="h-11 w-full rounded-lg sm:w-[6.75rem] border border-border-strong bg-surface px-2 text-sm tabular-nums text-foreground focus:border-accent focus:outline-none"
+          {...register("hora")}
+        />
+        <Button type="submit" disabled={mutation.isPending} className="shrink-0">
+          {mutation.isPending ? t("todayCaptureAdding") : t("todayCaptureSubmit")}
+        </Button>
+      </div>
+      {error ? (
+        <p id="captura-hoy-error" role="alert" className="px-1 text-sm text-danger">
+          {error}
+        </p>
+      ) : (
+        <p id="captura-hoy-ayuda" className="px-1 text-xs text-muted">
+          {t("todayCaptureHint")}
+        </p>
+      )}
+    </form>
+  );
+}

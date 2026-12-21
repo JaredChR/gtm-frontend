@@ -8,16 +8,16 @@ test.describe("Perfil y seguridad de cuenta", () => {
     const user = await registerTestUser("profile");
     await loginThroughUi(page, user);
 
-    await page.getByRole("link", { name: "Perfil", exact: true }).click();
+    await page.getByRole("link", { name: /Perfil y seguridad/ }).click();
     await page.waitForURL("**/perfil");
-    await expect(page.getByRole("heading", { name: "Preferencias de usuario" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Perfil y seguridad" })).toBeVisible();
 
     await page.locator("#profile-display-name").fill("Nombre Actualizado");
     await page.locator("#profile-timezone").selectOption("Europe/Madrid");
     await page.getByRole("button", { name: "Guardar cambios" }).click();
     await expect(page.getByText("Perfil actualizado correctamente.")).toBeVisible();
-    await expect(page.getByText("Nombre Actualizado", { exact: true })).toBeVisible();
-    await expect(page.getByText("Europe/Madrid", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("main").getByText("Nombre Actualizado", { exact: true })).toBeVisible();
+    await expect(page.locator("#profile-timezone")).toHaveValue("Europe/Madrid");
 
     const newPassword = "NuevaPassword2!";
     await page.locator("#profile-current-password").fill(E2E_PASSWORD);
@@ -38,20 +38,21 @@ test.describe("Perfil y seguridad de cuenta", () => {
     await page.getByLabel("Contraseña", { exact: true }).fill(newPassword);
     await page.getByRole("button", { name: "Entrar" }).click();
     await page.waitForURL("**/dashboard");
-    await expect(page.getByRole("heading", { name: "Resumen de hoy" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /^Buen(os|as) (días|tardes|noches)/ })).toBeVisible();
   });
 
   test("eliminar cuenta cierra la sesión y bloquea el acceso posterior", async ({ page }) => {
     const user = await registerTestUser("delete");
     await loginThroughUi(page, user);
     await page.goto("/perfil");
-    await expect(page.getByRole("heading", { name: "Preferencias de usuario" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Perfil y seguridad" })).toBeVisible();
+    await page.getByRole("button", { name: "Eliminar cuenta", exact: true }).click();
 
     await page.locator("#delete-account-password").fill(user.password);
     await page
       .getByLabel("Confirmo que deseo eliminar mi cuenta permanentemente")
       .check();
-    await page.getByRole("button", { name: "Eliminar cuenta" }).click();
+    await page.getByRole("button", { name: "Eliminar cuenta para siempre" }).click();
     await page.waitForURL((url) => url.pathname === "/");
 
     await page.goto("/dashboard");
