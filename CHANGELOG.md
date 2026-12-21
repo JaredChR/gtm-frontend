@@ -12,6 +12,9 @@ All notable changes to this project will be documented in this file. The format 
 - Identidad «Agenda de estudio» con tema oscuro, ES/EN y revisión automatizada WCAG 2.2 AA.
 - Imagen Docker standalone, healthcheck, cabeceras de seguridad, CSP, HSTS y metadatos SEO.
 - Pruebas E2E con Playwright, CodeQL, escaneo Trivy y SBOM en CI.
+- El formulario de edición envía la versión de la tarea; ante `409 CONCURRENT_MODIFICATION` conserva lo escrito y avisa en ES/EN.
+- Planes `EXPLAIN` de las consultas reales en la línea base de rendimiento.
+- README principal en inglés con versión en español, `ROADMAP.md` y `THIRD_PARTY_NOTICES.md`.
 
 ### Changed
 - La sesión usa cookies `HttpOnly` y CSRF; ya no se guardan tokens en el navegador.
@@ -20,6 +23,7 @@ All notable changes to this project will be documented in this file. The format 
 
 ### Fixed
 - Las variables públicas de entorno se incluyen correctamente en el bundle del cliente.
+- El script de evidencias usa los textos actuales de la interfaz; capturas y vídeo regenerados.
 
 ### Security
 - Actualizadas las dependencias con alertas; acciones e imágenes base fijadas por SHA y digest.
