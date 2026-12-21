@@ -364,6 +364,71 @@ WHERE command_type IN ('Query', 'Execute')
   };
 }
 
+const EXPLAIN_COLUMNS = [
+  "id",
+  "selectType",
+  "table",
+  "partitions",
+  "type",
+  "possibleKeys",
+  "key",
+  "keyLen",
+  "ref",
+  "rows",
+  "filtered",
+  "extra",
+];
+
+/**
+ * Captura en el general log el SQL real que Hibernate emite para una petición y
+ * ejecuta EXPLAIN sobre cada SELECT que lee `tareas`. Connector/J envía las
+ * sentencias con los valores ya interpolados, por lo que el plan corresponde a
+ * la consulta efectiva con los fixtures cargados.
+ */
+async function explainRequest(label, request) {
+  mysqlInput(`
+SET GLOBAL log_output = 'TABLE';
+TRUNCATE TABLE mysql.general_log;
+SET GLOBAL general_log = 'ON';
+`);
+  const response = await request();
+  mysqlInput("SET GLOBAL general_log = 'OFF';");
+  const rows = mysqlInput(`
+SELECT REPLACE(REPLACE(CONVERT(argument USING utf8mb4), '\\n', ' '), '\\t', ' ')
+FROM mysql.general_log
+WHERE command_type IN ('Query', 'Execute')
+  AND LOWER(CONVERT(argument USING utf8mb4)) LIKE 'select%'
+  AND LOWER(CONVERT(argument USING utf8mb4)) LIKE '%from tareas%';
+`).split(/\r?\n/).filter(Boolean);
+  const unique = [...new Set(rows.map((sql) => sql.replace(/\s+/g, " ").trim()))];
+  const plans = unique.map((sql) => {
+    const output = mysqlInput(`EXPLAIN ${sql};`);
+    const steps = output
+      .split(/\r?\n/)
+      .filter(Boolean)
+      .map((line) => Object.fromEntries(line.split("\t").map((value, i) => [EXPLAIN_COLUMNS[i], value])));
+    return { sql, steps };
+  });
+  return { label, status: response.status, plans };
+}
+
+function explainMarkdown(explains) {
+  const lines = [
+    "| Operación | Tabla | Acceso | Índice usado | Filas estimadas | Extra |",
+    "|---|---|---|---|---:|---|",
+  ];
+  for (const item of explains) {
+    for (const plan of item.plans) {
+      for (const step of plan.steps) {
+        const key = step.key && step.key !== "NULL" ? `\`${step.key}\`` : "—";
+        const extra = step.extra && step.extra !== "NULL" ? step.extra : "";
+        lines.push(`| ${item.label} | \`${step.table}\` | ${step.type} | ${key} | ${step.rows} | ${extra} |`);
+      }
+    }
+  }
+  return lines.join("\n");
+}
+
 async function measureWebVitals(browser, { baseUrl, route, authenticated, cookies, interact }) {
   const results = [];
   const hostname = new URL(baseUrl).hostname;
@@ -591,6 +656,29 @@ SELECT COUNT(*) FROM tareas t JOIN usuarios u ON u.id = t.usuario_id WHERE u.ema
       ),
     );
 
+    const benchmarkLabelId = mysqlInput(`
+SELECT e.id FROM etiquetas e JOIN usuarios u ON u.id = e.usuario_id
+WHERE u.email = '${benchmarkEmail}' AND e.nombre = 'Materia 1' LIMIT 1;
+`);
+    const desde = new Date();
+    const hasta = new Date(desde.getTime() + 42 * 24 * 60 * 60 * 1000);
+    const explainTargets = [
+      ["Listado por creación", "/tareas?page=0&size=20&sortBy=createdAt&direction=DESC"],
+      ["Listado por estado y entrega", "/tareas?page=0&size=20&estado=PENDIENTE&sortBy=fechaVencimiento&direction=ASC"],
+      ["Listado por materia", `/tareas?page=0&size=20&etiquetaId=${benchmarkLabelId}`],
+      ["Calendario (6 semanas)", `/tareas/calendario?desde=${desde.toISOString()}&hasta=${hasta.toISOString()}`],
+      ["Próximas a vencer (7 días)", "/tareas/proximas-vencer?dias=7"],
+      ["Estadísticas", "/tareas/estadisticas"],
+    ];
+    const explains = [];
+    for (const [label, route] of explainTargets) {
+      explains.push(await explainRequest(label, () => api.call(route)));
+    }
+    const failedExplain = explains.find((item) => item.status !== 200 || item.plans.length === 0);
+    if (failedExplain) {
+      throw new Error(`EXPLAIN sin consultas capturadas para ${failedExplain.label} (HTTP ${failedExplain.status})`);
+    }
+
     const listWorkload = await runWorkload({
       total: 200,
       concurrency: 10,
@@ -710,6 +798,12 @@ Tasa de error inesperado: listado ${(listWorkload.errorRate * 100).toFixed(2)} %
 ${sqlMeasurements.map((item) => `| ${item.statement} | ${item.status} | ${item.total} |`).join("\n")}
 
 Se excluyen \`SET\`, \`COMMIT\`, \`autocommit\` y metadatos del cliente MySQL. El listado con \`size=20\` ejecutó ${sqlList20} sentencias de datos y con \`size=100\` ejecutó ${sqlList100}: la carga de etiquetas en lotes (\`@BatchSize(100)\` en \`Tarea.etiquetas\`, \`GTM-QA-005\`) eliminó el N+1 que antes hacía crecer las consultas con el tamaño de página (28 y 108 sentencias totales en la medición previa).
+
+## Planes de ejecución (\`GTM-DB-005\`, EXPLAIN sobre el SQL real de Hibernate)
+
+${explainMarkdown(explains)}
+
+Cada fila corresponde a un paso del plan de MySQL para las consultas \`SELECT\` sobre \`tareas\` que la API emitió en la petición (capturadas en el general log con valores reales del usuario benchmark). \`ref\`/\`range\` con índice indican acceso acotado por usuario; \`ALL\` indicaría un recorrido completo de la tabla. Las filas son estimaciones del optimizador, no filas devueltas.
 
 ## Web Vitals (mediana de 3 cargas, Chromium headless local)
 
