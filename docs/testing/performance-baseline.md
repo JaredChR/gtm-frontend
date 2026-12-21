@@ -1,6 +1,6 @@
 # Baseline de rendimiento (`GTM-QA-005`)
 
-- Fecha de ejecución: 2026-12-15
+- Fecha de ejecución: 2026-12-21
 - Script reproducible: `pnpm test:perf:stack` (`scripts/perf-baseline.mjs`)
 - Entorno local: win32 10.0.26300 (x64); CPU AMD Ryzen 7 5700G with Radeon Graphics         ; RAM 31.9 GB; disco 224 GB totales
 - Versiones: Docker 29.9.2; MySQL 8.4.13; Node v24.22.1; Playwright Chromium
@@ -27,9 +27,9 @@ Distribución: prioridades rotan BAJA/MEDIA/ALTA; estados incluyen PENDIENTE, CO
 
 | Operación | Éxito | Errores | p50 (ms) | p95 (ms) | p99 (ms) | Media (ms) | Objetivo p95 | Estado |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| `GET /api/v2/tareas?page=0&size=20` | 200 | 0 | 29.9 | 44.8 | 58.9 | 31.4 | < 300 ms | cumple |
-| `GET /api/v2/tareas/{id}` | 200 | 0 | 22.2 | 35.6 | 44.3 | 23.6 | < 250 ms | cumple |
-| `POST /api/v2/tareas` | 200 | 0 | 32.8 | 52.4 | 59.7 | 34.9 | < 500 ms | cumple |
+| `GET /api/v2/tareas?page=0&size=20` | 200 | 0 | 30.4 | 49.4 | 60.3 | 32.4 | < 300 ms | cumple |
+| `GET /api/v2/tareas/{id}` | 200 | 0 | 19.6 | 31.3 | 38.4 | 20.9 | < 250 ms | cumple |
+| `POST /api/v2/tareas` | 200 | 0 | 30 | 45.4 | 47.8 | 31.4 | < 500 ms | cumple |
 
 Tasa de error inesperado: listado 0.00 %, detalle 0.00 %, escritura 0.00 % (objetivo < 1 %).
 
@@ -44,24 +44,43 @@ Tasa de error inesperado: listado 0.00 %, detalle 0.00 %, escritura 0.00 % (obje
 
 Se excluyen `SET`, `COMMIT`, `autocommit` y metadatos del cliente MySQL. El listado con `size=20` ejecutó 3 sentencias de datos y con `size=100` ejecutó 4: la carga de etiquetas en lotes (`@BatchSize(100)` en `Tarea.etiquetas`, `GTM-QA-005`) eliminó el N+1 que antes hacía crecer las consultas con el tamaño de página (28 y 108 sentencias totales en la medición previa).
 
+## Planes de ejecución (`GTM-DB-005`, EXPLAIN sobre el SQL real de Hibernate)
+
+| Operación | Tabla | Acceso | Índice usado | Filas estimadas | Extra |
+|---|---|---|---|---:|---|
+| Listado por creación | `t1_0` | ref | `idx_tareas_usuario_created_id` | 106 | Backward index scan |
+| Listado por creación | `t1_0` | ref | `idx_tareas_user_estado` | 106 | Using index |
+| Listado por estado y entrega | `t1_0` | ref | `idx_tareas_usuario_estado_vencimiento` | 66 |  |
+| Listado por estado y entrega | `t1_0` | ref | `idx_tareas_user_estado` | 66 | Using index |
+| Listado por materia | `e1_0` | ref | `fk_te_etiqueta` | 50 | Using index; Using temporary; Using filesort |
+| Listado por materia | `t1_0` | eq_ref | `PRIMARY` | 1 | Using where |
+| Listado por materia | `e1_0` | ref | `fk_te_etiqueta` | 50 | Using index |
+| Listado por materia | `t1_0` | eq_ref | `PRIMARY` | 1 | Using where |
+| Calendario (6 semanas) | `t1_0` | ref | `idx_tareas_user_estado` | 106 | Using index condition; Using where; Using filesort |
+| Próximas a vencer (7 días) | `t1_0` | ref | `idx_tareas_user_estado` | 106 | Using index condition; Using where |
+| Estadísticas | `t1_0` | ref | `idx_tareas_user_estado` | 66 | Using index |
+| Estadísticas | `t1_0` | ref | `idx_tareas_user_estado` | 20 | Using index |
+| Estadísticas | `t1_0` | ref | `idx_tareas_user_estado` | 20 | Using index |
+| Estadísticas | `t1_0` | ref | `idx_tareas_user_estado` | 106 | Using index |
+
+Cada fila corresponde a un paso del plan de MySQL para las consultas `SELECT` sobre `tareas` que la API emitió en la petición (capturadas en el general log con valores reales del usuario benchmark). `ref`/`range` con índice indican acceso acotado por usuario; `ALL` indicaría un recorrido completo de la tabla. Las filas son estimaciones del optimizador, no filas devueltas.
+
 ## Web Vitals (mediana de 3 cargas, Chromium headless local)
 
 | Ruta | TTFB (ms) | FCP (ms) | LCP (ms) | CLS | DOMContentLoaded (ms) | Load (ms) | Mayor evento de interacción (ms) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `/` | 14.7 | 188 | 188 | 0 | 81.3 | 179 | 0 |
-| `/auth/login` | 7.2 | 124 | 124 | 0 | 69.6 | 124.4 | 0 |
-| `/dashboard` | 8.2 | 136 | 136 | 0.071 | 75.4 | 133.8 | 0 |
-| `/tareas` | 7.4 | 148 | 148 | 0.159 | 71.2 | 157.4 | 64 |
+| `/` | 59.6 | 228 | 228 | 0 | 136.4 | 233.6 | 0 |
+| `/auth/login` | 64.7 | 300 | 300 | 0 | 272.8 | 386.2 | 0 |
+| `/dashboard` | 73.2 | 244 | 608 | 0.08 | 223.9 | 340.8 | 0 |
+| `/tareas` | 58.2 | 320 | 628 | 0.001 | 260.4 | 478.9 | 104 |
 
 Objetivos Core Web Vitals de referencia: LCP ≤ 2500 ms, CLS ≤ 0.1 e INP ≤ 200 ms. El último campo es un proxy de INP basado en la mayor duración de evento observada durante una interacción simple; no sustituye una medición de campo con usuarios reales.
-Hallazgo: `CLS` en `/tareas` supera 0.1 por el cambio de estado de carga a listado; queda como insumo para `GTM-FE-016`.
-
 
 ## Adjuntos (excluidos de los objetivos ordinarios)
 
-- 1 KB: subida 47.9 ms
-- 256 KB: subida 28.6 ms
-- 1024 KB: subida 38 ms
+- 1 KB: subida 47 ms
+- 256 KB: subida 28.9 ms
+- 1024 KB: subida 32 ms
 
 ## Reproducción y limitaciones
 
