@@ -1,8 +1,9 @@
 # Validación de release frontend (`GTM-QA-008`)
 
 - Fecha: 2026-12-21 (cifras medidas sobre `main` tras gtm-frontend#81 y gtm-api#72)
-- Estado: **candidato no aprobado todavía**; depende de la verificación manual de
-  accesibilidad y de acciones externas del backend/propietario.
+- Estado: **publicada** como gtm-frontend v1.0.0 (con gtm-api v2.0.0) el
+  2026-12-21. Verificación manual de accesibilidad hecha ese mismo día sin
+  incidencias. Sin despliegue público ni imagen publicada en un registro.
 
 ## Evidencia automatizada
 
@@ -19,10 +20,11 @@
 | Workflows CI/E2E | Lint, tipos, unitarias, build, hadolint, Playwright y accesibilidad en GitHub Actions |
 | Controles CI (`GTM-DEVOPS-003`, PR #50) | workflows `CodeQL` y `Security` | `Analyze (javascript-typescript)` pass; `trivy-fs-sbom` pass (SBOM `sbom-web-fs`); `trivy-image-sbom` pass (SBOM `sbom-web-image`, 0 HIGH/CRITICAL corregibles); `dependency-review` ejecuta la acción real con Dependency Graph activo (HTTP 200) en PRs; Dependabot security updates activo (0 alertas abiertas al 2026-12-19) |
 
-## Pendientes para aprobar el candidato
+## Estado de los pendientes de la primera release
 
-1. Completar verificación manual `GTM-QA-006` (NVDA, zoom 200 %, móvil real y
-   revisión de lector de pantalla); ver `docs/testing/accessibility-audit.md`.
+1. Verificación manual `GTM-QA-006`: hecha el 2026-12-21 por el propietario con
+   NVDA, zoom al 200 % y móvil real, sin incidencias (#88). Detalle y límites
+   en `docs/testing/accessibility-audit.md`.
 2. `GTM-SEC-001` (backend) se cerró el 2026-12-20. La protección de `main` está activa mediante
    el ruleset `protect-main` (id `29966852`, activado el 2026-12-18: PR
    obligatorio, solo squash, hilos resueltos, borrado y force-push bloqueados,
@@ -39,8 +41,10 @@
    variables públicas del entorno; la demo local no sustituye esa comprobación.
    La configuración de referencia está preparada en
    `docs/operations/production-deployment.md` (`GTM-INFRA-008`), pendiente de
-   proveedor y autorización (`GTM-INFRA-009`).
-4. No se publicó tag/release ni imagen en registro externo.
+   proveedor y autorización (`GTM-INFRA-009`, gtm-api#80). Sigue abierto y no
+   bloquea la release.
+4. La release v1.0.0 publica el SBOM de la imagen y `SHA256SUMS`; no se publica
+   imagen en un registro externo.
 
 ## Repetición antes de etiquetar
 
@@ -53,6 +57,6 @@ pnpm build
 pnpm test:e2e:stack
 ```
 
-Requiere el repositorio hermano `../gtm-api` actualizado en `main`, Docker,
-Chromium de Playwright y completes la lista manual de accesibilidad antes de
-aprobar el candidato.
+Requiere el repositorio hermano `../gtm-api` actualizado en `main`, Docker y
+Chromium de Playwright. Si cambió la interfaz, repetir el recorrido manual de
+accesibilidad y registrarlo en `docs/testing/accessibility-audit.md`.
