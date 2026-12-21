@@ -10,12 +10,13 @@ declare global {
         container: HTMLElement,
         options: {
           sitekey: string;
+          size: "flexible";
           callback: (token: string) => void;
           "expired-callback"?: () => void;
           "error-callback"?: () => void;
           theme?: "light" | "dark" | "auto";
           language?: string;
-        }
+        },
       ) => string;
       reset: (widgetId: string) => void;
       remove: (widgetId: string) => void;
@@ -50,6 +51,7 @@ export function CloudflareTurnstile({
 
     widgetIdRef.current = window.turnstile.render(containerRef.current, {
       sitekey: siteKey,
+      size: "flexible",
       callback: onVerify,
       "expired-callback": onExpire,
       "error-callback": onError,
@@ -59,41 +61,31 @@ export function CloudflareTurnstile({
   }, [siteKey, onVerify, onExpire, onError, theme, lang]);
 
   useEffect(() => {
-    // Si Turnstile ya está cargado, renderizar inmediatamente
+    window.onTurnstileLoad = renderWidget;
+    const existingScript = document.querySelector<HTMLScriptElement>('script[src*="turnstile"]');
+    const script = existingScript ?? document.createElement("script");
+    if (onError) script.addEventListener("error", onError);
     if (window.turnstile) {
       renderWidget();
-      return;
-    }
-
-    // Configurar callback para cuando se cargue el script
-    window.onTurnstileLoad = renderWidget;
-
-    // Cargar el script si no existe
-    const existingScript = document.querySelector(
-      'script[src*="turnstile"]'
-    );
-    if (!existingScript) {
-      const script = document.createElement("script");
-      script.src =
-        "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad";
+    } else if (!existingScript) {
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad";
       script.async = true;
       script.defer = true;
       document.head.appendChild(script);
     }
 
     return () => {
+      if (onError) script.removeEventListener("error", onError);
+      if (window.onTurnstileLoad === renderWidget) delete window.onTurnstileLoad;
       if (widgetIdRef.current && window.turnstile) {
         window.turnstile.remove(widgetIdRef.current);
         widgetIdRef.current = null;
+        onExpire?.();
       }
     };
-  }, [renderWidget]);
+  }, [renderWidget, onError, onExpire]);
 
   return (
-    <div
-      ref={containerRef}
-      className="flex justify-center"
-      data-testid="turnstile-container"
-    />
+    <div ref={containerRef} className="min-h-[65px] w-full" data-testid="turnstile-container" />
   );
 }

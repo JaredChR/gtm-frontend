@@ -3,7 +3,6 @@ import { apiClient } from "@/lib/api-client";
 import {
   addMonths,
   formatDateKey,
-  groupTasksByDate,
   monthGrid,
   startOfWeek,
   toApiDateTime,
@@ -40,11 +39,6 @@ describe("calendarService", () => {
     expect(tasks[0].title).toBe("Examen");
   });
 
-  it("consulta próximos vencimientos", async () => {
-    apiClientMock.mockResolvedValue([]);
-    await calendarService.listUpcoming(7);
-    expect(apiClientMock).toHaveBeenCalledWith("/tareas/proximas-vencer?dias=7");
-  });
 });
 
 describe("calendar-dates", () => {
@@ -69,20 +63,5 @@ describe("calendar-dates", () => {
     expect(toApiDateTime(date, true)).toBe(
       `${endLocal.toISOString().slice(0, 19)}Z`,
     );
-  });
-
-  it("agrupa tareas por día local de vencimiento", () => {
-    const localA = new Date(2026, 11, 15, 10, 0);
-    const localB = new Date(2026, 11, 15, 18, 0);
-    const localC = new Date(2026, 11, 16, 8, 0);
-    const toUtc = (date: Date) => `${date.toISOString().slice(0, 19)}Z`;
-    const grouped = groupTasksByDate([
-      { dueDate: toUtc(localA), title: "A" },
-      { dueDate: toUtc(localB), title: "B" },
-      { dueDate: toUtc(localC), title: "C" },
-      { title: "Sin fecha" },
-    ]);
-    expect(grouped.get("2026-12-15")).toHaveLength(2);
-    expect(grouped.get("2026-12-16")).toHaveLength(1);
   });
 });

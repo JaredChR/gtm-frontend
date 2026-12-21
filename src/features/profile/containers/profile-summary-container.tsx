@@ -1,63 +1,116 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { PasswordChangedNotice } from "../components/password-changed-notice";
 import { useLanguage } from "@/providers/language-provider";
+import { PageHeader } from "@/shared/layout/page-header";
+import { InlineAlert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
-import { Card, CardContent } from "@/shared/ui/card";
+import { Skeleton } from "@/shared/ui/feedback";
 import { ChangePasswordForm } from "../components/change-password-form";
 import { DeleteAccountForm } from "../components/delete-account-form";
 import { ProfileEditForm } from "../components/profile-edit-form";
 import { ProfileSummary } from "../components/profile-summary";
 import { SessionsPanel } from "../components/sessions-panel";
+import { SettingsSection } from "../components/settings-section";
 import { profileService } from "../lib/profile-service";
 
+/** Vista «Perfil y seguridad»: identidad, datos, contraseña, sesiones y baja. */
 export function ProfileSummaryContainer() {
   const { t } = useLanguage();
+  // Tras cambiar la contraseña la API revoca todas las sesiones: la vista deja
+  // de consultar datos y solo ofrece volver a iniciar sesión.
+  const [passwordChanged, setPasswordChanged] = useState(false);
   const perfilQuery = useQuery({
     queryKey: ["perfil"],
     queryFn: () => profileService.getProfile(),
+    enabled: !passwordChanged,
   });
 
   return (
-    <section className="space-y-4">
-      <div className="space-y-1">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-          {t("profileEyebrow")}
-        </p>
-        <h1 className="text-xl font-semibold text-[var(--text-primary)]">
-          {t("profileHeading")}
-        </h1>
-        <p className="text-sm text-[var(--text-secondary)]">
-          {t("profileSubheading")}
-        </p>
-      </div>
+    <div className="space-y-8">
+      <PageHeader page="profile" title={t("profileViewTitle")} description={t("profileViewDescription")} />
 
-      {perfilQuery.isPending ? (
-        <Card>
-          <CardContent className="py-6 text-sm text-[var(--text-secondary)]">
-            {t("profileLoading")}
-          </CardContent>
-        </Card>
+      {passwordChanged ? (
+        <PasswordChangedNotice />
+      ) : perfilQuery.isPending ? (
+        <ProfileSkeleton />
       ) : perfilQuery.isError || !perfilQuery.data ? (
-        <Card>
-          <CardContent className="space-y-3 py-6">
-            <p role="alert" className="text-sm font-medium text-[var(--danger)]">
-              {t("profileLoadError")}
-            </p>
-            <Button type="button" variant="outline" onClick={() => perfilQuery.refetch()}>
-              {t("profileRetry")}
+        <InlineAlert
+          tone="danger"
+          action={
+            <Button variant="outline" onClick={() => perfilQuery.refetch()}>
+              {t("profileViewRetry")}
             </Button>
-          </CardContent>
-        </Card>
+          }
+        >
+          {t("profileViewLoadError")}
+        </InlineAlert>
       ) : (
         <>
           <ProfileSummary profile={perfilQuery.data} />
-          <ProfileEditForm profile={perfilQuery.data} />
-          <ChangePasswordForm />
-          <SessionsPanel />
-          <DeleteAccountForm />
+          <div className="divide-y divide-rule">
+            <SettingsSection
+              id="perfil-datos"
+              title={t("profileViewDetailsTitle")}
+              description={t("profileViewDetailsDescription")}
+            >
+              <ProfileEditForm profile={perfilQuery.data} />
+            </SettingsSection>
+            <SettingsSection
+              id="perfil-contrasena"
+              title={t("profileViewPasswordTitle")}
+              description={t("profileViewPasswordDescription")}
+            >
+              <ChangePasswordForm onChanged={() => setPasswordChanged(true)} />
+            </SettingsSection>
+            <SettingsSection
+              id="perfil-sesiones"
+              title={t("profileViewSessionsTitle")}
+              description={t("profileViewSessionsDescription")}
+            >
+              <SessionsPanel />
+            </SettingsSection>
+            <SettingsSection
+              id="perfil-eliminar"
+              tone="danger"
+              title={t("profileViewDeleteTitle")}
+              description={t("profileViewDeleteDescription")}
+            >
+              <DeleteAccountForm />
+            </SettingsSection>
+          </div>
         </>
       )}
-    </section>
+    </div>
+  );
+}
+
+function ProfileSkeleton() {
+  const { t } = useLanguage();
+  return (
+    <div aria-busy="true" className="space-y-8">
+      <p role="status" className="sr-only">
+        {t("profileViewLoading")}
+      </p>
+      <div className="flex items-center gap-4 rounded-xl border border-border bg-surface p-4 sm:p-5">
+        <Skeleton className="size-16 rounded-full" />
+        <div className="space-y-2">
+          <Skeleton className="h-5 w-40" />
+          <Skeleton className="h-4 w-56" />
+        </div>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-12">
+        <div className="space-y-2">
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-4 w-48" />
+        </div>
+        <div className="max-w-xl space-y-4">
+          <Skeleton className="h-11 w-full rounded-lg" />
+          <Skeleton className="h-11 w-full rounded-lg" />
+        </div>
+      </div>
+    </div>
   );
 }

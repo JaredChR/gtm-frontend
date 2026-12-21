@@ -27,7 +27,9 @@ export default function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (hasSessionCookie && (pathname === "/auth/login" || pathname === "/auth/registro")) {
+  // La API puede haber rechazado una cookie que todavía existe en el navegador.
+  const returningToLogin = pathname === "/auth/login" && request.nextUrl.searchParams.has("redirect");
+  if (hasSessionCookie && !returningToLogin && (pathname === "/auth/login" || pathname === "/auth/registro")) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 

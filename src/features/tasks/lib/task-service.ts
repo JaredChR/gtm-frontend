@@ -46,10 +46,29 @@ export interface ActualizarTareaInput {
   etiquetasIds?: number[];
 }
 
+export type TaskSortField = "createdAt" | "fechaVencimiento" | "prioridad" | "titulo";
+
 export interface TaskFilters {
   search?: string;
   estado?: TaskStatus;
   prioridad?: TaskPriority;
+  etiquetaId?: string;
+  /** Instantes ISO-8601 UTC sobre la fecha de vencimiento. */
+  desde?: string;
+  hasta?: string;
+  sortBy?: TaskSortField;
+  direction?: "ASC" | "DESC";
+  page?: number;
+  size?: number;
+}
+
+export interface TaskPage {
+  items: Task[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  last: boolean;
 }
 
 export interface TareasEstadisticasApiDto {
@@ -91,14 +110,17 @@ export function mapTarea(dto: TareaApiDto): Task {
 
 function buildListQuery(filters?: TaskFilters) {
   const params = new URLSearchParams({
-    page: "0",
-    size: "50",
-    sortBy: "createdAt",
-    direction: "DESC",
+    page: String(filters?.page ?? 0),
+    size: String(filters?.size ?? 50),
+    sortBy: filters?.sortBy ?? "createdAt",
+    direction: filters?.direction ?? "DESC",
   });
   if (filters?.search?.trim()) params.set("search", filters.search.trim());
   if (filters?.estado) params.set("estado", filters.estado);
   if (filters?.prioridad) params.set("prioridad", filters.prioridad);
+  if (filters?.etiquetaId) params.set("etiquetaId", filters.etiquetaId);
+  if (filters?.desde) params.set("desde", filters.desde);
+  if (filters?.hasta) params.set("hasta", filters.hasta);
   return `/tareas?${params.toString()}`;
 }
 
@@ -106,6 +128,18 @@ export const taskService = {
   async list(filters?: TaskFilters): Promise<Task[]> {
     const page = await apiClient<TareasPageApiDto>(buildListQuery(filters));
     return page.content.map(mapTarea);
+  },
+
+  async listPage(filters?: TaskFilters): Promise<TaskPage> {
+    const page = await apiClient<TareasPageApiDto>(buildListQuery(filters));
+    return {
+      items: page.content.map(mapTarea),
+      page: page.pageNumber,
+      size: page.pageSize,
+      totalElements: page.totalElements,
+      totalPages: page.totalPages,
+      last: page.last,
+    };
   },
 
   async get(taskId: string): Promise<Task> {

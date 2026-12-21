@@ -5,6 +5,12 @@ const nextConfig: NextConfig = {
   output: "standalone",
   reactCompiler: true,
   poweredByHeader: false,
+  // AGENTS.md está curado por el proyecto; evita que `next dev`/`next build`
+  // le añadan bloques generados automáticamente.
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   async headers() {
     return [
       {

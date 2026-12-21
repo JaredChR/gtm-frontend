@@ -29,18 +29,17 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       type="button"
       onClick={toggleTheme}
       className={cn(
-        "relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]",
+        "relative inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors hover:bg-muted-soft",
         className,
       )}
       aria-label={mounted ? ariaLabel : t("themeToggleToDark")}
     >
       <Sun
-        className={cn(
-          "h-5 w-5 rotate-0 scale-100 transition-all duration-200",
-          isDark && "rotate-90 scale-0 opacity-0",
-        )}
+        aria-hidden
+        className={cn("h-5 w-5 transition-all duration-200", isDark && "rotate-90 scale-0 opacity-0")}
       />
       <Moon
+        aria-hidden
         className={cn(
           "absolute h-5 w-5 rotate-90 scale-0 opacity-0 transition-all duration-200",
           isDark && "rotate-0 scale-100 opacity-100",

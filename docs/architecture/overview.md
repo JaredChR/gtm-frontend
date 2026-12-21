@@ -64,7 +64,11 @@ flowchart TD
   dashboard, tareas, calendario, etiquetas, perfil y salud admin.
 - **`src/providers`:** `AuthProvider` mantiene el usuario y estado de sesión
   en memoria; `QueryProvider` configura TanStack Query; `ThemeProvider` y
-  `LanguageProvider` gestionan tema claro/oscuro e idioma ES/EN.
+  `LanguageProvider` gestionan tema claro/oscuro e idioma ES/EN; los textos
+  viven en catálogos por dominio en `src/i18n` (con prueba de paridad ES/EN).
+- **`src/features/app-shell`:** estructura de la zona privada (barra lateral,
+  barra superior con búsqueda, navegación inferior móvil y diálogo de creación
+  rápida). Sistema visual en `docs/design/system.md` (ADR-0004).
 - **`src/features`:** cada funcionalidad agrupa componentes, contenedores y
   adaptadores/servicios que usan el cliente HTTP compartido.
 - **`src/lib/api-client.ts`:** construye URLs desde `env.ts`, añade
@@ -82,12 +86,12 @@ flowchart TD
 
 | Ruta | Acceso | Propósito |
 |---|---|---|
-| `/` | Pública | Landing con información real del producto |
+| `/` | Pública | Vista previa automática de la agenda semanal con datos de ejemplo locales, funciones y enlaces al proyecto |
 | `/auth/login`, `/auth/registro`, `/auth/recuperar-contrasena`, `/auth/restablecer` | Pública | Autenticación, registro con Turnstile y recuperación |
 | `/auth/callback/[provider]` | Pública | Callback OAuth v2 con state y PKCE |
 | `/terminos` | Pública | Términos de uso |
-| `/dashboard` | Protegida | Resumen del día, estadísticas, próximos vencimientos y recordatorios |
-| `/tareas`, `/tareas/[id]` | Protegida | Listado, filtros, detalle, edición y adjuntos |
+| `/dashboard` | Protegida | «Hoy»: captura rápida, vencidas, agenda del día, próximos 7 días, mes, recordatorios y resumen |
+| `/tareas`, `/tareas/[id]` | Protegida | Listado, filtros (`?q=` búsqueda, `?etiqueta=` materia), detalle, edición y adjuntos |
 | `/calendario` | Protegida | Vista mensual/semanal y agenda local |
 | `/etiquetas` | Protegida | CRUD de etiquetas |
 | `/perfil` | Protegida | Perfil, contraseña, sesiones y eliminación de cuenta |

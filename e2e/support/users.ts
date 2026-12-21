@@ -59,5 +59,5 @@ export async function loginThroughUi(
   await page.getByLabel("Contraseña", { exact: true }).fill(user.password);
   await page.getByRole("button", { name: "Entrar" }).click();
   await page.waitForURL("**/dashboard");
-  await page.getByRole("heading", { name: "Resumen de hoy" }).waitFor();
+  await page.getByRole("heading", { level: 1, name: /^Buen(os|as) (días|tardes|noches)/ }).waitFor();
 }

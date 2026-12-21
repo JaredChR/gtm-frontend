@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { AppShell } from "@/shared/layout/app-shell";
+import { AppShell } from "@/features/app-shell/containers/app-shell";
+import { SessionGuard } from "@/features/app-shell/components/session-guard";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -10,5 +11,5 @@ export default function ProtectedLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <AppShell>{children}</AppShell>;
+  return <SessionGuard><AppShell>{children}</AppShell></SessionGuard>;
 }

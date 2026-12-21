@@ -1,12 +1,14 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
-import { routes } from "@/config/routes";
+import { Paperclip } from "lucide-react";
+import { useRef, useState } from "react";
+import { cn } from "@/lib/cn";
+import { apiErrorMessage } from "@/lib/translate-api-error";
 import { useLanguage } from "@/providers/language-provider";
-import { Button } from "@/shared/ui/button";
-import { Card, CardContent } from "@/shared/ui/card";
+import { InlineAlert } from "@/shared/ui/alert";
+import { Button, buttonClasses } from "@/shared/ui/button";
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import type { Attachment } from "@/types/attachment";
 import { AttachmentList } from "../components/attachment-list";
 import { attachmentService } from "../lib/attachment-service";
@@ -36,67 +38,73 @@ function extensionOf(fileName: string) {
   return fileName.slice(dot + 1).toLowerCase();
 }
 
-export function AttachmentManagerContainer({ taskId }: { taskId?: string }) {
-  const { t } = useLanguage();
+/**
+ * Archivos de una tarea. La selección se valida antes de confirmar el envío;
+ * eliminar pide confirmación porque no se puede deshacer.
+ */
+export function AttachmentManagerContainer({ taskId }: { taskId: string }) {
+  const { t, tf } = useLanguage();
   const queryClient = useQueryClient();
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selected, setSelected] = useState<File | null>(null);
+  const clearSelection = () => {
+    setSelected(null);
+    if (inputRef.current) inputRef.current.value = "";
+  };
   const [formError, setFormError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [toDelete, setToDelete] = useState<Attachment | null>(null);
+  const inputId = `attachment-file-${taskId}`;
+  const helpId = `attachment-file-help-${taskId}`;
 
   const adjuntosQuery = useQuery({
     queryKey: ["adjuntos", taskId],
-    queryFn: () => attachmentService.list(taskId ?? ""),
-    enabled: Boolean(taskId),
+    queryFn: () => attachmentService.list(taskId),
   });
 
   const invalidar = () =>
     queryClient.invalidateQueries({ queryKey: ["adjuntos", taskId] });
+  const messageOf = (err: unknown, fallback: string) =>
+    apiErrorMessage(err, t, fallback);
 
   const subirMutation = useMutation({
-    mutationFn: (file: File) => attachmentService.upload(taskId ?? "", file),
+    mutationFn: (file: File) => attachmentService.upload(taskId, file),
     onSuccess: async () => {
-      setSelectedFile(null);
+      clearSelection();
       setFormError(null);
       setActionError(null);
-      if (inputRef.current) inputRef.current.value = "";
       await invalidar();
     },
-    onError: (err) => {
-      setFormError(err instanceof Error ? err.message : t("attachmentUploadError"));
-    },
+    onError: (err) => setFormError(messageOf(err, "attachmentUploadError")),
   });
 
   const eliminarMutation = useMutation({
-    mutationFn: (attachmentId: string) => attachmentService.remove(attachmentId),
+    mutationFn: (attachmentId: string) =>
+      attachmentService.remove(attachmentId),
     onSuccess: async () => {
       setActionError(null);
+      setToDelete(null);
       await invalidar();
     },
     onError: (err) => {
-      setActionError(
-        err instanceof Error ? err.message : t("attachmentDeleteError"),
-      );
+      setToDelete(null);
+      setActionError(messageOf(err, "attachmentDeleteError"));
     },
   });
 
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!selectedFile) {
-      setFormError(t("attachmentEmpty"));
-      return;
-    }
-    if (selectedFile.size > MAX_SIZE) {
+  const onFileChosen = (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > MAX_SIZE) {
       setFormError(t("attachmentTooLarge"));
-      return;
-    }
-    if (!ALLOWED_EXTENSIONS.has(extensionOf(selectedFile.name))) {
+    } else if (!ALLOWED_EXTENSIONS.has(extensionOf(file.name))) {
       setFormError(t("attachmentInvalidType"));
+    } else {
+      setFormError(null);
+      setSelected(file);
       return;
     }
-    setFormError(null);
-    subirMutation.mutate(selectedFile);
+    clearSelection();
   };
 
   const onDownload = async (attachment: Attachment) => {
@@ -105,92 +113,107 @@ export function AttachmentManagerContainer({ taskId }: { taskId?: string }) {
     try {
       await attachmentService.download(attachment.id, attachment.fileName);
     } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : t("attachmentDownloadError"),
-      );
+      setActionError(messageOf(err, "attachmentDownloadError"));
     } finally {
       setDownloadingId(null);
     }
   };
 
-  if (!taskId) {
-    return (
-      <Card>
-        <CardContent className="space-y-2 py-4 text-sm text-[var(--text-secondary)]">
-          <p>{t("attachmentSelectTaskHint")}</p>
-          <Link
-            href={routes.protected.tasks}
-            className="inline-flex min-h-10 items-center font-medium text-[var(--accent)] underline"
-          >
-            {t("attachmentGoToTasks")}
-          </Link>
-        </CardContent>
-      </Card>
-    );
-  }
+  const uploading = subirMutation.isPending;
 
   return (
-    <div className="space-y-3">
-      <Card>
-        <CardContent className="space-y-3">
-          <form onSubmit={onSubmit} className="space-y-2" noValidate>
-            <div className="space-y-1">
-              <label
-                htmlFor={`attachment-file-${taskId}`}
-                className="block text-sm font-medium text-[var(--text-primary)]"
-              >
-                {t("attachmentFileLabel")}
-              </label>
-              <input
-                ref={inputRef}
-                id={`attachment-file-${taskId}`}
-                type="file"
-                accept={ACCEPT_ATTRIBUTE}
-                onChange={(event) => {
-                  setSelectedFile(event.target.files?.[0] ?? null);
-                  setFormError(null);
-                }}
-                aria-describedby={`attachment-file-help-${taskId}`}
-                className="block min-h-11 w-full rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm text-[var(--text-primary)] file:mr-3 file:rounded file:border-0 file:bg-[var(--muted-soft)] file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-[var(--text-primary)]"
-              />
-              <p id={`attachment-file-help-${taskId}`} className="text-xs text-[var(--text-secondary)]">
-                {t("attachmentAcceptedTypes")}
-              </p>
-            </div>
-            {formError ? (
-              <p role="alert" className="text-sm font-medium text-[var(--danger)]">
-                {formError}
-              </p>
-            ) : null}
-            <Button type="submit" className="min-h-11" disabled={subirMutation.isPending}>
-              {subirMutation.isPending
-                ? t("attachmentUploading")
-                : t("attachmentUploadButton")}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+    <section aria-labelledby={`adjuntos-${taskId}`} className="space-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="space-y-0.5">
+          <h2 id={`adjuntos-${taskId}`} className="text-base font-semibold">
+            {t("attachmentSectionTitle")}
+          </h2>
+          <p id={helpId} className="text-xs text-muted">
+            {t("attachmentAcceptedTypes")}
+          </p>
+        </div>
+        <div>
+          <input
+            ref={inputRef}
+            id={inputId}
+            type="file"
+            accept={ACCEPT_ATTRIBUTE}
+            disabled={uploading}
+            aria-describedby={helpId}
+            onChange={(event) => onFileChosen(event.target.files?.[0])}
+            className="peer sr-only"
+          />
+          <label
+            htmlFor={inputId}
+            className={cn(
+              buttonClasses("outline", "md"),
+              "cursor-pointer peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent",
+              uploading && "cursor-wait opacity-60",
+            )}
+          >
+            <Paperclip aria-hidden className="size-4" />
+            {t("attachmentAttachFile")}
+          </label>
+        </div>
+      </div>
+
+      {selected ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg bg-muted-soft p-3">
+          <span className="min-w-0 flex-auto text-sm wrap-anywhere">
+            {selected.name}
+          </span>
+          <Button
+            variant="ghost"
+            disabled={uploading}
+            onClick={() => {
+              clearSelection();
+              setFormError(null);
+            }}
+          >
+            {t("shellCancel")}
+          </Button>
+          <Button
+            variant="outline"
+            disabled={uploading}
+            onClick={() => subirMutation.mutate(selected)}
+          >
+            {t(uploading ? "attachmentUploading" : "attachmentUploadButton")}
+          </Button>
+        </div>
+      ) : null}
+      <div aria-live="polite" className="sr-only">
+        {uploading ? t("attachmentUploading") : null}
+      </div>
+      {formError ? <InlineAlert tone="danger">{formError}</InlineAlert> : null}
 
       <AttachmentList
         attachments={adjuntosQuery.data ?? []}
         loading={adjuntosQuery.isPending}
         error={
-          actionError ??
-          (adjuntosQuery.isError ? t("attachmentError") : null)
+          actionError ?? (adjuntosQuery.isError ? t("attachmentError") : null)
         }
-        busy={
-          subirMutation.isPending ||
-          eliminarMutation.isPending ||
-          downloadingId !== null
-        }
+        busy={uploading || eliminarMutation.isPending || downloadingId !== null}
         downloadingId={downloadingId}
-        deletingId={
-          eliminarMutation.isPending ? eliminarMutation.variables : null
-        }
         onRetry={() => adjuntosQuery.refetch()}
         onDownload={(attachment) => void onDownload(attachment)}
-        onDelete={(attachment) => eliminarMutation.mutate(attachment.id)}
+        onDelete={setToDelete}
       />
-    </div>
+
+      <ConfirmDialog
+        open={toDelete !== null}
+        title={t("attachmentDeleteConfirmTitle")}
+        description={
+          toDelete
+            ? tf("attachmentDeleteConfirmBody", { name: toDelete.fileName })
+            : ""
+        }
+        confirmLabel={t("attachmentDeleteConfirmAction")}
+        cancelLabel={t("shellCancel")}
+        closeLabel={t("shellClose")}
+        busy={eliminarMutation.isPending}
+        onConfirm={() => toDelete && eliminarMutation.mutate(toDelete.id)}
+        onCancel={() => setToDelete(null)}
+      />
+    </section>
   );
 }

@@ -8,9 +8,4 @@ export const calendarService = {
     const dto = await apiClient<TareaApiDto[]>(`/tareas/calendario?${params.toString()}`);
     return dto.map(mapTarea);
   },
-
-  async listUpcoming(days = 7): Promise<Task[]> {
-    const dto = await apiClient<TareaApiDto[]>(`/tareas/proximas-vencer?dias=${days}`);
-    return dto.map(mapTarea);
-  },
 };
