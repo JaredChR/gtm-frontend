@@ -16,10 +16,11 @@ El backend (Spring Boot, MySQL, API REST v2) vive en el repositorio hermano
 
 ## Estado del proyecto
 
-- **Candidato a release no aprobado todavía.** Las verificaciones
-  automatizadas pasan (ver [Pruebas](#pruebas)), pero falta la verificación
-  manual de accesibilidad (`GTM-QA-006`): NVDA, zoom al 200 % y pruebas en
-  móvil real. Detalle en
+- **Primera versión pública: [v1.0.0](https://github.com/JaredChR/gtm-frontend/releases/tag/v1.0.0)**
+  (2026-12-21), requiere gtm-api v2.0.0. Las verificaciones automatizadas
+  pasan (ver [Pruebas](#pruebas)) y un recorrido manual de accesibilidad con
+  NVDA, zoom al 200 % y móvil real no encontró incidencias (`GTM-QA-006`); no
+  es una certificación de conformidad WCAG. Detalle en
   [`docs/operations/release-validation.md`](docs/operations/release-validation.md)
   y [`docs/testing/accessibility-audit.md`](docs/testing/accessibility-audit.md).
 - **Sin despliegue público.** El proyecto se ejecuta como demo local
@@ -264,10 +265,11 @@ pnpm test:e2e:stack
   (en PowerShell: `$env:E2E_BASE_URL=...`).
 - Los usuarios de prueba se crean por API con correos únicos; la suite no usa
   credenciales reales ni datos productivos.
-- `e2e/a11y.spec.ts` cubre `GTM-QA-006`: axe-core WCAG 2.2 AA en ES/EN y
-  claro/oscuro, reflow a 320 px, enlace de salto, foco visible, errores
-  asociados y movimiento reducido. La auditoría automática no acredita
-  conformidad por sí sola; la evidencia y la verificación manual pendiente
+- `e2e/a11y.spec.ts` y `e2e/a11y-zoom-dialog.spec.ts` cubren `GTM-QA-006`:
+  axe-core WCAG 2.2 AA en ES/EN y claro/oscuro, reflow a 320 px, zoom al
+  200 %, enlace de salto, foco visible, teclado en diálogos, errores asociados
+  y movimiento reducido. La auditoría automática no acredita conformidad por sí
+  sola; la evidencia y la verificación manual (NVDA, zoom al 200 %, móvil real)
   están en
   [`docs/testing/accessibility-audit.md`](docs/testing/accessibility-audit.md).
 

@@ -16,10 +16,11 @@ repository [**gtm-api**](https://github.com/JaredChR/gtm-api).
 
 ## Project status
 
-- **Release candidate, not yet approved.** Automated checks pass (see
-  [Tests](#tests)), but manual accessibility verification (`GTM-QA-006`) is
-  still pending: NVDA, 200% zoom and testing on a real mobile device. Details
-  in
+- **First public release: [v1.0.0](https://github.com/JaredChR/gtm-frontend/releases/tag/v1.0.0)**
+  (2026-12-21), requires gtm-api v2.0.0. Automated checks pass (see
+  [Tests](#tests)) and a manual accessibility pass with NVDA, 200% zoom and a
+  real mobile device found no issues (`GTM-QA-006`); this is not a WCAG
+  conformance certification. Details in
   [`docs/operations/release-validation.md`](docs/operations/release-validation.md)
   and [`docs/testing/accessibility-audit.md`](docs/testing/accessibility-audit.md).
 - **No public deployment.** The project runs as a reproducible local demo. A
@@ -261,10 +262,11 @@ pnpm test:e2e:stack
   (in PowerShell: `$env:E2E_BASE_URL=...`).
 - Test users are created through the API with unique emails; the suite uses
   no real credentials or production data.
-- `e2e/a11y.spec.ts` covers `GTM-QA-006`: axe-core WCAG 2.2 AA in ES/EN and
-  light/dark, reflow at 320 px, skip link, visible focus, associated errors
-  and reduced motion. Automated auditing alone does not establish
-  conformance; evidence and the pending manual verification are in
+- `e2e/a11y.spec.ts` and `e2e/a11y-zoom-dialog.spec.ts` cover `GTM-QA-006`:
+  axe-core WCAG 2.2 AA in ES/EN and light/dark, reflow at 320 px, 200 % zoom,
+  skip link, visible focus, keyboard use of dialogs, associated errors and
+  reduced motion. Automated auditing alone does not establish conformance;
+  evidence and the manual verification (NVDA, 200 % zoom, real mobile) are in
   [`docs/testing/accessibility-audit.md`](docs/testing/accessibility-audit.md).
 
 ### Performance baseline (`GTM-QA-005`)

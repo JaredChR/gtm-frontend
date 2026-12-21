@@ -66,17 +66,26 @@ real del navegador ni el zoom solo de texto.
   de errores en formularios de autenticación y tareas.
 - Etiquetas accesibles de tema/scroll sin traducir en inglés.
 
-## Verificación manual pendiente / residual
+## Verificación manual
 
-La auditoría automática no acredita conformidad por sí sola. Antes de declarar
-`GTM-QA-006` cerrada al 100 % se requiere verificación manual documentada en
-Windows con:
+La auditoría automática no acredita conformidad por sí sola. El 2026-12-21 el
+propietario hizo la verificación manual en Windows sobre la demo local
+(gtm-api v2.0.0, gtm-frontend v1.0.0), siguiendo la lista de gtm-frontend#88:
 
-1. NVDA + navegador (recorrido de login, creación de tarea, calendario y perfil).
-2. Zoom de texto al 200 % y zoom de navegador en escritorio.
-3. Pruebas táctiles en móvil real y ambos temas.
-4. Revisión de orden de foco en flujos con modales/errores y lectores de
-   pantalla sobre estados `aria-live`/`role=alert`.
+| Comprobación | Resultado |
+|---|---|
+| NVDA + navegador: login, creación y edición de tarea, calendario y materias | Sin incidencias |
+| Zoom del navegador al 200 % en escritorio | Sin incidencias |
+| Móvil real: objetivos táctiles, teclado en pantalla y orientación | Sin incidencias |
 
-Estas comprobaciones requieren intervención humana/dispositivo y quedan como
-riesgo residual documentado.
+No se abrieron issues de accesibilidad. Esta verificación es un recorrido
+informal, no una auditoría de conformidad WCAG 2.2 AA certificada.
+
+Límites que permanecen:
+
+- No se registraron versiones concretas de NVDA, del navegador ni del modelo de
+  móvil.
+- El zoom solo de texto y los lectores de pantalla móviles (TalkBack,
+  VoiceOver) no constan como probados por separado.
+- Los cambios de interfaz futuros requieren repetir el recorrido; la suite
+  automática (`e2e/a11y*.spec.ts`) sigue en CI.
