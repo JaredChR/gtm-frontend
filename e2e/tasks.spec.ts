@@ -24,6 +24,25 @@ function costaRicaDeadline(dayOffset: number, hours: number, minutes: number) {
 }
 
 test.describe("Tareas, etiquetas, recordatorios y calendario", () => {
+  test("adjuntos: rechaza un byte de más y guarda 8 MB con el formulario multipart", async ({ page }) => {
+    await loginThroughUi(page, await registerTestUser("files"));
+    await page.goto("/tareas");
+    await page.getByRole("banner").getByRole("button", { name: "Nueva tarea" }).click();
+    await page.getByRole("dialog").getByLabel("Título").fill("Entregar apuntes");
+    await page.getByRole("button", { name: "Crear tarea" }).click();
+    await page.getByRole("link", { name: "Entregar apuntes" }).click();
+
+    const input = page.getByLabel("Adjuntar archivo");
+    const file = { name: "apuntes.txt", mimeType: "text/plain", buffer: Buffer.alloc(8_000_001, "a") };
+    await input.setInputFiles(file);
+    await expect(page.getByText("El archivo excede el tamaño máximo de 8 MB.")).toBeVisible();
+    await input.setInputFiles({ ...file, buffer: file.buffer.subarray(0, 8_000_000) });
+    await page.getByRole("button", { name: "Subir adjunto" }).click();
+    await expect(page.getByTitle(file.name)).toBeVisible();
+    await page.reload();
+    await expect(page.getByTitle(file.name)).toBeVisible();
+  });
+
   test("flujo completo: etiqueta, tarea con vencimiento, detalle, recordatorio, calendario y filtro", async ({
     page,
   }) => {

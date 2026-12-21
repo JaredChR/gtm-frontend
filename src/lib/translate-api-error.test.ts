@@ -34,6 +34,7 @@ describe("apiErrorMessage según el estado HTTP", () => {
     );
     expect(apiErrorMessage(new ApiClientError("Conflict", 409), t, "x")).toBe("[apiErrorConflict]");
     expect(apiErrorMessage(new ApiClientError("Forbidden", 403), t, "x")).toBe("[apiErrorForbidden]");
+    expect(apiErrorMessage(new ApiClientError("Payload Too Large", 413), t, "x")).toBe("[attachmentTooLarge]");
     expect(apiErrorMessage(new ApiClientError("No encontrada o no pertenece al usuario", 404), t, "x")).toBe(
       "[apiErrorNotFound]",
     );

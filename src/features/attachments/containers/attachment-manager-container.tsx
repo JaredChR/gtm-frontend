@@ -13,7 +13,7 @@ import type { Attachment } from "@/types/attachment";
 import { AttachmentList } from "../components/attachment-list";
 import { attachmentService } from "../lib/attachment-service";
 
-const MAX_SIZE = 10 * 1024 * 1024;
+const MAX_SIZE = 8_000_000;
 const ALLOWED_EXTENSIONS = new Set([
   "pdf",
   "docx",
