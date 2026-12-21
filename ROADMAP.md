@@ -32,10 +32,10 @@ Last reviewed: 2026-12-21.
       and a real mobile device (`GTM-QA-006`). Automated axe checks already pass.
 - [ ] Release notes and versioning for the first public release of both
       repositories (`GTM-QA-008`).
-- [ ] Error bodies with `codigo` for rejections raised by the security filter
+- [x] Error bodies with `codigo` for rejections raised by the security filter
       chain (missing session, CSRF, role), keeping v1 `WWW-Authenticate`
       behaviour.
-- [ ] Remove unused template assets from the frontend `public/` folder.
+- [x] Remove unused template assets from the frontend `public/` folder.
 - [ ] Announce the API v1 retirement calendar and migration guide.
 
 ## Later

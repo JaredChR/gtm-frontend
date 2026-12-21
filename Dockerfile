@@ -10,6 +10,9 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
 COPY . .
+# public/ es opcional en Next.js y Git no conserva carpetas vacías; se crea para
+# que el COPY del runtime funcione aunque no haya recursos estáticos.
+RUN mkdir -p public
 
 ARG NEXT_PUBLIC_API_BASE_URL=http://localhost:2828/api/v2
 ARG NEXT_PUBLIC_APP_URL=http://localhost:3000

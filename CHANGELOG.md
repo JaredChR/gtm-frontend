@@ -20,6 +20,10 @@ All notable changes to this project will be documented in this file. The format 
 - La sesión usa cookies `HttpOnly` y CSRF; ya no se guardan tokens en el navegador.
 - Las fechas se envían en UTC y se muestran en hora local.
 - Next.js 16.5, React 19.3 y Vitest 5.
+- Titular del copyright de la licencia MIT: JaredChR.
+
+### Removed
+- Recursos de la plantilla de Next.js y banderas sin uso ni origen documentado en `public/`, y un contenedor del panel que no se usaba.
 
 ### Fixed
 - Las variables públicas de entorno se incluyen correctamente en el bundle del cliente.
