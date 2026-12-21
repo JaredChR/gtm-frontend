@@ -229,7 +229,7 @@ Reference figures from the latest validation (2026-12-21, see
 | `pnpm exec tsc --noEmit` | OK |
 | `pnpm test` | 51 files / 255 tests OK |
 | `pnpm build` | Standalone build OK |
-| `pnpm test:e2e:stack` | 16/16 E2E tests, including security and axe WCAG 2.2 AA |
+| `pnpm test:e2e:stack` | 18/18 E2E tests, including security and axe WCAG 2.2 AA |
 | `pnpm test:perf:stack` | Reproducible API/SQL/Web Vitals baseline |
 | `pnpm capture:evidence` | 9 screenshots and `demo.webm` regenerated |
 
