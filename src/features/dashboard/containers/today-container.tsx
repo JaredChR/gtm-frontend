@@ -16,6 +16,7 @@ import { useNow } from "@/lib/use-now";
 import { useAuth } from "@/providers/auth-provider";
 import { useLanguage } from "@/providers/language-provider";
 import { Button } from "@/shared/ui/button";
+import { InlineAlert } from "@/shared/ui/alert";
 import { Skeleton } from "@/shared/ui/feedback";
 import type { Task, TaskStatus } from "@/types/task";
 import { AgendaRow } from "../components/agenda-row";
@@ -119,6 +120,20 @@ function TodayView({ now }: { now: Date }) {
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0 space-y-8">
+          {toggleMutation.isError && <InlineAlert tone="danger">{t("taskToggleError")}</InlineAlert>}
+          {moveMutation.isError && <InlineAlert tone="danger">{t("todayMoveError")}</InlineAlert>}
+          {overdueQuery.isError && (
+            <InlineAlert
+              tone="danger"
+              action={
+                <Button variant="outline" size="sm" disabled={overdueQuery.isFetching} onClick={() => overdueQuery.refetch()}>
+                  {t("todayRetry")}
+                </Button>
+              }
+            >
+              {t("todayOverdueError")}
+            </InlineAlert>
+          )}
           {overdue.length > 0 ? (
             <section aria-labelledby="hoy-vencidas" className="rounded-xl border border-danger/30 bg-danger-soft/50 p-3 sm:p-5">
               <div className="mb-2 flex items-baseline justify-between gap-3">

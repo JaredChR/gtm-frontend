@@ -111,6 +111,26 @@ describe("TodayContainer", () => {
 
     rejectUpdate(new Error("Sin conexión"));
     expect(await screen.findByText("1 de 2 completadas hoy")).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo cambiar el estado");
+  });
+
+  it("avisa si falla el cambio de fecha", async () => {
+    mocks.update.mockRejectedValueOnce(new Error("Sin conexión"));
+    renderToday();
+    await userEvent.click(await screen.findByRole("button", { name: "Pasar a hoy: «Informe atrasado»" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo pasar la tarea a hoy");
+  });
+
+  it("permite reintentar solo las vencidas sin perder la agenda", async () => {
+    mocks.listPage.mockRejectedValueOnce(new Error("Sin conexión"));
+    renderToday();
+    expect(await screen.findByRole("alert")).toHaveTextContent("tareas vencidas");
+    expect(await screen.findByText("Examen de cálculo")).toBeInTheDocument();
+    const requests = mocks.listRange.mock.calls.length;
+    await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+    expect(await screen.findByText("Informe atrasado")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(mocks.listRange).toHaveBeenCalledTimes(requests);
   });
 
   it("pasa una tarea vencida a hoy conservando su hora", async () => {
