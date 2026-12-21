@@ -44,6 +44,8 @@ export interface ActualizarTareaInput {
   estado?: TaskStatus;
   fechaVencimiento?: string | null;
   etiquetasIds?: number[];
+  /** Versión leída; si no coincide, la API responde 409 `CONCURRENT_MODIFICATION`. */
+  version?: number;
 }
 
 export type TaskSortField = "createdAt" | "fechaVencimiento" | "prioridad" | "titulo";
@@ -84,6 +86,8 @@ export interface ActualizarTareaFormInput {
   prioridad: TaskPriority;
   estado: TaskStatus;
   fechaVencimiento: string | null;
+  /** Versión con la que se abrió el formulario (control optimista, ADR-0009 del backend). */
+  version?: number;
 }
 
 export function mapTarea(dto: TareaApiDto): Task {
@@ -170,6 +174,7 @@ export const taskService = {
       prioridad: input.prioridad,
       estado: input.estado,
       fechaVencimiento: input.fechaVencimiento,
+      ...(input.version === undefined ? {} : { version: input.version }),
     });
   },
 

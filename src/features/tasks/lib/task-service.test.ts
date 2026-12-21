@@ -178,6 +178,32 @@ describe("taskService", () => {
     expect(saved.status).toBe("COMPLETADA");
   });
 
+  it("envía la versión leída para que la API rechace ediciones obsoletas", async () => {
+    apiClientMock.mockResolvedValue({
+      id: 1,
+      titulo: "Actualizada",
+      prioridad: "ALTA",
+      estado: "PENDIENTE",
+      etiquetas: [],
+      version: 4,
+    });
+
+    const saved = await taskService.save("1", {
+      titulo: "Actualizada",
+      descripcion: null,
+      prioridad: "ALTA",
+      estado: "PENDIENTE",
+      fechaVencimiento: null,
+      version: 3,
+    });
+
+    expect(apiClientMock).toHaveBeenCalledWith("/tareas/1", {
+      method: "PATCH",
+      body: expect.objectContaining({ titulo: "Actualizada", version: 3 }),
+    });
+    expect(saved.version).toBe(4);
+  });
+
   it("consulta las estadísticas reales del usuario", async () => {
     apiClientMock.mockResolvedValue({
       pendientes: 2,

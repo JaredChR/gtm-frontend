@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { localDateTimeInputToUtc, utcToLocalDateTimeInput } from "@/lib/date-time";
-import { apiErrorMessage } from "@/lib/translate-api-error";
+import { apiErrorCode, apiErrorMessage } from "@/lib/translate-api-error";
 import { useLanguage } from "@/providers/language-provider";
 import { InlineAlert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
@@ -32,6 +32,9 @@ export function TaskEditForm({ task, onSaved, onCancel }: TaskEditFormProps) {
   const { t } = useLanguage();
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
+  // Versión con la que se abrió el formulario. No se actualiza con recargas
+  // posteriores: así la API detecta si otra sesión guardó mientras se editaba.
+  const [baseVersion] = useState(task.version);
 
   const schema = useMemo(
     () =>
@@ -70,13 +73,20 @@ export function TaskEditForm({ task, onSaved, onCancel }: TaskEditFormProps) {
         prioridad: values.prioridad,
         estado: values.estado,
         fechaVencimiento: localDateTimeInputToUtc(values.fechaVencimiento ?? ""),
+        version: baseVersion,
       }),
     onSuccess: async (updated) => {
       setError(null);
       await invalidateTaskViews(queryClient);
       onSaved(updated);
     },
-    onError: (err) => {
+    onError: async (err) => {
+      if (apiErrorCode(err) === "CONCURRENT_MODIFICATION") {
+        // Se conserva lo escrito; las vistas se recargan para mostrar la versión actual.
+        setError(t("taskEditConflict"));
+        await invalidateTaskViews(queryClient);
+        return;
+      }
       setError(apiErrorMessage(err, t, "taskSaveError"));
     },
   });

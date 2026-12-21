@@ -367,6 +367,8 @@ export const legacy: Catalog = {
     taskSaving: "Guardando...",
     taskSaveSuccess: "Tarea actualizada correctamente.",
     taskSaveError: "No se pudo actualizar la tarea.",
+    taskEditConflict:
+      "Esta tarea cambió en otra pestaña o dispositivo. Copia tus cambios si los necesitas, cancela y vuelve a abrir la edición para ver la versión actual.",
     taskDueDateHelp: "Opcional; usa una fecha futura o límite académico.",
     taskPriorityLow: "Baja",
     taskPriorityMedium: "Media",
@@ -883,6 +885,8 @@ export const legacy: Catalog = {
     taskSaving: "Saving...",
     taskSaveSuccess: "Task updated successfully.",
     taskSaveError: "Could not update the task.",
+    taskEditConflict:
+      "This task changed in another tab or device. Copy your changes if you need them, then cancel and reopen the editor to see the current version.",
     taskDueDateHelp: "Optional; use a future or academic deadline.",
     taskPriorityLow: "Low",
     taskPriorityMedium: "Medium",
