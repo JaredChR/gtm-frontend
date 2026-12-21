@@ -44,7 +44,7 @@ export function QuickCapture({ now, onCreated }: QuickCaptureProps) {
       taskService.create({
         titulo: values.titulo,
         prioridad: "MEDIA",
-        fechaVencimiento: buildDueDate(dateInputValue(now), values.hora),
+        fechaVencimiento: buildDueDate(dateInputValue(now), values.hora) ?? undefined,
       }),
     onSuccess: async (task) => {
       setServerError(null);

@@ -5,15 +5,9 @@ import type {
   RegisterRequest,
 } from "@/types/auth";
 import type { UserProfile, UserRole } from "@/types/user";
+import type { ApiSchema } from "@/types/api-schemas";
 
-interface UsuarioDto {
-  id: number | string;
-  email: string;
-  nombreUsuario?: string | null;
-  zonaHoraria?: string | null;
-  activo?: boolean;
-  roles?: Array<{ nombreRol?: string } | string>;
-}
+type UsuarioDto = ApiSchema<"UsuarioDto">;
 
 function mapUsuario(dto: UsuarioDto): UserProfile {
   const roles: UserRole[] = (dto.roles ?? [])

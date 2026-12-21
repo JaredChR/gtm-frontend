@@ -1,26 +1,12 @@
 import { apiClient } from "@/lib/api-client";
 import type { UserProfile, UserRole } from "@/types/user";
+import type { ApiSchema } from "@/types/api-schemas";
 
-export interface RolApiDto {
-  id: number;
-  nombreRol: string;
-}
+export type RolApiDto = ApiSchema<"RolDto">;
 
-export interface UsuarioPerfilApiDto {
-  id: number;
-  email: string;
-  nombreUsuario?: string | null;
-  zonaHoraria?: string | null;
-  activo?: boolean;
-  roles?: RolApiDto[] | null;
-}
+export type UsuarioPerfilApiDto = ApiSchema<"UsuarioDto">;
 
-export interface SesionActivaApiDto {
-  id: number;
-  creadaEn: string;
-  expiraEn: string;
-  actual: boolean;
-}
+export type SesionActivaApiDto = ApiSchema<"SesionActivaDto">;
 
 export interface ActualizarPerfilInput {
   displayName?: string;

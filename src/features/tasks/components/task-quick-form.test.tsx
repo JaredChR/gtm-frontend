@@ -69,7 +69,8 @@ describe("TaskQuickForm", () => {
       expect(createMock).toHaveBeenCalledWith({
         titulo: "Leer artículo",
         prioridad: "MEDIA",
-        fechaVencimiento: null,
+        // Sin fecha se omite el campo: CrearTareaRequest no admite null.
+        fechaVencimiento: undefined,
         etiquetasIds: undefined,
       }),
     );

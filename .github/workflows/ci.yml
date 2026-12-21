@@ -46,6 +46,10 @@ jobs:
       - name: Type check
         run: pnpm exec tsc --noEmit
 
+      # Los tipos de transporte se generan desde openapi/gtm-api-v2.json (ADR-0005).
+      - name: Generated API types match the OpenAPI snapshot
+        run: pnpm openapi:check
+
       - name: Unit tests
         run: pnpm test
 

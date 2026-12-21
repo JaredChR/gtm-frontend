@@ -1,16 +1,9 @@
 import { apiClient } from "@/lib/api-client";
 import { localDateTimeInputToUtc } from "@/lib/date-time";
-import type { Reminder, ReminderStatus } from "@/types/reminder";
+import type { Reminder } from "@/types/reminder";
+import type { ApiSchema } from "@/types/api-schemas";
 
-export interface RecordatorioApiDto {
-  id: number;
-  tareaId: number;
-  programadoPara: string;
-  estado: ReminderStatus;
-  notificadoEn?: string | null;
-  leidoEn?: string | null;
-  createdAt?: string | null;
-}
+export type RecordatorioApiDto = ApiSchema<"RecordatorioDto">;
 
 export function toUtcLocalDateTime(localValue: string): string {
   return localDateTimeInputToUtc(localValue) ?? "";

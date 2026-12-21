@@ -12,6 +12,9 @@
     "test:e2e": "playwright test",
     "test:e2e:stack": "node scripts/e2e-stack.mjs",
     "test:perf:stack": "node scripts/perf-baseline.mjs",
+    "openapi:snapshot": "node scripts/openapi.mjs snapshot",
+    "openapi:types": "node scripts/openapi.mjs types",
+    "openapi:check": "node scripts/openapi.mjs check-types",
     "capture:evidence": "node scripts/capture-evidence.mjs"
   },
   "dependencies": {
@@ -41,6 +44,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.5.1",
     "jsdom": "31.3.0",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.10.3",
     "tailwindcss": "4.3.5",
     "typescript": "^5",

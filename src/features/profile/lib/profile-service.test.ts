@@ -19,6 +19,7 @@ describe("profileService", () => {
       email: "estudiante@example.com",
       nombreUsuario: "Ana",
       zonaHoraria: "America/Costa_Rica",
+      activo: true,
       roles: [{ id: 1, nombreRol: "USER" }],
     });
 
