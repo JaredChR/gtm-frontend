@@ -21,9 +21,9 @@ interface AttachmentListProps {
 function formatSize(bytes: number | undefined, locale: string) {
   if (!bytes) return null;
   const units = [
-    { limit: 1024, unit: "byte", value: bytes },
-    { limit: 1024 * 1024, unit: "kilobyte", value: bytes / 1024 },
-    { limit: Infinity, unit: "megabyte", value: bytes / 1024 / 1024 },
+    { limit: 1_000, unit: "byte", value: bytes },
+    { limit: 1_000_000, unit: "kilobyte", value: bytes / 1_000 },
+    { limit: Infinity, unit: "megabyte", value: bytes / 1_000_000 },
   ];
   const { unit, value } = units.find((entry) => bytes < entry.limit)!;
   return new Intl.NumberFormat(locale, {

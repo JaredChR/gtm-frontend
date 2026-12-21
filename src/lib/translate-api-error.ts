@@ -42,6 +42,7 @@ const statusErrorMap: Record<number, string> = {
   403: "apiErrorForbidden",
   404: "apiErrorNotFound",
   409: "apiErrorConflict",
+  413: "attachmentTooLarge",
   429: "apiErrorRateLimited",
 };
 

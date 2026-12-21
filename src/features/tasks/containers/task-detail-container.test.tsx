@@ -122,6 +122,18 @@ describe("TaskDetailContainer", () => {
     expect(await screen.findByText("1 de 2")).toBeInTheDocument();
   });
 
+  it("acepta 8 MB exactos y descarta la selección al superar el límite por un byte", async () => {
+    renderWithProviders(<TaskDetailContainer taskId="9" />);
+    const input = await screen.findByLabelText("Adjuntar archivo");
+    const limit = new File([new Uint8Array(8_000_000)], "limite.pdf", { type: "application/pdf" });
+    await userEvent.upload(input, limit);
+    expect(screen.getByText("limite.pdf")).toBeVisible();
+    await userEvent.upload(input, new File([limit, "x"], "exceso.pdf", { type: "application/pdf" }));
+    expect(screen.getByText("El archivo excede el tamaño máximo de 8 MB.")).toBeVisible();
+    expect(screen.queryByText("limite.pdf")).not.toBeInTheDocument();
+    expect(mocks.upload).not.toHaveBeenCalled();
+  });
+
   it("permite revisar y cancelar un adjunto antes de enviarlo", async () => {
     renderWithProviders(<TaskDetailContainer taskId="9" />);
     const input = await screen.findByLabelText("Adjuntar archivo");
