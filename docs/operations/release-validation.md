@@ -1,6 +1,6 @@
 # Validación de release frontend (`GTM-QA-008`)
 
-- Fecha: 2026-12-18
+- Fecha: 2026-12-21 (cifras medidas sobre `main` tras gtm-frontend#81 y gtm-api#72)
 - Estado: **candidato no aprobado todavía**; depende de la verificación manual de
   accesibilidad y de acciones externas del backend/propietario.
 
@@ -8,11 +8,12 @@
 
 | Comprobación | Resultado de referencia |
 |---|---|
-| `pnpm lint` | 0 errores (5 warnings preexistentes) |
+| `pnpm lint` | 0 errores, 0 warnings |
 | `pnpm exec tsc --noEmit` | OK |
-| `pnpm test` | 20 archivos / 66 pruebas OK |
+| `pnpm test` | 51 archivos / 255 pruebas OK |
 | `pnpm build` | Build standalone Next.js OK |
-| `pnpm test:e2e:stack` | 11/11 pruebas E2E, seguridad y axe WCAG 2.2 AA OK |
+| `pnpm test:e2e:stack` | 16/16 pruebas E2E, seguridad y axe WCAG 2.2 AA OK |
+| `pnpm capture:evidence` | 9 capturas y `demo.webm` regenerados en `docs/presentation/` con la interfaz actual |
 | `pnpm test:perf:stack` | Baseline reproducible API/SQL/Web Vitals; ver `docs/testing/performance-baseline.md` |
 | `hadolint` sobre Dockerfile | OK con imagen fijada por digest |
 | Workflows CI/E2E | Lint, tipos, unitarias, build, hadolint, Playwright y accesibilidad en GitHub Actions |

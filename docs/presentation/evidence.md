@@ -1,6 +1,6 @@
 # Evidencia visual de GTM (`GTM-DOC-001`)
 
-- Fecha: 2026-12-15
+- Fecha: 2026-12-21 (regenerada con la identidad «Agenda de estudio»)
 - Alcance: capturas y video del recorrido real de la aplicación sobre la demo
   local integrada (frontend Next.js + API Spring Boot + MySQL 8.4 + Mailpit).
 - Datos: **exclusivamente sintéticos**; la pila efímera y sus volúmenes se
@@ -17,13 +17,13 @@ indica lo contrario) y locale `es-CR` con zona horaria `America/Costa_Rica`.
 | Archivo | Contenido |
 |---|---|
 | [`screenshots/01-landing.png`](screenshots/01-landing.png) | Portada pública de GTM |
-| [`screenshots/02-dashboard-claro.png`](screenshots/02-dashboard-claro.png) | Panel «Resumen de hoy» con estadísticas, agenda y próximos vencimientos |
-| [`screenshots/03-dashboard-oscuro.png`](screenshots/03-dashboard-oscuro.png) | Panel «Resumen de hoy» en tema oscuro |
+| [`screenshots/02-dashboard-claro.png`](screenshots/02-dashboard-claro.png) | Inicio «Hoy»: saludo, captura rápida, agenda del día, mini calendario y próximos 7 días |
+| [`screenshots/03-dashboard-oscuro.png`](screenshots/03-dashboard-oscuro.png) | Inicio «Hoy» en tema oscuro |
 | [`screenshots/04-tareas.png`](screenshots/04-tareas.png) | Listado de tareas con búsqueda, filtros y estados |
 | [`screenshots/05-detalle-tarea.png`](screenshots/05-detalle-tarea.png) | Detalle de tarea con etiquetas, subtareas, recordatorio y adjunto privado (`fullPage`) |
 | [`screenshots/06-calendario-semana.png`](screenshots/06-calendario-semana.png) | Vista semanal del calendario con vencimientos |
-| [`screenshots/07-etiquetas.png`](screenshots/07-etiquetas.png) | Gestión de etiquetas con color |
-| [`screenshots/08-movil-dashboard.png`](screenshots/08-movil-dashboard.png) | Panel «Resumen de hoy» en viewport móvil de 390 CSS px (escala 2×) |
+| [`screenshots/07-etiquetas.png`](screenshots/07-etiquetas.png) | Materias y etiquetas con color |
+| [`screenshots/08-movil-dashboard.png`](screenshots/08-movil-dashboard.png) | Inicio «Hoy» en viewport móvil de 390 CSS px (escala 2×) |
 | [`screenshots/09-movil-tareas.png`](screenshots/09-movil-tareas.png) | Listado de tareas en viewport móvil de 390 CSS px (escala 2×) |
 
 ### Vista previa
@@ -41,7 +41,7 @@ indica lo contrario) y locale `es-CR` con zona horaria `America/Costa_Rica`.
 ## Video de demostración
 
 [`demo.webm`](demo.webm) muestra el recorrido: portada, inicio de sesión,
-panel «Resumen de hoy» en tema claro y oscuro, listado y detalle de una tarea,
+inicio «Hoy» en tema claro y oscuro, listado y detalle de una tarea,
 calendario semanal y etiquetas. Se graba con Playwright Chromium sobre la
 misma pila sintética.
 
