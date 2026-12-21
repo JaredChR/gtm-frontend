@@ -96,6 +96,9 @@ adaptadores, contratos y flujos modificados.
 ## Documentación y decisiones
 
 - Actualiza README y documentación afectada.
+- `README.md` (inglés, principal) y `README.es.md` (español) deben mantenerse
+  sincronizados: cualquier cambio en uno se refleja en el otro dentro del
+  mismo PR.
 - Las decisiones duraderas se documentan como ADR numerado en `docs/adr/`;
   consulta el [índice de ADR](docs/adr/README.md).
 - La visión de componentes, rutas y secuencias está en
