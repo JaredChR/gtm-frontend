@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-21
+
+Primera versión pública. Requiere `gtm-api` 2.0.0 (API v2).
+
 ### Added
 - Gestión de tareas contra la API v2: creación, edición, filtros combinados, subtareas, etiquetas y adjuntos privados.
 - Resumen del día, calendario mensual, semanal y agenda, y recordatorios internos.
@@ -31,3 +35,6 @@ All notable changes to this project will be documented in this file. The format 
 
 ### Security
 - Actualizadas las dependencias con alertas; acciones e imágenes base fijadas por SHA y digest.
+
+[Unreleased]: https://github.com/JaredChR/gtm-frontend/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/JaredChR/gtm-frontend/releases/tag/v1.0.0
