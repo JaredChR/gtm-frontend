@@ -231,7 +231,7 @@ Cifras de referencia de la última validación (2026-12-21, ver
 | `pnpm exec tsc --noEmit` | OK |
 | `pnpm test` | 51 archivos / 255 pruebas OK |
 | `pnpm build` | Build standalone OK |
-| `pnpm test:e2e:stack` | 16/16 pruebas E2E, incluidas seguridad y axe WCAG 2.2 AA |
+| `pnpm test:e2e:stack` | 18/18 pruebas E2E, incluidas seguridad y axe WCAG 2.2 AA |
 | `pnpm test:perf:stack` | Baseline reproducible API/SQL/Web Vitals |
 | `pnpm capture:evidence` | 9 capturas y `demo.webm` regenerados |
 

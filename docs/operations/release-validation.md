@@ -12,7 +12,7 @@
 | `pnpm exec tsc --noEmit` | OK |
 | `pnpm test` | 51 archivos / 255 pruebas OK |
 | `pnpm build` | Build standalone Next.js OK |
-| `pnpm test:e2e:stack` | 16/16 pruebas E2E, seguridad y axe WCAG 2.2 AA OK |
+| `pnpm test:e2e:stack` | 18/18 pruebas E2E, seguridad y axe WCAG 2.2 AA OK |
 | `pnpm capture:evidence` | 9 capturas y `demo.webm` regenerados en `docs/presentation/` con la interfaz actual |
 | `pnpm test:perf:stack` | Baseline reproducible API/SQL/Web Vitals; ver `docs/testing/performance-baseline.md` |
 | `hadolint` sobre Dockerfile | OK con imagen fijada por digest |

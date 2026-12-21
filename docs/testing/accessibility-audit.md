@@ -31,6 +31,23 @@ workflow `E2E` contra la pila real (frontend + API + MySQL):
 - Cambio de idioma actualiza `html[lang]` y los nombres accesibles de controles
   (tema, mostrar/ocultar contraseña, volver arriba).
 
+Ampliación del 2026-12-21 (`e2e/a11y-zoom-dialog.spec.ts`):
+
+- Zoom del navegador al 200 % emulado con 640 CSS px de ancho (WCAG 1.4.4 y
+  1.4.10): sin desbordamiento horizontal en `/dashboard`, `/tareas`,
+  `/calendario`, `/etiquetas` y `/perfil` (ES), axe sin violaciones y, en EN,
+  sin desbordamiento. Por debajo de 1024 px las preferencias (idioma y tema)
+  están en el diálogo «Más opciones».
+- Diálogo de edición de tarea con teclado: el foco entra al abrirlo con Enter,
+  no llega nunca al contenido de fondo con 40 Tab y 40 Shift+Tab, axe sin
+  violaciones, y Escape lo cierra devolviendo el foco al botón «Editar».
+  Al ser un `<dialog>` modal nativo, el foco pasa un instante a la interfaz
+  del navegador tras el último control y vuelve a entrar; es el comportamiento
+  esperado.
+
+Estas pruebas emulan el zoom con el tamaño de la ventana: no sustituyen el zoom
+real del navegador ni el zoom solo de texto.
+
 ## Hallazgos corregidos
 
 - Contraste insuficiente en la landing (textos `orange-600` sobre blanco y
