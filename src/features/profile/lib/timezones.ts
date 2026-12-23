@@ -110,14 +110,13 @@ export function zoneName(id: string, t: (key: string) => string): string {
   return known?.labelKey ? t(known.labelKey) : fallbackZoneName(id);
 }
 
-/** Hora actual en la zona indicada (`14:05`), en formato de 24 h. */
+/** Hora actual en la zona indicada (`14:05`), con el reloj que indique el locale. */
 export function zoneClock(id: string, now: Date, locale: string): string {
   if (!isValidTimeZone(id)) return "";
   return new Intl.DateTimeFormat(locale, {
     timeZone: id,
     hour: "2-digit",
     minute: "2-digit",
-    hour12: false,
   }).format(now);
 }
 

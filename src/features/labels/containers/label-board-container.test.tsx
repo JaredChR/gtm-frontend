@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { ApiClientError } from "@/lib/api-client";
@@ -129,6 +129,54 @@ describe("LabelBoardContainer", () => {
     expect(name).toHaveAttribute("aria-invalid", "true");
   });
 
+  it("toma un color de la pantalla y conserva el actual si se cancela", async () => {
+    const user = userEvent.setup();
+    const open = vi.fn().mockResolvedValueOnce({ sRGBHex: "#AB12CD" }).mockRejectedValueOnce(new DOMException("", "AbortError"));
+    vi.stubGlobal("EyeDropper", class { open = open; });
+    try {
+      renderWithProviders(<LabelBoardContainer />);
+      await user.click(await screen.findByRole("button", { name: "Editar Física" }));
+      const sample = screen.getByRole("button", { name: "Tomar de la pantalla" });
+      const hex = screen.getByRole("textbox", { name: "Elige el color personalizado" });
+
+      await user.click(sample);
+      await waitFor(() => expect(hex).toHaveValue("#ab12cd"));
+      await user.click(sample);
+      await waitFor(() => expect(sample).toBeEnabled());
+      expect(open).toHaveBeenCalledTimes(2);
+      expect(hex).toHaveValue("#ab12cd");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("sincroniza los campos HSV con HEX y no deja escribir fuera de rango", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<LabelBoardContainer />);
+    await user.click(await screen.findByRole("button", { name: "Editar Física" }));
+    const hex = screen.getByRole("textbox", { name: "Elige el color personalizado" });
+    for (const [name, value] of [["Tono", "360"], ["Saturación", "100"], ["Brillo", "100"]]) {
+      const field = screen.getByRole("textbox", { name });
+      await user.clear(field);
+      await user.type(field, value);
+      expect(screen.getByRole("slider", { name })).toHaveValue(value);
+    }
+    expect(hex).toHaveValue("#ff0000");
+    for (const [name, typed, kept] of [["Tono", "361", "36"], ["Saturación", "101", "10"], ["Brillo", "-1.5a", "15"]]) {
+      const field = screen.getByRole("textbox", { name });
+      await user.clear(field);
+      await user.type(field, typed);
+      expect(field).toHaveValue(kept);
+      expect(screen.getByRole("slider", { name })).toHaveValue(kept);
+      await user.clear(field);
+      expect(field).toHaveValue("");
+      await user.tab();
+      expect(field).toHaveValue(kept);
+    }
+    fireEvent.change(hex, { target: { value: "#00ff00" } });
+    expect(screen.getByRole("textbox", { name: "Tono" })).toHaveValue("120");
+  });
+
   it("edita una materia con color personalizado en el mismo diálogo", async () => {
     const user = userEvent.setup();
     mocks.update.mockResolvedValue({ id: "4", name: "Física II", color: "#11684B" });
@@ -141,13 +189,25 @@ describe("LabelBoardContainer", () => {
     expect(name).toHaveValue("Física");
     expect(within(dialog).getByRole("radio", { name: "Personalizado" })).toBeChecked();
     expect(within(dialog).getByLabelText("Elige el color personalizado")).toHaveValue("#11684b");
+    const hex = within(dialog).getByRole("textbox", { name: "Elige el color personalizado" });
+    await user.clear(hex);
+    await user.type(hex, "#ff0000");
+    const hue = within(dialog).getByRole("slider", { name: "Tono" });
+    fireEvent.change(hue, { target: { value: "120" } });
+    expect(hex).toHaveValue("#00ff00");
+    await user.click(within(dialog).getByRole("button", { name: "Volver al color inicial" }));
+    expect(hex).toHaveValue("#11684b");
+    await user.clear(hex);
+    await user.type(hex, "0f0");
+    await user.tab();
+    expect(hex).toHaveValue("#00ff00");
 
     await user.clear(name);
     await user.type(name, "Física II");
     await user.click(within(dialog).getByRole("button", { name: "Guardar cambios" }));
 
     await waitFor(() =>
-      expect(mocks.update).toHaveBeenCalledWith("4", { nombre: "Física II", colorHex: "#11684B" }),
+      expect(mocks.update).toHaveBeenCalledWith("4", { nombre: "Física II", colorHex: "#00FF00" }),
     );
     expect(await screen.findByText("Cambios guardados en «Física II».")).toBeInTheDocument();
   });

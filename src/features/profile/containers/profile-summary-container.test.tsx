@@ -71,8 +71,12 @@ describe("ProfileSummaryContainer", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Perfil y seguridad" })).toBeInTheDocument();
     expect(await screen.findByText("ana@example.com")).toBeInTheDocument();
     expect(screen.getByText("Ana Rodríguez")).toBeInTheDocument();
+    expect(screen.getByText(/^\d{2}:\d{2} en Costa Rica$/)).toBeInTheDocument();
+    const index = screen.getByRole("navigation", { name: "Secciones del perfil" });
     for (const name of ["Datos personales", "Contraseña", "Sesiones activas", "Eliminar cuenta"]) {
       expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
+      const target = within(index).getByRole("link", { name }).getAttribute("href")!.slice(1);
+      expect(screen.getByRole("region", { name })).toHaveAttribute("id", target);
     }
     expect(screen.queryByText(/roles/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/IANA/)).not.toBeInTheDocument();
