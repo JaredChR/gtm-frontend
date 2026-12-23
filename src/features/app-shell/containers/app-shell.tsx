@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ReminderAlerts } from "@/features/reminders/containers/reminder-alerts";
 import { SkipLink } from "@/shared/components/skip-link";
 import { DocumentTitle } from "../components/document-title";
 import { MobileNav } from "../components/mobile-nav";
@@ -29,6 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </div>
       <MobileNav />
+      <ReminderAlerts />
     </NewTaskProvider>
   );
 }

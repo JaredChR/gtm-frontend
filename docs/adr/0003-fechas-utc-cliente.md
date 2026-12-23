@@ -31,3 +31,12 @@ vencimientos al cambiar la zona horaria del navegador.
   han ejecutado también con `TZ=Asia/Tokyo` y `TZ=America/Costa_Rica`.
 - Las fechas históricas ambiguas sin offset se interpretan como UTC por
   compatibilidad; ver ADR-0007 del backend.
+
+## Actualización (2026-12-23): zona del perfil
+
+«Hora local» pasa a ser la de la zona horaria del perfil, no la del
+dispositivo, para que reloj, agenda, calendario y entregas coincidan con el
+tope diario que la API calcula en esa zona. `src/lib/time-zone.ts` convierte
+los instantes a fechas «de pared» y de vuelta; la API sigue recibiendo UTC.
+Sin sesión se usa la zona del dispositivo, que también es la inicial de las
+cuentas nuevas.

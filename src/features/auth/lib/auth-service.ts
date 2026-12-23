@@ -1,4 +1,5 @@
 import { ApiClientError, apiClient, clearCsrfToken } from "@/lib/api-client";
+import { deviceTimeZone } from "@/features/profile/lib/timezones";
 import type {
   LoginRequest,
   OAuthProvider,
@@ -37,7 +38,8 @@ export const authService = {
   async register(payload: RegisterRequest): Promise<UserProfile> {
     await apiClient<UsuarioDto>("/auth/registro", {
       method: "POST",
-      body: payload,
+      // La cuenta nace con la zona del dispositivo; se cambia en el perfil.
+      body: { ...payload, zonaHoraria: deviceTimeZone() },
     });
     return authService.login({ email: payload.email, password: payload.password });
   },

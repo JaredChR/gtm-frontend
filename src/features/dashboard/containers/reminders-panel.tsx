@@ -5,6 +5,7 @@ import { Bell, BellRing, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { routes } from "@/config/routes";
+import { ReminderAlertSettings } from "@/features/reminders/components/reminder-alert-settings";
 import { ReminderList } from "@/features/reminders/components/reminder-list";
 import { reminderService } from "@/features/reminders/lib/reminder-service";
 import { formatLocalDateTime, parseUtcDateTime } from "@/lib/date-time";
@@ -135,6 +136,7 @@ export function RemindersPanel({ now, tasksById }: RemindersPanelProps) {
               ))}
             </ul>
           )}
+          <ReminderAlertSettings />
           {actionError ? (
             <p role="alert" className="text-sm text-danger">
               {actionError}

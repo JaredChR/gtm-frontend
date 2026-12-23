@@ -50,7 +50,7 @@ export function DayTaskListSkeleton({ rows = 2 }: { rows?: number }) {
   return (
     <div aria-hidden className="space-y-3 py-2">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="grid grid-cols-[3rem_minmax(0,1fr)] items-center gap-x-3 sm:grid-cols-[4rem_minmax(0,1fr)]">
+        <div key={i} className="grid grid-cols-[4.25rem_minmax(0,1fr)] items-center gap-x-3">
           <Skeleton className="ml-auto h-4 w-10" />
           <Skeleton className="h-5 w-3/4" />
         </div>

@@ -4,6 +4,7 @@ import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Clock3
 import { useRef, useState, type AriaAttributes } from "react";
 import { addDays, addMonths, formatDateKey, monthGrid, parseDateKey } from "@/features/calendar/lib/calendar-dates";
 import { cn } from "@/lib/cn";
+import { wallNow } from "@/lib/time-zone";
 import { useNow } from "@/lib/use-now";
 import { useLanguage } from "@/providers/language-provider";
 import { Button } from "./button";
@@ -26,7 +27,6 @@ interface PickerProps extends Pick<AriaAttributes, "aria-invalid" | "aria-descri
 const pad = (n: number) => String(n).padStart(2, "0");
 const clockHour = (hour: number, hour12: boolean) => pad(hour12 ? hour % 12 || 12 : hour);
 const periods = [{ value: "AM", label: "AM" }, { value: "PM", label: "PM" }];
-const formats = [{ value: "12", label: "12 h" }, { value: "24", label: "24 h" }];
 
 export function DateTimePicker({ mode, value = "", onChange, className, future = false, ...props }: PickerProps) {
   const { lang, t, hour12 } = useLanguage();
@@ -70,7 +70,7 @@ export function DateTimePicker({ mode, value = "", onChange, className, future =
 
 /** Próxima hora en punto, para no proponer un momento que ya pasó. */
 function nextHour() {
-  const date = new Date();
+  const date = wallNow();
   date.setHours(date.getHours() + 1, 0, 0, 0);
   return date;
 }
@@ -78,14 +78,15 @@ function nextHour() {
 function PickerPanel({ mode, value, future, apply }: {
   mode: Mode; value: string; future: boolean; apply: (value: string) => void;
 }) {
-  const { t, hour12, setHour12 } = useLanguage();
+  const { t, hour12 } = useLanguage();
   const now = useNow();
-  const [suggested] = useState(() => future ? nextHour() : new Date());
+  const [suggested] = useState(() => future ? nextHour() : wallNow());
   const [day, setDay] = useState(() => mode !== "time" && value ? parseDateKey(value) : suggested);
   const time = mode === "datetime"
     ? value.slice(11) || (future ? `${pad(suggested.getHours())}:00` : "")
     : mode === "time" ? value : "";
-  const initialHour = Number(time.slice(0, 2) || "12");
+  // Sin hora elegida se propone la próxima en punto, sin saltar al día siguiente.
+  const initialHour = Number(time.slice(0, 2) || Math.min(wallNow().getHours() + 1, 23));
   const [hours, setHours] = useState(clockHour(initialHour, hour12));
   const [period, setPeriod] = useState(initialHour < 12 ? "AM" : "PM");
   const [minutes, setMinutes] = useState(time.slice(3, 5) || "00");
@@ -94,13 +95,6 @@ function PickerPanel({ mode, value, future, apply }: {
   const hour24 = hour12 ? +hours % 12 + (period === "PM" ? 12 : 0) : +hours;
   const chosen = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour24, +minutes);
   const past = future && mode === "datetime" && valid && now !== null && chosen <= now;
-  function changeFormat(next: string) {
-    if (validHour) {
-      setHours(clockHour(hour24, next === "12"));
-      setPeriod(hour24 < 12 ? "AM" : "PM");
-    }
-    setHour12(next === "12");
-  }
   function stepHour(delta: number) {
     const next = (hour24 + delta + 24) % 24;
     setHours(clockHour(next, hour12));
@@ -117,10 +111,6 @@ function PickerPanel({ mode, value, future, apply }: {
       {mode !== "time" && <Calendar day={day} select={setDay} min={future && now ? now : undefined} />}
       {mode !== "date" && (
         <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-medium">{t("pickerFormat")}</span>
-            <SegmentedControl legend={t("pickerFormat")} options={formats} value={hour12 ? "12" : "24"} onChange={changeFormat} />
-          </div>
           <div className="flex items-center justify-center gap-2 rounded-xl bg-muted-soft py-2">
             <TimePart label={t("pickerHours")} value={hours} change={setHours} step={stepHour} />
             <span aria-hidden className="mt-5 text-2xl font-semibold text-muted">:</span>
@@ -195,7 +185,7 @@ function Calendar({ day, select: onSelect, min }: { day: Date; select: (date: Da
   const [view, setView] = useState<"days" | "months" | "years">("days");
   const [firstYear, setFirstYear] = useState(day.getFullYear());
   const days = monthGrid(day);
-  const today = new Date();
+  const today = wallNow();
   const full = new Intl.DateTimeFormat(lang, { dateStyle: "full" });
   const weekday = new Intl.DateTimeFormat(lang, { weekday: "short" });
   const focusDay = useRef(false);

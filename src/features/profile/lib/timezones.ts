@@ -1,3 +1,5 @@
+import { formatDate } from "@/lib/date-time";
+
 /**
  * Zonas horarias que se ofrecen en el perfil, agrupadas por región y con un
  * nombre legible (catálogo `profileViewTz*`). El backend acepta cualquier
@@ -113,11 +115,7 @@ export function zoneName(id: string, t: (key: string) => string): string {
 /** Hora actual en la zona indicada (`14:05`), con el reloj que indique el locale. */
 export function zoneClock(id: string, now: Date, locale: string): string {
   if (!isValidTimeZone(id)) return "";
-  return new Intl.DateTimeFormat(locale, {
-    timeZone: id,
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(now);
+  return formatDate(now, locale, { timeZone: id, hour: "2-digit", minute: "2-digit" });
 }
 
 /**

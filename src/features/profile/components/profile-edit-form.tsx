@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
-import { useNow } from "@/lib/use-now";
+import { useInstant } from "@/lib/use-now";
 import { useAuth } from "@/providers/auth-provider";
 import { useLanguage } from "@/providers/language-provider";
 import { InlineAlert } from "@/shared/ui/alert";
@@ -30,10 +30,13 @@ const TIMEZONE_ERROR_ID = "profile-timezone-error";
 
 /** Datos personales: nombre visible y zona horaria. */
 export function ProfileEditForm({ profile }: { profile: UserProfile }) {
+  // `reset()` exige volver a llamar a `register` en cada render; memorizado por
+  // React Compiler, el formulario ignoraría lo escrito después del primer envío.
+  "use no memo";
   const { t, tf, locale } = useLanguage();
   const { updateUser } = useAuth();
   const queryClient = useQueryClient();
-  const now = useNow();
+  const now = useInstant();
 
   // Solo se monta en cliente (tras cargar el perfil), así que el navegador está disponible.
   const device = useMemo(() => deviceTimeZone(), []);

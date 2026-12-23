@@ -1,6 +1,6 @@
 import { KeyRound, MonitorSmartphone, Trash2, UserRound } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { useNow } from "@/lib/use-now";
+import { useInstant } from "@/lib/use-now";
 import { useLanguage } from "@/providers/language-provider";
 import { Monogram } from "@/shared/ui/monogram";
 import type { UserProfile } from "@/types/user";
@@ -20,7 +20,7 @@ interface ProfileSummaryProps {
 /** Ficha de identidad: cuenta, hora en su zona e índice de las secciones. */
 export function ProfileSummary({ profile }: ProfileSummaryProps) {
   const { t, tf, locale } = useLanguage();
-  const now = useNow();
+  const now = useInstant();
   const zone = isValidTimeZone(profile.timezone) ? profile.timezone : undefined;
   // Al guardar cambia la clave y la ilustración vuelve a trazarse.
   const revision = `${profile.displayName}|${profile.timezone}`;

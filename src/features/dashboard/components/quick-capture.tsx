@@ -9,6 +9,7 @@ import { z } from "zod";
 import { buildDueDate, dateInputValue, endOfDayLabel } from "@/features/tasks/lib/due-date";
 import { taskService } from "@/features/tasks/lib/task-service";
 import { apiErrorMessage } from "@/lib/translate-api-error";
+import { parseUtcDateTime } from "@/lib/date-time";
 import { useLanguage } from "@/providers/language-provider";
 import { Button } from "@/shared/ui/button";
 import { DateTimePicker } from "@/shared/ui/date-time-picker";
@@ -21,6 +22,9 @@ interface QuickCaptureProps {
 
 /** Captura en línea: título y hora opcional; vence hoy. */
 export function QuickCapture({ now, onCreated }: QuickCaptureProps) {
+  // `reset()` exige volver a llamar a `register` en cada render; memorizado por
+  // React Compiler, el formulario ignoraría lo escrito después del primer envío.
+  "use no memo";
   const { t, tf, locale } = useLanguage();
   const [serverError, setServerError] = useState<string | null>(null);
   const schema = useMemo(
@@ -59,6 +63,8 @@ export function QuickCapture({ now, onCreated }: QuickCaptureProps) {
       setServerError(apiErrorMessage(error, t, "taskCreateError")),
   });
 
+  const due = parseUtcDateTime(buildDueDate(dateInputValue(now), time.value));
+  const overdue = Boolean(time.value && due && due < now);
   const error = errors.titulo?.message ?? serverError;
 
   return (
@@ -98,8 +104,8 @@ export function QuickCapture({ now, onCreated }: QuickCaptureProps) {
           {error}
         </p>
       ) : (
-        <p id="captura-hoy-ayuda" className="px-1 text-xs text-muted">
-          {tf("todayCaptureHint", { time: endOfDayLabel(locale) })}
+        <p id="captura-hoy-ayuda" className="min-h-4 px-1 text-xs text-muted">
+          {overdue ? t("todayCapturePast") : time.value ? null : tf("todayCaptureHint", { time: endOfDayLabel(locale) })}
         </p>
       )}
     </form>

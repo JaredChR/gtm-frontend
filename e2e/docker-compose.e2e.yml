@@ -9,4 +9,5 @@ services:
       TURNSTILE_ENABLED: "false"
       TURNSTILE_SECRET_KEY: ""
       RATE_LIMIT_ENABLED: "false"
-      REMINDERS_ENABLED: "false"
+      REMINDERS_ENABLED: "true"
+      REMINDERS_POLL_INTERVAL_MS: "5000"

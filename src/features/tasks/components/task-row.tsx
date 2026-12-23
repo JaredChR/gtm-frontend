@@ -5,7 +5,8 @@ import Link from "next/link";
 import { routes } from "@/config/routes";
 import { SubjectTags, TaskCheck } from "@/features/dashboard/components/agenda-row";
 import { cn } from "@/lib/cn";
-import { parseUtcDateTime } from "@/lib/date-time";
+import { formatDate, parseUtcDateTime } from "@/lib/date-time";
+import { wallNow } from "@/lib/time-zone";
 import { useLanguage } from "@/providers/language-provider";
 import type { Task } from "@/types/task";
 import type { TaskGroupKey } from "../lib/task-groups";
@@ -23,12 +24,9 @@ function useDueLabel(task: Task, group: TaskGroupKey) {
   const { locale } = useLanguage();
   const due = parseUtcDateTime(task.dueDate);
   if (!due) return null;
-  // Igual que el detalle («21:00» o «9:00 p. m.»); el espacio fijo evita partir «p. m.».
-  const time = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" })
-    .format(due)
-    .replace(/\s/g, "\u00a0");
+  const time = formatDate(due, locale, { hour: "numeric", minute: "2-digit" });
   if (group === "today" || group === "tomorrow") return time;
-  const sameYear = due.getFullYear() === new Date().getFullYear();
+  const sameYear = due.getFullYear() === wallNow().getFullYear();
   const date = new Intl.DateTimeFormat(locale, {
     weekday: "short",
     day: "numeric",

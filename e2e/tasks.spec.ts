@@ -19,7 +19,9 @@ function costaRicaDeadline(dayOffset: number, hours: number, minutes: number, cl
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: TIME_ZONE,
-  }).format(new Date(`${datePart}T${pad(hours)}:${pad(minutes)}:00-06:00`));
+  })
+    .format(new Date(`${datePart}T${pad(hours)}:${pad(minutes)}:00-06:00`))
+    .replace(/a\.\s?m\./, "AM");
   return { input, expectedEs };
 }
 
@@ -63,6 +65,7 @@ test.describe("Tareas, etiquetas, recordatorios y calendario", () => {
 
   test("elige mes, año y hora de 12 h a 320 px", async ({ page }) => {
     await loginThroughUi(page, await registerTestUser("picker"));
+    await page.getByText("12 h", { exact: true }).click();
     await page.goto("/tareas");
     await page.getByRole("banner").getByRole("button", { name: "Nueva tarea" }).click();
     await page.setViewportSize({ width: 320, height: 640 });
@@ -77,7 +80,6 @@ test.describe("Tareas, etiquetas, recordatorios y calendario", () => {
     await expect(page.getByLabel("Fecha de entrega")).toHaveText(/15\/02\//);
     await page.getByLabel("Hora", { exact: true }).click();
     const clock = page.getByRole("dialog", { name: "Elegir hora" });
-    await clock.getByText("12 h", { exact: true }).click();
     await clock.getByText("PM", { exact: true }).click();
     await clock.getByLabel("Horas", { exact: true }).fill("11");
     await clock.getByRole("button", { name: "45 min" }).click();
@@ -110,6 +112,7 @@ test.describe("Tareas, etiquetas, recordatorios y calendario", () => {
   }) => {
     const user = await registerTestUser("tasks");
     await loginThroughUi(page, user);
+    await page.getByText("12 h", { exact: true }).click();
 
     await page.getByRole("link", { name: "Etiquetas", exact: true }).click();
     await page.waitForURL("**/etiquetas");
@@ -139,7 +142,6 @@ test.describe("Tareas, etiquetas, recordatorios y calendario", () => {
     await page.keyboard.press("Escape");
     await expect(dialog.getByLabel("Hora", { exact: true })).toBeFocused();
     await dialog.getByLabel("Hora", { exact: true }).click();
-    await page.getByText("12 h", { exact: true }).click();
     await page.getByText("AM", { exact: true }).click();
     await page.getByLabel("Horas", { exact: true }).fill("10");
     await page.getByRole("button", { name: "30 min" }).click();
@@ -172,10 +174,10 @@ test.describe("Tareas, etiquetas, recordatorios y calendario", () => {
     await expect(page.getByText("Repasar límites y derivadas")).toBeVisible();
     await expect(page.getByRole("checkbox", { name: "Cálculo" })).toBeChecked();
 
-    const reminder = costaRicaDeadline(1, 10, 0, "h23");
+    const reminder = costaRicaDeadline(1, 10, 0, "h12");
     await page.getByLabel("Fecha y hora", { exact: true }).click();
     await page.locator('button[aria-current="date"]').press("ArrowRight");
-    await page.getByText("24 h", { exact: true }).click();
+    await page.getByText("AM", { exact: true }).click();
     await page.getByLabel("Horas", { exact: true }).fill("10");
     await page.getByLabel("Minutos", { exact: true }).fill("00");
     await page.getByRole("button", { name: "Aplicar" }).click();
@@ -211,19 +213,15 @@ test.describe("Tareas, etiquetas, recordatorios y calendario", () => {
     await expect(page.getByRole("link", { name: "Preparar examen final de cálculo" })).toBeVisible();
   });
 
-  for (const [zone, utc, elsewhere] of [
-    ["America/Costa_Rica", "2031-05-15T23:30:00Z", "Asia/Tokyo"],
-    ["Asia/Tokyo", "2031-05-15T08:30:00Z", "America/Costa_Rica"],
+  for (const [zone, utc, next, name] of [
+    ["America/Costa_Rica", "2031-05-15T23:30:00Z", "Europe/Madrid", "Madrid"],
+    ["Europe/Madrid", "2031-05-15T15:30:00Z", "America/Costa_Rica", "Costa Rica"],
   ]) {
-    test(`la hora elegida en ${zone} viaja en UTC y se muestra igual`, async ({ browser }) => {
-      const user = await registerTestUser("utc");
-      const open = async (timezoneId: string) => {
-        const context = await browser.newContext({ baseURL: E2E_BASE_URL, locale: "es-CR", timezoneId });
-        const page = await context.newPage();
-        await loginThroughUi(page, user);
-        return page;
-      };
-      const page = await open(zone);
+    test(`la hora elegida en ${zone} viaja en UTC y sigue la zona del perfil`, async ({ browser }) => {
+      // El dispositivo está en otra zona: manda la del perfil.
+      const context = await browser.newContext({ baseURL: E2E_BASE_URL, locale: "es-CR", timezoneId: "Asia/Tokyo" });
+      const page = await context.newPage();
+      await loginThroughUi(page, await registerTestUser("utc", zone));
       await page.goto("/tareas");
       await page.getByRole("banner").getByRole("button", { name: "Nueva tarea" }).click();
       const dialog = page.getByRole("dialog");
@@ -252,15 +250,73 @@ test.describe("Tareas, etiquetas, recordatorios y calendario", () => {
       await expect(due).toHaveText(/^15 .*17:30$/);
       await page.evaluate(() => localStorage.setItem("gtm_clock", "12"));
       await page.reload();
-      await expect(due).toHaveText(/^15 .*5:30\sp\.\sm\.$/);
+      await expect(due).toHaveText(/^15 .*5:30\sPM$/);
 
-      const other = await open(elsewhere);
-      await other.goto(new URL(page.url()).pathname);
-      await expect(other.locator(`time[datetime="${utc}"]`)).toHaveText(
-        elsewhere === "Asia/Tokyo" ? /^16 .*08:30$|^16 .*[^\d]8:30$/ : /^15 .*0?2:30$/,
-      );
+      const taskUrl = page.url();
+      await page.goto("/perfil");
+      await page.getByLabel("Zona horaria").selectOption(next);
+      await page.getByRole("button", { name: "Guardar cambios" }).click();
+      await expect(page.getByText(new RegExp(`en ${name}$`)).first()).toBeVisible();
+      // Un segundo cambio sin recargar también se guarda.
+      await page.getByLabel("Zona horaria").selectOption("UTC");
+      await page.getByRole("button", { name: "Guardar cambios" }).click();
+      await expect(page.getByText(new RegExp(`en ${name}$`))).toHaveCount(0);
+      await page.getByLabel("Zona horaria").selectOption(next);
+      await page.getByRole("button", { name: "Guardar cambios" }).click();
+      await expect(page.getByText(new RegExp(`en ${name}$`)).first()).toBeVisible();
+      await page.getByRole("link", { name: "Hoy", exact: true }).first().click();
+      const clock = () =>
+        new Intl.DateTimeFormat("en-US", { timeZone: next, hour: "numeric", minute: "2-digit" }).format(new Date());
+      await expect
+        .poll(async () => (await page.locator("main header time").first().innerText()).replace(/\s/g, " ") === clock().replace(/\s/g, " "))
+        .toBe(true);
+      await page.goto(taskUrl);
+      await expect(due).toHaveText(next === "Europe/Madrid" ? /^16 .*[^\d]1:30\sAM$/ : /^15 .*[^\d]9:30\sAM$/);
+      await context.close();
     });
   }
+
+  test("un recordatorio avisa en otra pantalla, suena y se marca leído", async ({ page }) => {
+    test.setTimeout(150_000);
+    await page.addInitScript(() => {
+      const start = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function (...args) {
+        document.documentElement.dataset.chimes = String(Number(document.documentElement.dataset.chimes ?? 0) + 1);
+        return start.apply(this, args);
+      };
+    });
+    await loginThroughUi(page, await registerTestUser("aviso"));
+    // Dos seguidas: el formulario debe seguir respondiendo tras vaciarse.
+    for (const title of ["Leer capítulo", "Entregar ensayo"]) {
+      await page.getByLabel("Añadir una tarea para hoy").fill(title);
+      await page.getByRole("button", { name: "Añadir", exact: true }).click();
+      await expect(page.getByRole("link", { name: title }).first()).toBeVisible();
+      await expect(page.getByLabel("Añadir una tarea para hoy")).toHaveValue("");
+    }
+    await page.getByRole("link", { name: "Entregar ensayo" }).first().click();
+    await page.waitForURL("**/tareas/*");
+    // Dos minutos de margen como máximo: el selector trabaja por minutos.
+    const due = new Date(Date.now() + 75_000);
+    const part = (options: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, ...options }).format(due).padStart(2, "0");
+    await page.getByLabel("Fecha y hora", { exact: true }).click();
+    await page.getByLabel("Horas", { exact: true }).fill(part({ hour: "2-digit" }));
+    await page.getByLabel("Minutos", { exact: true }).fill(part({ minute: "2-digit" }));
+    await page.getByRole("button", { name: "Aplicar" }).click();
+    await page.getByRole("button", { name: "Crear recordatorio" }).click();
+    await expect(page.getByText("Pendiente", { exact: true }).last()).toBeVisible();
+    await page.getByRole("link", { name: "Calendario", exact: true }).click();
+
+    const alert = page.getByRole("alert").filter({ hasText: "Recordatorio de las" });
+    await expect(alert).toContainText("Entregar ensayo", { timeout: 100_000 });
+    expect(Date.now() - Math.floor(due.getTime() / 60_000) * 60_000).toBeLessThan(20_000);
+    await expect(page.locator("html")).toHaveAttribute("data-chimes", "2");
+    await alert.getByRole("button", { name: "Entendido" }).click();
+    await expect(alert).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: "Calendario" })).toBeVisible();
+    await expect(alert).toHaveCount(0);
+  });
 
   test("QA-10: una segunda cuenta no ve tareas ni etiquetas ajenas", async ({ browser, page }) => {
     const owner = await registerTestUser("owner");

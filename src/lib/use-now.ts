@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { getAppTimeZone, subscribeTimeZone, toWallDate } from "./time-zone";
 
 const MINUTE = 60_000;
 
@@ -26,11 +27,18 @@ const getSnapshot = () => Math.floor(Date.now() / MINUTE) * MINUTE;
 const getServerSnapshot = () => null;
 
 /**
- * Hora actual del navegador, actualizada cada minuto. Devuelve `null` durante
- * el render de servidor e hidratación porque la zona horaria del servidor
- * puede diferir de la del usuario.
+ * Instante actual, actualizado cada minuto. Devuelve `null` durante el render
+ * de servidor e hidratación porque la zona horaria del servidor puede diferir
+ * de la del usuario.
  */
-export function useNow(): Date | null {
+export function useInstant(): Date | null {
   const timestamp = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   return timestamp === null ? null : new Date(timestamp);
+}
+
+/** Hora actual en el reloj de la zona del perfil; cambia con ella al momento. */
+export function useNow(): Date | null {
+  const instant = useInstant();
+  useSyncExternalStore(subscribeTimeZone, getAppTimeZone, () => "");
+  return instant && toWallDate(instant);
 }

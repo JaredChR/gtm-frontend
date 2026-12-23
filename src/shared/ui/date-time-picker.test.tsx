@@ -4,23 +4,23 @@ import { afterEach, vi } from "vitest";
 import { renderWithProviders } from "@/test/test-utils";
 import { DateTimePicker } from "./date-time-picker";
 
+afterEach(() => localStorage.clear());
+
 it.each([
   ["00:05", "12", "AM", "PM", "12:30"],
   ["12:05", "12", "PM", "AM", "00:30"],
   ["23:05", "11", "PM", "AM", "11:30"],
-])("cambia el formato de %s sin alterar el instante", async (time, hour, period, next, result) => {
+])("edita %s con el reloj de 12 h elegido", async (time, hour, period, next, result) => {
+  localStorage.setItem("gtm_clock", "12");
   const user = userEvent.setup();
   const change = vi.fn();
   renderWithProviders(<DateTimePicker mode="datetime" id="test" value={`2028-02-29T${time}`} onChange={change} />);
   await user.click(screen.getByRole("button"));
-  await user.click(screen.getByRole("radio", { name: "12 h" }));
+  expect(screen.queryByRole("radio", { name: "24 h" })).not.toBeInTheDocument();
   expect(screen.getByLabelText("Horas")).toHaveValue(hour);
   expect(screen.getByRole("radio", { name: period })).toBeChecked();
   await user.click(screen.getByRole("radio", { name: next }));
   await user.click(screen.getByRole("button", { name: "30 min" }));
-  await user.click(screen.getByRole("radio", { name: "24 h" }));
-  expect(screen.getByLabelText("Horas")).toHaveValue(result.slice(0, 2));
-  await user.click(screen.getByRole("radio", { name: "12 h" }));
   await user.click(screen.getByRole("button", { name: "Aplicar" }));
   expect(change).toHaveBeenCalledWith(`2028-02-29T${result}`);
 });

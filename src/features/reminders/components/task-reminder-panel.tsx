@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BellPlus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { apiErrorMessage } from "@/lib/translate-api-error";
+import { wallNow } from "@/lib/time-zone";
 import { useLanguage } from "@/providers/language-provider";
 import { Button } from "@/shared/ui/button";
 import { DateTimePicker } from "@/shared/ui/date-time-picker";
@@ -67,7 +68,7 @@ export function TaskReminderPanel({ taskId }: { taskId: string }) {
       setFormError(t("reminderValidationDate"));
       return;
     }
-    if (selected.getTime() <= Date.now()) {
+    if (selected.getTime() <= wallNow().getTime()) {
       setFormError(t("reminderFutureError"));
       return;
     }
