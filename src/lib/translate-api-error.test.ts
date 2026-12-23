@@ -60,6 +60,9 @@ describe("códigos de error estables de la API v2", () => {
     expect(apiErrorMessage(withCode("LABEL_DUPLICATE", 409), t, "x")).toBe("[labelsViewNameDuplicate]");
     expect(apiErrorMessage(withCode("CONCURRENT_MODIFICATION", 409), t, "x")).toBe("[apiErrorConflict]");
     expect(apiErrorMessage(withCode("FILE_TOO_LARGE", 413), t, "x")).toBe("[attachmentTooLarge]");
+    expect(apiErrorMessage(withCode("TASK_DAILY_LIMIT_REACHED", 400), t, "x")).toBe("[apiErrorTaskDailyLimit]");
+    expect(apiErrorMessage(withCode("LABEL_LIMIT_REACHED", 400), t, "x")).toBe("[apiErrorLabelLimit]");
+    expect(apiErrorMessage(withCode("ATTACHMENT_LIMIT_REACHED", 400), t, "x")).toBe("[apiErrorAttachmentLimit]");
   });
 
   it("sin traducción propia recurren al estado y después al texto de reserva", () => {
