@@ -51,10 +51,10 @@ export function LanguageSwitcher({ className }: LanguageSwitcherProps) {
             <Image
               src={option.flag}
               alt=""
-              width={32}
-              height={24}
+              width={20}
+              height={15}
               loading="eager"
-              className="h-6 w-8 shrink-0 rounded-[3px] ring-1 ring-black/15 dark:ring-white/20"
+              className="h-[15px] w-5 shrink-0 rounded-[2px] ring-1 ring-black/15 dark:ring-white/20"
             />
             <span data-code>{option.code}</span>
           </button>

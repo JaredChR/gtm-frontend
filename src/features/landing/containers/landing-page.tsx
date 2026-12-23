@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUpRight, Check, Github } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Check, Github, Mail } from "lucide-react";
 import Link from "next/link";
 import { routes } from "@/config/routes";
 import { site } from "@/config/site";
@@ -165,6 +165,21 @@ export function LandingPage() {
             </ul>
             <Donation />
           </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="contacto-titulo" className="border-t border-rule">
+        <div className={`${container} py-14 text-center sm:py-16`}>
+          <h2 id="contacto-titulo" className="text-balance text-2xl font-bold tracking-[-0.04em] sm:text-3xl">
+            {t("contactTitle")}
+          </h2>
+          <a
+            href={`mailto:${site.contactEmail}`}
+            className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent sm:text-lg"
+          >
+            <Mail aria-hidden className="size-5 shrink-0" />
+            {site.contactEmail}
+          </a>
         </div>
       </section>
     </>

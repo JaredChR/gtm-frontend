@@ -19,6 +19,10 @@ it("distingue las funciones de los tres pasos y ofrece accesos desde el pie", ()
     expect(links.getByRole("link", { name: "En 3 pasos" })).toHaveAttribute("href", "/#como-funciona");
     expect(links.getByRole("link", { name: "Apoyar" })).toHaveAttribute("href", "/#donacion");
   }
+  expect(within(footer).getByRole("link", { name: "¿Olvidaste tu contraseña?" })).toHaveAttribute(
+    "href",
+    "/auth/recuperar-contrasena",
+  );
   expect(within(footer).getByRole("link", { name: "Ver la agenda" })).toHaveAttribute("href", "/#agenda");
 });
 
@@ -38,4 +42,19 @@ it("permite elegir repositorio y volver al botón GitHub con Escape", async () =
   expect(github).toHaveFocus();
   expect(github).toHaveAttribute("aria-expanded", "false");
   expect(header.getByRole("link", { name: "Apoyar" })).toHaveAttribute("href", "/#donacion");
+});
+
+it("vuelve a la sección aunque la URL ya tenga su ancla", async () => {
+  const user = userEvent.setup();
+  window.history.replaceState(null, "", "/#funciones");
+  renderWithProviders(
+    <PublicPageLayout>
+      <section id="funciones" />
+    </PublicPageLayout>,
+  );
+  const scroll = vi.fn();
+  document.getElementById("funciones")!.scrollIntoView = scroll;
+  await user.click(within(screen.getByRole("banner")).getByRole("link", { name: "Funciones" }));
+  expect(scroll).toHaveBeenCalledOnce();
+  window.history.replaceState(null, "", "/");
 });

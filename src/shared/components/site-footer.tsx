@@ -5,6 +5,7 @@ import { routes } from "@/config/routes";
 import { site } from "@/config/site";
 import { useLanguage } from "@/providers/language-provider";
 import { Logo } from "../brand/logo";
+import { SectionLink } from "./section-link";
 import { ArrowUpRight, Github, Heart } from "lucide-react";
 
 const linkClasses =
@@ -44,19 +45,19 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
           </h2>
           <ul>
             <li>
-              <Link href="/#agenda" className={linkClasses}>
+              <SectionLink href="/#agenda" className={linkClasses}>
                 {t("landingCtaSecondary")}
-              </Link>
+              </SectionLink>
             </li>
             <li>
-              <Link href="/#funciones" className={linkClasses}>
+              <SectionLink href="/#funciones" className={linkClasses}>
                 {t("publicNavFeatures")}
-              </Link>
+              </SectionLink>
             </li>
             <li>
-              <Link href="/#como-funciona" className={linkClasses}>
+              <SectionLink href="/#como-funciona" className={linkClasses}>
                 {t("publicNavHow")}
-              </Link>
+              </SectionLink>
             </li>
           </ul>
         </nav>
@@ -73,6 +74,11 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
             <li>
               <Link href={routes.public.login} className={linkClasses}>
                 {t("publicLogin")}
+              </Link>
+            </li>
+            <li>
+              <Link href={routes.public.forgotPassword} className={linkClasses}>
+                {t("authForgotPassword")}
               </Link>
             </li>
           </ul>
@@ -97,10 +103,10 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
               </a>
             </li>
             <li>
-              <Link href="/#donacion" className={linkClasses}>
+              <SectionLink href="/#donacion" className={linkClasses}>
                 <Heart aria-hidden className="mr-2 size-4 shrink-0 text-accent" />
                 {t("publicNavSupport")}
-              </Link>
+              </SectionLink>
             </li>
           </ul>
         </nav>

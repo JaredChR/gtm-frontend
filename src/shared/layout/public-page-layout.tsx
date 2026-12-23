@@ -11,6 +11,7 @@ import { useLanguage } from "@/providers/language-provider";
 import { Logo } from "../brand/logo";
 import { LanguageSwitcher } from "../components/language-switcher";
 import { ScrollToTopButton } from "../components/scroll-to-top";
+import { SectionLink } from "../components/section-link";
 import { SiteFooter } from "../components/site-footer";
 import { SkipLink } from "../components/skip-link";
 import { ThemeToggle } from "../components/theme-toggle";
@@ -92,7 +93,7 @@ export function PublicPageLayout({ children, className }: PublicPageLayoutProps)
   const navItems = [
     { label: t("publicNavFeatures"), href: "/#funciones" },
     { label: t("publicNavHow"), href: "/#como-funciona" },
-  ];
+  ] as const;
 
   return (
     <div className={cn("flex min-h-dvh flex-col bg-background text-foreground", className)}>
@@ -154,24 +155,24 @@ export function PublicPageLayout({ children, className }: PublicPageLayoutProps)
                 className="flex flex-col gap-1 text-sm font-medium lg:flex-row"
               >
                 {navItems.map((item) => (
-                  <Link
+                  <SectionLink
                     key={item.href}
                     href={item.href}
                     onClick={() => setOpen(false)}
                     className="flex min-h-11 items-center rounded-lg px-3 hover:text-accent"
                   >
                     {item.label}
-                  </Link>
+                  </SectionLink>
                 ))}
                 <GithubLinks />
-                <Link
+                <SectionLink
                   href="/#donacion"
                   onClick={() => setOpen(false)}
                   className="flex min-h-11 items-center gap-2 rounded-lg px-3 hover:text-accent"
                 >
                   <Heart size={17} aria-hidden className="text-accent" />
                   {t("publicNavSupport")}
-                </Link>
+                </SectionLink>
               </nav>
             )}
             <div className="flex items-center gap-1">
