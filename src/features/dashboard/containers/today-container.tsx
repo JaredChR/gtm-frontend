@@ -11,7 +11,7 @@ import { calendarService } from "@/features/calendar/lib/calendar-service";
 import { moveDueDateToDay } from "@/features/tasks/lib/due-date";
 import { invalidateTaskViews, taskKeys } from "@/features/tasks/lib/task-queries";
 import { taskService, type TaskPage } from "@/features/tasks/lib/task-service";
-import { formatLocalDateTime, formatLocalTime, localDayBoundsUtc } from "@/lib/date-time";
+import { formatDate, formatLocalDateTime, formatLocalTime, localDayBoundsUtc } from "@/lib/date-time";
 import { useNow } from "@/lib/use-now";
 import { useAuth } from "@/providers/auth-provider";
 import { useLanguage } from "@/providers/language-provider";
@@ -104,7 +104,7 @@ function TodayView({ now }: { now: Date }) {
   const busyId = toggleMutation.isPending ? toggleMutation.variables?.task.id : undefined;
   const overdue = overdueQuery.data?.items ?? [];
   const overdueTotal = overdueQuery.data?.totalElements ?? 0;
-  const nowLabel = formatLocalTime(now.toISOString(), locale);
+  const nowLabel = formatDate(now, locale, { hour: "2-digit", minute: "2-digit" });
 
   return (
     <div className="space-y-8">
@@ -257,8 +257,8 @@ function TodayView({ now }: { now: Date }) {
 function NowMarker({ label }: { label: string }) {
   const { t } = useLanguage();
   return (
-    <li className="grid grid-cols-[3rem_minmax(0,1fr)] items-center gap-x-3 py-1 sm:grid-cols-[4rem_minmax(0,1fr)]">
-      <span className="text-right text-xs font-semibold tabular-nums text-accent-strong">{label}</span>
+    <li className="grid grid-cols-[4.25rem_minmax(0,1fr)] items-center gap-x-3 py-1">
+      <span className="text-right text-xs font-semibold whitespace-nowrap tabular-nums text-accent-strong">{label}</span>
       <span className="relative flex items-center">
         <span aria-hidden className="absolute -left-[5px] h-[9px] w-[9px] rounded-full bg-accent" />
         <span aria-hidden className="h-px flex-1 bg-accent/60" />
@@ -281,7 +281,7 @@ function AgendaSkeleton() {
   return (
     <div className="space-y-4 py-2" aria-hidden>
       {[0, 1, 2].map((i) => (
-        <div key={i} className="grid grid-cols-[3rem_1fr] gap-3 sm:grid-cols-[4rem_1fr]">
+        <div key={i} className="grid grid-cols-[4.25rem_1fr] gap-3">
           <Skeleton className="ml-auto h-4 w-10" />
           <div className="space-y-2">
             <Skeleton className="h-4 w-2/3" />

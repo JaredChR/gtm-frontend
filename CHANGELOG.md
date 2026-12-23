@@ -8,14 +8,20 @@ All notable changes to this project will be documented in this file. The format 
 - Paleta propia de materias con tono, saturación, brillo, HEX y cuentagotas del navegador.
 - Selector de fecha y hora con reloj de 12 o 24 h; los recordatorios no admiten momentos pasados y una tarea vencida avisa antes de crearse.
 - Mensajes para los topes de tareas diarias, materias y archivos de `gtm-api`.
+- Página 404 propia, con accesos según haya o no sesión.
+- Avisos de recordatorio en cualquier pantalla, con sonido (se puede silenciar) y notificación del sistema opcional.
+- Elección de 12 o 24 h junto al reloj; los selectores de hora la usan directamente.
 - Reloj con la fecha local en «Hoy», correo de contacto en la portada y recuperación de contraseña en el pie.
 - Sección de donaciones, términos renovados, banderas de idioma y nueva ficha de perfil.
 
 ### Fixed
+- «Hoy» y los datos del perfil admiten varios envíos seguidos; antes el segundo ignoraba lo escrito hasta recargar.
+- En 12 h, «AM» y «PM» ya no se parten en dos líneas y se escriben igual en toda la aplicación.
 - Todas las horas respetan el formato de 12 o 24 h elegido; antes solo lo hacía el selector.
 - «Funciones» y los demás accesos de la portada vuelven a la sección aunque la URL ya tenga su ancla.
 
 ### Changed
+- El reloj, la agenda, el calendario y las horas de entrega siguen la zona horaria del perfil, no la del dispositivo. Las cuentas nuevas empiezan con la del dispositivo.
 - Los tipos de transporte se generan desde un snapshot revisado del OpenAPI de `gtm-api` (`openapi/gtm-api-v2.json`, ADR-0005) en lugar de escribirse a mano. El CI comprueba los tipos y la pila E2E compara el snapshot con la API real.
 - Al crear una tarea sin fecha se omite `fechaVencimiento` en lugar de enviar `null`, como define el contrato.
 

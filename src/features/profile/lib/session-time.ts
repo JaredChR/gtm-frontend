@@ -1,4 +1,4 @@
-import { parseUtcDateTime } from "@/lib/date-time";
+import { formatDate, parseUtcDateTime } from "@/lib/date-time";
 import type { SesionActivaApiDto } from "./profile-service";
 
 const MINUTE = 60_000;
@@ -26,7 +26,7 @@ export function formatRelative(value: string, now: Date, locale: string): string
 export function formatSessionDate(value: string, locale: string): string {
   const date = parseUtcDateTime(value);
   if (!date) return value;
-  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(date);
+  return formatDate(date, locale, { dateStyle: "medium", timeStyle: "short" });
 }
 
 /** Sesión actual primero; el resto, de la más reciente a la más antigua. */

@@ -164,3 +164,28 @@ export function Underline() {
     </svg>
   );
 }
+
+/** Hoja de agenda en blanco que hace de cero en la página 404. */
+export function LostPage({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 150 180"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <g transform="rotate(-7 75 90)">
+        <path d="m33 32 91-3 5 126-92 5Z" className="fill-accent" />
+        <path d="M23 24q46-5 92-3l3 93-29 32-64 2Z" className="fill-surface" />
+        <path d="m118 114-30 2 1 30Z" className="fill-accent-soft" />
+        <path d="M42 13v21m28-22v21m28-21v21" />
+        <path d="M53 68q3-17 19-16 18 2 16 17-2 11-16 17v10m0 15v1" strokeWidth="8" />
+        <path d="M37 130q11-7 19 0t17-1" strokeWidth="3" />
+      </g>
+    </svg>
+  );
+}

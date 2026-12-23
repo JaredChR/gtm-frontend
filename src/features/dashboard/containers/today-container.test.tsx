@@ -1,7 +1,8 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { NewTaskProvider } from "@/features/app-shell/containers/new-task-provider";
+import { setAppTimeZone } from "@/lib/time-zone";
 import { renderWithProviders } from "@/test/test-utils";
 import type { Task } from "@/types/task";
 import { TodayContainer } from "./today-container";
@@ -82,9 +83,25 @@ describe("TodayContainer", () => {
     localStorage.setItem("gtm_clock", "12");
     vi.setSystemTime(new Date(2026, 11, 19, 18, 5));
     renderToday();
-    expect(await screen.findByText(/^6:05\sp\.\sm\.$/)).toBeVisible();
+    expect(await screen.findByText(/^6:05\sPM$/)).toBeVisible();
     expect(screen.getByText(/^sábado,? 19 de diciembre$/)).toBeVisible();
+    await userEvent.click(screen.getByRole("radio", { name: "24 h" }));
+    expect(await screen.findByText("18:05", { selector: "header time" })).toBeVisible();
     localStorage.removeItem("gtm_clock");
+  });
+
+  it("el reloj y la agenda siguen la zona del perfil", async () => {
+    vi.setSystemTime(new Date("2026-12-19T18:05:00Z"));
+    mocks.listRange.mockResolvedValue([task("2", "Examen de cálculo", "2026-12-19T21:00:00Z")]);
+    renderToday();
+    await screen.findByRole("heading", { level: 1, name: /Sofía/ });
+    act(() => setAppTimeZone("Asia/Tokyo"));
+    expect(await screen.findByText(/^0?3:05$/, { selector: "header time" })).toBeVisible();
+    expect(screen.getByText(/^domingo,? 20 de diciembre$/)).toBeVisible();
+    expect(await screen.findByText("06:00")).toBeVisible();
+    act(() => setAppTimeZone("Europe/Madrid"));
+    expect(screen.getByText("19:05", { selector: "header time" })).toBeVisible();
+    act(() => setAppTimeZone(null));
   });
 
   it("muestra saludo, progreso, vencidas, agenda y próximos días", async () => {

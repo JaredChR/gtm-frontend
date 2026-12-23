@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { authService } from "@/features/auth/lib/auth-service";
+import { getAppTimeZone, setAppTimeZone } from "@/lib/time-zone";
 import type { AuthSession } from "@/types/auth";
 import type { UserProfile } from "@/types/user";
 
@@ -46,6 +47,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then((user) => {
         if (active) {
           setSessionCheck(user ? "valid" : "unauthorized");
+          // Antes de pintar la agenda, para que nunca muestre otra zona.
+          if (!cachedUserId.current) setAppTimeZone(user?.timezone);
           setSessionState((current) => (current.user ? current : { user }));
         }
       })
@@ -76,13 +79,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       queryClient.clear();
     }
     cachedUserId.current = user.id;
+    setAppTimeZone(user.timezone);
     setSessionCheck("valid");
     setSessionState({ user });
   }, [queryClient]);
 
   const updateUser = useCallback((user: UserProfile) => {
+    const previousZone = getAppTimeZone();
+    setAppTimeZone(user.timezone);
+    // Los rangos por día dependen de la zona: se vuelven a pedir.
+    if (getAppTimeZone() !== previousZone) void queryClient.invalidateQueries();
     setSessionState({ user });
-  }, []);
+  }, [queryClient]);
 
   const logout = useCallback(async (reason?: "passwordChanged") => {
     try {
@@ -92,6 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       queryClient.clear();
       cachedUserId.current = null;
+      setAppTimeZone(null);
       setSessionCheck(reason ?? null);
       setSessionState(defaultSession);
     }

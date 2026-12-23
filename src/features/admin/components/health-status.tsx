@@ -1,5 +1,6 @@
 "use client";
 
+import { formatLocalDateTime } from "@/lib/date-time";
 import { useLanguage } from "@/providers/language-provider";
 import { Card, CardContent, CardHeader } from "@/shared/ui/card";
 
@@ -19,17 +20,7 @@ function statusColor(status: string) {
 export function HealthStatus({ status, checkedAt, components }: HealthStatusProps) {
   const { t, locale } = useLanguage();
 
-  let formattedDate: string | null = null;
-  if (checkedAt) {
-    const normalized = /[zZ]|[+-]\d{2}:\d{2}$/.test(checkedAt) ? checkedAt : `${checkedAt}Z`;
-    const date = new Date(normalized);
-    if (!Number.isNaN(date.getTime())) {
-      formattedDate = new Intl.DateTimeFormat(locale, {
-        dateStyle: "medium",
-        timeStyle: "medium",
-      }).format(date);
-    }
-  }
+  const formattedDate = formatLocalDateTime(checkedAt, locale, { dateStyle: "medium", timeStyle: "medium" });
 
   const componentEntries = Object.entries(components ?? {});
 

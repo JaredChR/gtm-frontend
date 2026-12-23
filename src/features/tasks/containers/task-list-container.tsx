@@ -16,6 +16,7 @@ import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/cn";
 import { apiErrorMessage } from "@/lib/translate-api-error";
+import { wallNow } from "@/lib/time-zone";
 import { useLanguage } from "@/providers/language-provider";
 import { PageHeader } from "@/shared/layout/page-header";
 import { InlineAlert } from "@/shared/ui/alert";
@@ -130,7 +131,7 @@ export function TaskListContainer({
     () =>
       groupTasksByDue(
         tasksQuery.data?.pages.flatMap((page) => page.items) ?? [],
-        nowMinute ? new Date(nowMinute) : new Date(),
+        nowMinute ? new Date(nowMinute) : wallNow(),
       ),
     [tasksQuery.data, nowMinute],
   );

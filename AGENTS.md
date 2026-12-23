@@ -78,7 +78,7 @@ despliegues también requieren aprobación.
   ante 401 en lecturas y reintento de CSRF ante 403. Nunca uses
   `localStorage`/`sessionStorage` para identidad o tokens.
 - Fechas: inputs `datetime-local` se convierten a UTC ISO (`Z`) al enviar y se
-  muestran en hora local; el calendario calcula límites locales y los envía en
+  muestran en la zona del perfil; el calendario calcula límites locales y los envía en
   UTC (ADR-0003).
 - Textos visibles en catálogos ES/EN; no hardcodees textos privados.
 - Respeta tokens semánticos, ambos temas y WCAG 2.2 AA: semántica HTML,

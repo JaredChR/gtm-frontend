@@ -1,8 +1,11 @@
 /**
  * Utilidades de la política temporal global (GTM-DB-004):
  * la API transporta instantes UTC ISO-8601 con Z; los inputs y la presentación
- * usan la zona local del navegador del usuario.
+ * usan la zona del perfil (ver `time-zone.ts`), o la del navegador sin sesión.
+ * «Local» en estas funciones se refiere siempre a esa zona.
  */
+
+import { fromWallDate, toWallDate } from "./time-zone";
 
 const HAS_ZONE = /[zZ]|[+-]\d{2}:?\d{2}$/;
 
@@ -12,11 +15,11 @@ export function parseUtcDateTime(value?: string | null): Date | null {
   if (!trimmed) return null;
   const normalized = HAS_ZONE.test(trimmed) ? trimmed : `${trimmed}Z`;
   const date = new Date(normalized);
-  return Number.isNaN(date.getTime()) ? null : date;
+  return Number.isNaN(date.getTime()) ? null : toWallDate(date);
 }
 
 export function toUtcIsoString(date: Date): string {
-  return `${date.toISOString().slice(0, 19)}Z`;
+  return `${fromWallDate(date).toISOString().slice(0, 19)}Z`;
 }
 
 export function localDateTimeInputToUtc(value: string): string | null {
@@ -37,6 +40,20 @@ export function utcToLocalDateTimeInput(value?: string | null): string {
   return `${year}-${month}-${day}T${hours}:${minutes}`;
 }
 
+/**
+ * `Intl.DateTimeFormat` con el periodo escrito «AM»/«PM», igual que en el
+ * selector de hora, y pegado a la hora para que nunca se parta en dos líneas.
+ */
+export function formatDate(date: Date, locale: string, options: Intl.DateTimeFormatOptions): string {
+  const parts = new Intl.DateTimeFormat(locale, options).formatToParts(date);
+  return parts
+    .map(({ type, value }, index) => {
+      if (type === "dayPeriod") return /^a/i.test(value) ? "AM" : "PM";
+      return parts[index + 1]?.type === "dayPeriod" ? "\u00a0" : value;
+    })
+    .join("");
+}
+
 export function formatLocalDateTime(
   value: string | null | undefined,
   locale: string,
@@ -47,7 +64,7 @@ export function formatLocalDateTime(
 ): string {
   const date = parseUtcDateTime(value);
   if (!date) return "";
-  return new Intl.DateTimeFormat(locale, options).format(date);
+  return formatDate(date, locale, options);
 }
 
 export function formatLocalTime(value: string | null | undefined, locale: string): string {

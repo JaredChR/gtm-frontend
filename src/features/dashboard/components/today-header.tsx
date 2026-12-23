@@ -1,11 +1,14 @@
 "use client";
 
 import { formatDateKey } from "@/features/calendar/lib/calendar-dates";
-import { toUtcIsoString } from "@/lib/date-time";
+import { formatDate, toUtcIsoString } from "@/lib/date-time";
 import { useLanguage } from "@/providers/language-provider";
+import { SegmentedControl } from "@/shared/ui/segmented";
 import { Progress } from "@/shared/ui/feedback";
 import { StudyBreak } from "@/shared/brand/sketches";
 import { greetingKey } from "../lib/today-model";
+
+const clocks = [{ value: "12", label: "12 h" }, { value: "24", label: "24 h" }];
 
 interface TodayHeaderProps {
   now: Date;
@@ -19,7 +22,7 @@ interface TodayHeaderProps {
  * saludo, reloj con la fecha local y progreso de las entregas de hoy.
  */
 export function TodayHeader({ now, name, done, total }: TodayHeaderProps) {
-  const { t, tf, locale } = useLanguage();
+  const { t, tf, locale, hour12, setHour12 } = useLanguage();
   const firstName = name?.trim().split(/\s+/)[0];
   const key = greetingKey(now);
   const greeting = firstName ? tf(key, { name: firstName }) : t(`${key}Anon`);
@@ -42,14 +45,18 @@ export function TodayHeader({ now, name, done, total }: TodayHeaderProps) {
         </div>
       </div>
       <StudyBreak className="hidden w-28 shrink-0 xl:block" />
-      <div className="w-full space-y-2 sm:w-52 sm:shrink-0 xl:w-64">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 sm:block">
+      <div className="w-full space-y-2 sm:w-64 sm:shrink-0">
+        <div>
+          <div className="flex items-center justify-between gap-2">
           <time
             dateTime={toUtcIsoString(now)}
             className="block text-3xl font-semibold leading-tight tracking-tight whitespace-nowrap tabular-nums"
           >
-            {new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }).format(now)}
+            {formatDate(now, locale, { hour: "numeric", minute: "2-digit" })}
           </time>
+            <SegmentedControl legend={t("pickerFormat")} options={clocks} value={hour12 ? "12" : "24"}
+              onChange={(value) => setHour12(value === "12")} className="shrink-0 [&_span]:px-2 sm:[&_span]:px-2" />
+          </div>
           <time dateTime={formatDateKey(now)} className="block text-sm font-medium text-accent-strong first-letter:uppercase">
             {fullDate}
           </time>

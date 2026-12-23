@@ -9,6 +9,7 @@ import { labelService } from "@/features/labels/lib/label-service";
 import { cn } from "@/lib/cn";
 import { useNow } from "@/lib/use-now";
 import { apiErrorMessage } from "@/lib/translate-api-error";
+import { parseUtcDateTime } from "@/lib/date-time";
 import { useLanguage } from "@/providers/language-provider";
 import { Button } from "@/shared/ui/button";
 import { DateTimePicker } from "@/shared/ui/date-time-picker";
@@ -115,7 +116,8 @@ export function TaskQuickForm({
   // Se permite anotar una entrega ya vencida, pero se avisa por si fue un descuido.
   const now = useNow();
   const due = buildDueDate(date.value, time.value);
-  const overdue = Boolean(due && now && new Date(due) < now);
+  const dueAt = parseUtcDateTime(due);
+  const overdue = Boolean(dueAt && now && dueAt < now);
   const titleError = errors.titulo?.message;
   const fieldId = (name: string) => `${id}-${name}`;
 

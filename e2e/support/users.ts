@@ -12,7 +12,7 @@ export interface TestUser {
 
 let sequence = 0;
 
-export async function registerTestUser(prefix = "e2e"): Promise<TestUser> {
+export async function registerTestUser(prefix = "e2e", zonaHoraria = "America/Costa_Rica"): Promise<TestUser> {
   sequence += 1;
   const unique = `${Date.now()}-${process.pid}-${sequence}-${Math.random().toString(36).slice(2, 8)}`;
   const email = `${prefix}-${unique}@example.com`;
@@ -35,7 +35,7 @@ export async function registerTestUser(prefix = "e2e"): Promise<TestUser> {
         email,
         password,
         nombreUsuario: displayName,
-        zonaHoraria: "America/Costa_Rica",
+        zonaHoraria,
         turnstileToken: "e2e-turnstile-token",
       },
     });

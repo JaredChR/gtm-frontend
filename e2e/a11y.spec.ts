@@ -33,7 +33,7 @@ async function analyze(page: Page, label: string) {
 test.describe("GTM-QA-006 - accesibilidad WCAG 2.2 AA", () => {
   test("páginas públicas sin violaciones axe en ES/EN y temas claro/oscuro", async ({ page }) => {
     const accountPages = ["/auth/login", "/auth/registro", "/auth/recuperar-contrasena"];
-    for (const path of ["/", ...accountPages, "/terminos"]) {
+    for (const path of ["/", ...accountPages, "/terminos", "/no-existe"]) {
       await page.goto(path);
       await analyze(page, `${path} ES claro`);
     }
@@ -47,6 +47,16 @@ test.describe("GTM-QA-006 - accesibilidad WCAG 2.2 AA", () => {
       await page.goto(path);
       await analyze(page, `${path} EN oscuro`);
     }
+  });
+
+  test("una dirección inexistente responde 404 y ofrece volver", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const response = await page.goto("/no-existe");
+    expect(response?.status()).toBe(404);
+    await expect(page).toHaveTitle("Esta página no está en la agenda — GTM");
+    await expectNoHorizontalOverflow(page);
+    await page.getByRole("link", { name: "Volver al inicio" }).click();
+    await expect(page).toHaveURL(/\/$/);
   });
 
   test("recuperación de contraseña desde el acceso a 320 px", async ({ page }) => {

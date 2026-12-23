@@ -13,6 +13,7 @@ import {
 import { routes } from "@/config/routes";
 import { TaskQuickForm } from "@/features/tasks/components/task-quick-form";
 import { dateInputValue } from "@/features/tasks/lib/due-date";
+import { wallNow } from "@/lib/time-zone";
 import { useLanguage } from "@/providers/language-provider";
 import { Dialog } from "@/shared/ui/dialog";
 import type { Task } from "@/types/task";
@@ -43,7 +44,7 @@ export function NewTaskProvider({ children }: { children: ReactNode }) {
   }, [notice]);
 
   const openNewTask = useCallback((date?: string) => {
-    setDefaultDate(date ?? dateInputValue(new Date()));
+    setDefaultDate(date ?? dateInputValue(wallNow()));
     setFormKey((key) => key + 1);
     setOpen(true);
   }, []);

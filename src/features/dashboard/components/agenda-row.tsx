@@ -70,11 +70,11 @@ export function AgendaRow({ task, when, whenDateTime, tone = "default", busy, on
   const done = task.status === "COMPLETADA";
   const high = task.priority === "ALTA";
   return (
-    <li className="grid grid-cols-[3rem_minmax(0,1fr)] gap-x-3 sm:grid-cols-[4rem_minmax(0,1fr)]">
+    <li className="grid grid-cols-[4.25rem_minmax(0,1fr)] gap-x-3">
       <time
         dateTime={whenDateTime}
         className={cn(
-          "pt-3 text-right text-sm tabular-nums",
+          "pt-3 text-right text-sm whitespace-nowrap tabular-nums",
           tone === "overdue" ? "font-medium text-danger" : "text-muted",
         )}
       >
