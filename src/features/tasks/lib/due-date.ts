@@ -4,13 +4,13 @@ import { localDateTimeInputToUtc, parseUtcDateTime, toUtcIsoString } from "@/lib
 /** Hora por defecto cuando se indica el día pero no la hora de entrega. */
 export const END_OF_DAY_TIME = "23:59";
 
-/** Valor `YYYY-MM-DD` en hora local para `<input type="date">`. */
+/** Valor `YYYY-MM-DD` en hora local para el calendario. */
 export function dateInputValue(date: Date) {
   return formatDateKey(date);
 }
 
 /**
- * Convierte fecha y hora locales (inputs nativos) al instante UTC que espera la
+ * Convierte fecha y hora locales al instante UTC que espera la
  * API. Sin fecha no hay vencimiento; sin hora, vence al final del día.
  */
 export function buildDueDate(date: string, time: string): string | null {

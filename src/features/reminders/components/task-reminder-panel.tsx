@@ -6,7 +6,7 @@ import { useState, type FormEvent } from "react";
 import { apiErrorMessage } from "@/lib/translate-api-error";
 import { useLanguage } from "@/providers/language-provider";
 import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
+import { DateTimePicker } from "@/shared/ui/date-time-picker";
 import type { Reminder } from "@/types/reminder";
 import { reminderService, toUtcLocalDateTime } from "../lib/reminder-service";
 import { ReminderList } from "./reminder-list";
@@ -105,12 +105,13 @@ export function TaskReminderPanel({ taskId }: { taskId: string }) {
         <label htmlFor={inputId} className="block text-sm font-medium">
           {t("reminderDateLabel")}
         </label>
-        <Input
+        <DateTimePicker
           id={inputId}
-          type="datetime-local"
+          mode="datetime"
+          future
           value={dateTimeLocal}
-          onChange={(event) => {
-            setDateTimeLocal(event.target.value);
+          onChange={(value) => {
+            setDateTimeLocal(value);
             setFormError(null);
           }}
           aria-invalid={formError ? true : undefined}

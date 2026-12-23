@@ -3,13 +3,15 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useMemo, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useController, useForm } from "react-hook-form";
 import { z } from "zod";
 import { labelService } from "@/features/labels/lib/label-service";
 import { cn } from "@/lib/cn";
+import { useNow } from "@/lib/use-now";
 import { apiErrorMessage } from "@/lib/translate-api-error";
 import { useLanguage } from "@/providers/language-provider";
 import { Button } from "@/shared/ui/button";
+import { DateTimePicker } from "@/shared/ui/date-time-picker";
 import { Input, Select, Textarea } from "@/shared/ui/input";
 import type { Task, TaskPriority } from "@/types/task";
 import { buildDueDate } from "../lib/due-date";
@@ -107,7 +109,13 @@ export function TaskQuickForm({
       ),
   });
 
-  const hasDate = Boolean(useWatch({ control, name: "fecha" }));
+  const { field: date } = useController({ control, name: "fecha" });
+  const { field: time } = useController({ control, name: "hora" });
+  const hasDate = Boolean(date.value);
+  // Se permite anotar una entrega ya vencida, pero se avisa por si fue un descuido.
+  const now = useNow();
+  const due = buildDueDate(date.value, time.value);
+  const overdue = Boolean(due && now && new Date(due) < now);
   const titleError = errors.titulo?.message;
   const fieldId = (name: string) => `${id}-${name}`;
 
@@ -169,7 +177,10 @@ export function TaskQuickForm({
           >
             {t("taskQuickDate")}
           </label>
-          <Input id={fieldId("fecha")} type="date" {...register("fecha")} />
+          <DateTimePicker id={fieldId("fecha")} mode="date" value={date.value} onChange={(value) => {
+            date.onChange(value);
+            if (!value) time.onChange("");
+          }} />
         </div>
         <div className="space-y-1.5">
           <label
@@ -178,19 +189,21 @@ export function TaskQuickForm({
           >
             {t("taskQuickTime")}
           </label>
-          <Input
+          <DateTimePicker
             id={fieldId("hora")}
-            type="time"
+            mode="time"
             disabled={!hasDate}
             aria-describedby={fieldId("fecha-hint")}
-            {...register("hora")}
+            value={time.value}
+            onChange={time.onChange}
           />
         </div>
         <p
           id={fieldId("fecha-hint")}
-          className="col-span-full -mt-1 text-xs text-muted"
+          aria-live="polite"
+          className={cn("col-span-full -mt-1 text-xs", overdue ? "font-medium text-warning" : "text-muted")}
         >
-          {hasDate ? t("taskQuickTimeHint") : t("taskQuickNoDateHint")}
+          {overdue ? t("taskQuickPastHint") : hasDate ? t("taskQuickTimeHint") : t("taskQuickNoDateHint")}
         </p>
       </div>
 

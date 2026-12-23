@@ -17,8 +17,7 @@ function statusColor(status: string) {
 }
 
 export function HealthStatus({ status, checkedAt, components }: HealthStatusProps) {
-  const { t, lang } = useLanguage();
-  const locale = lang === "en" ? "en-US" : "es-CR";
+  const { t, locale } = useLanguage();
 
   let formattedDate: string | null = null;
   if (checkedAt) {

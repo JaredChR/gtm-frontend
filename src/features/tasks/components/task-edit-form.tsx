@@ -3,13 +3,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useController, useForm } from "react-hook-form";
 import { z } from "zod";
 import { localDateTimeInputToUtc, utcToLocalDateTimeInput } from "@/lib/date-time";
 import { apiErrorCode, apiErrorMessage } from "@/lib/translate-api-error";
 import { useLanguage } from "@/providers/language-provider";
 import { InlineAlert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
+import { DateTimePicker } from "@/shared/ui/date-time-picker";
 import { Input, Select, Textarea } from "@/shared/ui/input";
 import type { Task } from "@/types/task";
 import { invalidateTaskViews } from "../lib/task-queries";
@@ -51,6 +52,7 @@ export function TaskEditForm({ task, onSaved, onCancel }: TaskEditFormProps) {
   type EditValues = z.infer<typeof schema>;
 
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors },
@@ -65,6 +67,7 @@ export function TaskEditForm({ task, onSaved, onCancel }: TaskEditFormProps) {
     },
   });
 
+  const { field: due } = useController({ control, name: "fechaVencimiento" });
   const mutation = useMutation({
     mutationFn: (values: EditValues) =>
       taskService.save(task.id, {
@@ -149,11 +152,12 @@ export function TaskEditForm({ task, onSaved, onCancel }: TaskEditFormProps) {
         <label htmlFor="edit-task-due-date" className={labelClass}>
           {t("taskQuickDate")}
         </label>
-        <Input
+        <DateTimePicker
           id="edit-task-due-date"
-          type="datetime-local"
+          mode="datetime"
           aria-describedby="edit-task-due-help"
-          {...register("fechaVencimiento")}
+          value={due.value}
+          onChange={due.onChange}
         />
         <p id="edit-task-due-help" className="text-xs text-muted">
           {t("taskEditDueHelp")}

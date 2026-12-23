@@ -3,7 +3,7 @@ import { E2E_BASE_URL, loginThroughUi, registerTestUser } from "./support/users"
 
 const TIME_ZONE = "America/Costa_Rica";
 
-function costaRicaDeadline(dayOffset: number, hours: number, minutes: number) {
+function costaRicaDeadline(dayOffset: number, hours: number, minutes: number, clock: "h12" | "h23") {
   const todayInZone = new Intl.DateTimeFormat("en-CA", {
     timeZone: TIME_ZONE,
     year: "numeric",
@@ -15,7 +15,7 @@ function costaRicaDeadline(dayOffset: number, hours: number, minutes: number) {
   const pad = (value: number) => String(value).padStart(2, "0");
   const datePart = `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
   const input = `${datePart}T${pad(hours)}:${pad(minutes)}`;
-  const expectedEs = new Intl.DateTimeFormat("es-CR", {
+  const expectedEs = new Intl.DateTimeFormat(`es-CR-u-hc-${clock}`, {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: TIME_ZONE,
@@ -24,6 +24,68 @@ function costaRicaDeadline(dayOffset: number, hours: number, minutes: number) {
 }
 
 test.describe("Tareas, etiquetas, recordatorios y calendario", () => {
+  test("el código HEX y los campos HSV caben en inglés con el cuentagotas", async ({ page }) => {
+    await loginThroughUi(page, await registerTestUser("palette"));
+    await page.goto("/etiquetas");
+    await page.getByRole("button", { name: "English EN" }).click();
+    await page.getByRole("button", { name: "New subject" }).click();
+    await page.getByTitle("Custom", { exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    const hex = dialog.getByLabel("Pick the custom color");
+    for (const width of [1280, 480, 320]) {
+      await page.setViewportSize({ width, height: 850 });
+      const label = dialog.getByText("HEX", { exact: true });
+      expect(await label.evaluate((el) => el.clientHeight)).toBeLessThanOrEqual(20);
+      expect(await hex.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+    }
+    for (const [name, value] of [["Hue", "240"], ["Saturation", "100"], ["Brightness", "100"]]) {
+      await dialog.getByRole("textbox", { name, exact: true }).fill(value);
+    }
+    await expect(hex).toHaveValue("#0000ff");
+  });
+
+  test("el mes cabe al entrar y el doble clic abre una tarea para el día elegido", async ({ page }) => {
+    await loginThroughUi(page, await registerTestUser("month"));
+    await page.setViewportSize({ width: 1920, height: 951 });
+    await page.goto("/calendario");
+    const grid = page.getByRole("grid");
+    await expect(grid).toBeVisible();
+    for (const [width, height] of [[1920, 951], [1366, 768], [1280, 720]]) {
+      await page.setViewportSize({ width, height });
+      expect(await grid.evaluate((node) => node.getBoundingClientRect().bottom)).toBeLessThanOrEqual(height);
+    }
+    const cell = grid.getByRole("gridcell").nth(12);
+    const key = await cell.getAttribute("data-day");
+    await cell.dblclick();
+    await expect(page.getByLabel("Fecha de entrega")).toHaveText(key!.split("-").reverse().join("/"));
+  });
+
+  test("elige mes, año y hora de 12 h a 320 px", async ({ page }) => {
+    await loginThroughUi(page, await registerTestUser("picker"));
+    await page.goto("/tareas");
+    await page.getByRole("banner").getByRole("button", { name: "Nueva tarea" }).click();
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.getByLabel("Fecha de entrega").click();
+    const calendar = page.getByRole("dialog", { name: "Elegir fecha" });
+    await calendar.getByRole("button", { name: /^\d+ de \w+ de \d{4}$/ }).click();
+    await calendar.getByRole("button", { name: /^\d{4}$/ }).click();
+    await calendar.getByRole("button", { name: /^\d{4}$/ }).first().click();
+    await calendar.getByRole("button", { name: "febrero", exact: true }).click();
+    await calendar.getByRole("button", { name: /, 15 de febrero/ }).click();
+    await calendar.getByRole("button", { name: "Aplicar" }).click();
+    await expect(page.getByLabel("Fecha de entrega")).toHaveText(/15\/02\//);
+    await page.getByLabel("Hora", { exact: true }).click();
+    const clock = page.getByRole("dialog", { name: "Elegir hora" });
+    await clock.getByText("12 h", { exact: true }).click();
+    await clock.getByText("PM", { exact: true }).click();
+    await clock.getByLabel("Horas", { exact: true }).fill("11");
+    await clock.getByRole("button", { name: "45 min" }).click();
+    expect(await clock.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+    await clock.getByRole("button", { name: "Aplicar" }).click();
+    await expect(page.getByLabel("Hora", { exact: true })).toHaveText("11:45 PM");
+  });
+
   test("adjuntos: rechaza un byte de más y guarda 8 MB con el formulario multipart", async ({ page }) => {
     await loginThroughUi(page, await registerTestUser("files"));
     await page.goto("/tareas");
@@ -53,6 +115,11 @@ test.describe("Tareas, etiquetas, recordatorios y calendario", () => {
     await page.waitForURL("**/etiquetas");
     await page.getByRole("button", { name: "Nueva materia" }).click();
     await page.getByLabel("Nombre", { exact: true }).fill("Cálculo");
+    await page.getByTitle("Personalizado", { exact: true }).click();
+    const hex = page.getByLabel("Elige el color personalizado");
+    await hex.fill("#ff0000");
+    await page.getByRole("slider", { name: "Brillo" }).press("ArrowLeft");
+    await expect(hex).toHaveValue("#fc0000");
     await page.getByRole("button", { name: "Crear materia" }).click();
     await expect(page.getByRole("main").getByText("Cálculo", { exact: true })).toBeVisible();
 
@@ -64,9 +131,19 @@ test.describe("Tareas, etiquetas, recordatorios y calendario", () => {
     await page.getByLabel("Descripción").fill("Repasar límites y derivadas");
     await dialog.getByText("Alta", { exact: true }).click();
 
-    const deadline = costaRicaDeadline(0, 10, 30);
-    await dialog.getByLabel("Fecha de entrega").fill(deadline.input.slice(0, 10));
-    await dialog.getByLabel("Hora", { exact: true }).fill(deadline.input.slice(11));
+    const deadline = costaRicaDeadline(0, 10, 30, "h12");
+    await dialog.getByLabel("Fecha de entrega").click();
+    await page.locator('button[aria-current="date"]').click();
+    await page.getByRole("button", { name: "Aplicar" }).click();
+    await dialog.getByLabel("Hora", { exact: true }).click();
+    await page.keyboard.press("Escape");
+    await expect(dialog.getByLabel("Hora", { exact: true })).toBeFocused();
+    await dialog.getByLabel("Hora", { exact: true }).click();
+    await page.getByText("12 h", { exact: true }).click();
+    await page.getByText("AM", { exact: true }).click();
+    await page.getByLabel("Horas", { exact: true }).fill("10");
+    await page.getByRole("button", { name: "30 min" }).click();
+    await page.getByRole("button", { name: "Aplicar" }).click();
     await page.getByRole("button", { name: "Crear tarea" }).click();
 
     const taskLink = page.getByRole("link", { name: "Preparar examen de cálculo" });
@@ -95,8 +172,13 @@ test.describe("Tareas, etiquetas, recordatorios y calendario", () => {
     await expect(page.getByText("Repasar límites y derivadas")).toBeVisible();
     await expect(page.getByRole("checkbox", { name: "Cálculo" })).toBeChecked();
 
-    const reminder = costaRicaDeadline(1, 10, 0);
-    await page.getByLabel("Fecha y hora").fill(reminder.input);
+    const reminder = costaRicaDeadline(1, 10, 0, "h23");
+    await page.getByLabel("Fecha y hora", { exact: true }).click();
+    await page.locator('button[aria-current="date"]').press("ArrowRight");
+    await page.getByText("24 h", { exact: true }).click();
+    await page.getByLabel("Horas", { exact: true }).fill("10");
+    await page.getByLabel("Minutos", { exact: true }).fill("00");
+    await page.getByRole("button", { name: "Aplicar" }).click();
     await page.getByRole("button", { name: "Crear recordatorio" }).click();
     await expect(page.getByText("Pendiente", { exact: true }).last()).toBeVisible();
     await expect(page.getByText(reminder.expectedEs)).toBeVisible();
@@ -128,6 +210,57 @@ test.describe("Tareas, etiquetas, recordatorios y calendario", () => {
     await page.getByRole("button", { name: "Limpiar filtros" }).first().click();
     await expect(page.getByRole("link", { name: "Preparar examen final de cálculo" })).toBeVisible();
   });
+
+  for (const [zone, utc, elsewhere] of [
+    ["America/Costa_Rica", "2031-05-15T23:30:00Z", "Asia/Tokyo"],
+    ["Asia/Tokyo", "2031-05-15T08:30:00Z", "America/Costa_Rica"],
+  ]) {
+    test(`la hora elegida en ${zone} viaja en UTC y se muestra igual`, async ({ browser }) => {
+      const user = await registerTestUser("utc");
+      const open = async (timezoneId: string) => {
+        const context = await browser.newContext({ baseURL: E2E_BASE_URL, locale: "es-CR", timezoneId });
+        const page = await context.newPage();
+        await loginThroughUi(page, user);
+        return page;
+      };
+      const page = await open(zone);
+      await page.goto("/tareas");
+      await page.getByRole("banner").getByRole("button", { name: "Nueva tarea" }).click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByLabel("Título").fill("Entrega con hora");
+      await dialog.getByLabel("Fecha de entrega").click();
+      const picker = page.getByRole("dialog", { name: "Elegir fecha" });
+      await picker.getByRole("button", { name: /^\d+ de \w+ de \d{4}$/ }).click();
+      await picker.getByRole("button", { name: /^\d{4}$/ }).click();
+      await picker.getByRole("button", { name: "Años siguientes" }).click();
+      await picker.getByRole("button", { name: "2031", exact: true }).click();
+      await picker.getByRole("button", { name: "mayo", exact: true }).click();
+      await picker.getByRole("button", { name: /, 15 de mayo/ }).click();
+      await picker.getByRole("button", { name: "Aplicar" }).click();
+      await dialog.getByLabel("Hora", { exact: true }).click();
+      await page.getByLabel("Horas", { exact: true }).fill("17");
+      await page.getByRole("button", { name: "30 min" }).click();
+      await page.getByRole("button", { name: "Aplicar" }).click();
+      const created = page.waitForResponse((res) => res.request().method() === "POST" && res.url().endsWith("/tareas"));
+      await page.getByRole("button", { name: "Crear tarea" }).click();
+      const response = await created;
+      expect(response.request().postDataJSON().fechaVencimiento).toBe(utc);
+      expect((await response.json()).data.fechaVencimiento).toBe(utc);
+
+      await page.getByRole("link", { name: "Entrega con hora" }).click();
+      const due = page.locator(`time[datetime="${utc}"]`);
+      await expect(due).toHaveText(/^15 .*17:30$/);
+      await page.evaluate(() => localStorage.setItem("gtm_clock", "12"));
+      await page.reload();
+      await expect(due).toHaveText(/^15 .*5:30\sp\.\sm\.$/);
+
+      const other = await open(elsewhere);
+      await other.goto(new URL(page.url()).pathname);
+      await expect(other.locator(`time[datetime="${utc}"]`)).toHaveText(
+        elsewhere === "Asia/Tokyo" ? /^16 .*08:30$|^16 .*[^\d]8:30$/ : /^15 .*0?2:30$/,
+      );
+    });
+  }
 
   test("QA-10: una segunda cuenta no ve tareas ni etiquetas ajenas", async ({ browser, page }) => {
     const owner = await registerTestUser("owner");

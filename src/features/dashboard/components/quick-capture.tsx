@@ -4,13 +4,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useController, useForm } from "react-hook-form";
 import { z } from "zod";
 import { buildDueDate, dateInputValue } from "@/features/tasks/lib/due-date";
 import { taskService } from "@/features/tasks/lib/task-service";
 import { apiErrorMessage } from "@/lib/translate-api-error";
 import { useLanguage } from "@/providers/language-provider";
 import { Button } from "@/shared/ui/button";
+import { DateTimePicker } from "@/shared/ui/date-time-picker";
 import type { Task } from "@/types/task";
 
 interface QuickCaptureProps {
@@ -32,6 +33,7 @@ export function QuickCapture({ now, onCreated }: QuickCaptureProps) {
   );
   type Values = z.infer<typeof schema>;
   const {
+    control,
     register,
     handleSubmit,
     reset,
@@ -39,6 +41,7 @@ export function QuickCapture({ now, onCreated }: QuickCaptureProps) {
     formState: { errors },
   } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { titulo: "", hora: "" } });
 
+  const { field: time } = useController({ control, name: "hora" });
   const mutation = useMutation({
     mutationFn: (values: Values) =>
       taskService.create({
@@ -79,11 +82,12 @@ export function QuickCapture({ now, onCreated }: QuickCaptureProps) {
         <label htmlFor="captura-hoy-hora" className="sr-only">
           {t("todayCaptureTime")}
         </label>
-        <input
+        <DateTimePicker
           id="captura-hoy-hora"
-          type="time"
-          className="h-11 w-full rounded-lg sm:w-[6.75rem] border border-border-strong bg-surface px-2 text-sm tabular-nums text-foreground focus:border-accent focus:outline-none"
-          {...register("hora")}
+          mode="time"
+          className="sm:w-32"
+          value={time.value}
+          onChange={time.onChange}
         />
         <Button type="submit" disabled={mutation.isPending} className="shrink-0">
           {mutation.isPending ? t("todayCaptureAdding") : t("todayCaptureSubmit")}
