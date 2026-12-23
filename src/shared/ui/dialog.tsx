@@ -57,10 +57,12 @@ export function Dialog({
       role={role}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
-      onClose={() => {
-        if (openRef.current) onClose();
+      onClose={(event) => {
+        // React propaga también los eventos de los selectores dentro del diálogo.
+        if (event.target === event.currentTarget && openRef.current) onClose();
       }}
       onCancel={(event) => {
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         onClose();
       }}

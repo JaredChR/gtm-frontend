@@ -23,7 +23,7 @@ function useDueLabel(task: Task, group: TaskGroupKey) {
   const { locale } = useLanguage();
   const due = parseUtcDateTime(task.dueDate);
   if (!due) return null;
-  // Igual que el detalle («9:00 a. m.»); el espacio fijo evita partir «p. m.».
+  // Igual que el detalle («21:00» o «9:00 p. m.»); el espacio fijo evita partir «p. m.».
   const time = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" })
     .format(due)
     .replace(/\s/g, "\u00a0");

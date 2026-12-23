@@ -54,7 +54,6 @@ export function formatLocalTime(value: string | null | undefined, locale: string
   return formatLocalDateTime(value, locale, {
     hour: "2-digit",
     minute: "2-digit",
-    hour12: false,
   });
 }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatLocalDate,
+  formatLocalDateTime,
   formatLocalTime,
   localDateTimeInputToUtc,
   localDayBoundsUtc,
@@ -9,6 +10,18 @@ import {
 } from "./date-time";
 
 describe("política temporal UTC del cliente", () => {
+  it("muestra la hora elegida con el reloj elegido, también a medianoche", () => {
+    const evening = localDateTimeInputToUtc("2026-12-20T17:30");
+    const midnight = localDateTimeInputToUtc("2026-12-20T00:05");
+    for (const locale of ["es-CR", "en-US"]) {
+      expect(formatLocalTime(evening, `${locale}-u-hc-h23`)).toBe("17:30");
+      expect(formatLocalTime(midnight, `${locale}-u-hc-h23`)).toBe("00:05");
+      expect(formatLocalTime(evening, `${locale}-u-hc-h12`)).toMatch(/^05:30\s+p\.?\s?m\.?$/i);
+      expect(formatLocalTime(midnight, `${locale}-u-hc-h12`)).toMatch(/^12:05\s+a\.?\s?m\.?$/i);
+      expect(formatLocalDateTime(evening, `${locale}-u-hc-h23`)).toMatch(/17:30$/);
+    }
+  });
+
   it("interpreta Z, offsets y naive como instantes correctos", () => {
     const utc = parseUtcDateTime("2026-12-20T10:00:00Z");
     const offset = parseUtcDateTime("2026-12-20T04:00:00-06:00");
@@ -50,7 +63,7 @@ describe("política temporal UTC del cliente", () => {
   it("formatea fechas UTC en la zona local y admite locale", () => {
     const value = "2026-12-20T10:00:00Z";
     expect(formatLocalDate(value, "es-CR")).not.toBe("");
-    expect(formatLocalTime(value, "en-US")).toMatch(/^\d{2}:\d{2}$/);
+    expect(formatLocalTime(value, "en-US-u-hc-h23")).toMatch(/^\d{2}:\d{2}$/);
     expect(formatLocalDate("inválida", "es-CR")).toBe("");
   });
 });

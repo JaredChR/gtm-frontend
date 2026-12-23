@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+### Added
+- Paleta propia de materias con tono, saturación, brillo, HEX y cuentagotas del navegador.
+- Selector de fecha y hora con reloj de 12 o 24 h; los recordatorios no admiten momentos pasados y una tarea vencida avisa antes de crearse.
+- Mensajes para los topes de tareas diarias, materias y archivos de `gtm-api`.
+- Reloj con la fecha local en «Hoy», correo de contacto en la portada y recuperación de contraseña en el pie.
+- Sección de donaciones, términos renovados, banderas de idioma y nueva ficha de perfil.
+
+### Fixed
+- Todas las horas respetan el formato de 12 o 24 h elegido; antes solo lo hacía el selector.
+- «Funciones» y los demás accesos de la portada vuelven a la sección aunque la URL ya tenga su ancla.
+
 ### Changed
 - Los tipos de transporte se generan desde un snapshot revisado del OpenAPI de `gtm-api` (`openapi/gtm-api-v2.json`, ADR-0005) en lugar de escribirse a mano. El CI comprueba los tipos y la pila E2E compara el snapshot con la API real.
 - Al crear una tarea sin fecha se omite `fechaVencimiento` en lugar de enviar `null`, como define el contrato.

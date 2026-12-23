@@ -5,8 +5,9 @@ import Link from "next/link";
 import { routes } from "@/config/routes";
 import { site } from "@/config/site";
 import { useLanguage } from "@/providers/language-provider";
+import { SketchNumber } from "@/shared/brand/sketches";
 
-const LAST_UPDATED = "2025-12-01";
+const LAST_UPDATED = "2026-12-22";
 
 const SECTIONS = [
   { id: "introduccion", title: "tosIntroTitle", body: ["tosIntroText"] },
@@ -25,7 +26,24 @@ const SECTIONS = [
 ] as const;
 
 const tocLink =
-  "block rounded-md border-l-2 border-transparent py-1.5 pl-3 text-sm text-muted transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent";
+  "flex items-center gap-2 rounded-md py-1.5 text-sm text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent";
+
+function SectionTitle({ title, compact = false }: { title: string; compact?: boolean }) {
+  const parts = /^(\d+)\. (.+)$/.exec(title);
+  if (!parts) return title;
+  const [, number, text] = parts;
+  return (
+    <>
+      <SketchNumber
+        number={Number(number)}
+        className={compact ? "relative size-6 text-sm" : "relative size-9 text-lg"}
+      />
+      <span>
+        <span className="sr-only">. </span>{text}
+      </span>
+    </>
+  );
+}
 
 export default function TermsOfServicePage() {
   const { t, lang } = useLanguage();
@@ -45,13 +63,13 @@ export default function TermsOfServicePage() {
             {SECTIONS.map((section) => (
               <li key={section.id}>
                 <a href={`#${section.id}`} className={tocLink}>
-                  {t(section.title)}
+                  <SectionTitle title={t(section.title)} compact />
                 </a>
               </li>
             ))}
             <li>
               <a href="#contacto" className={tocLink}>
-                {t("tosContactTitle")}
+                <SectionTitle title={t("tosContactTitle")} compact />
               </a>
             </li>
           </ol>
@@ -86,9 +104,9 @@ export default function TermsOfServicePage() {
             >
               <h2
                 id={`${section.id}-titulo`}
-                className="text-xl font-semibold tracking-tight"
+                className="flex items-center gap-3 text-xl font-semibold tracking-tight"
               >
-                {t(section.title)}
+                <SectionTitle title={t(section.title)} />
               </h2>
               {section.body.map((key) => (
                 <p key={key} className="mt-3 text-pretty leading-7 text-muted">
@@ -116,8 +134,8 @@ export default function TermsOfServicePage() {
             aria-labelledby="contacto-titulo"
             className="scroll-mt-28 py-8"
           >
-            <h2 id="contacto-titulo" className="text-xl font-semibold tracking-tight">
-              {t("tosContactTitle")}
+            <h2 id="contacto-titulo" className="flex items-center gap-3 text-xl font-semibold tracking-tight">
+              <SectionTitle title={t("tosContactTitle")} />
             </h2>
             <p className="mt-3 text-pretty leading-7 text-muted">
               {t("tosContactText")}{" "}

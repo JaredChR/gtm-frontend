@@ -42,7 +42,13 @@ describe("TaskQuickForm", () => {
 
     await userEvent.type(screen.getByLabelText("Título"), "  Laboratorio  ");
     await userEvent.type(screen.getByLabelText("Descripción"), "  Revisar gráficos  ");
-    await userEvent.type(screen.getByLabelText("Hora"), "14:30");
+    await userEvent.click(screen.getByLabelText("Hora"));
+    for (const [label, value] of [["Horas", "14"], ["Minutos", "30"]]) {
+      const input = screen.getByLabelText(label);
+      await userEvent.clear(input);
+      await userEvent.type(input, value);
+    }
+    await userEvent.click(screen.getByRole("button", { name: "Aplicar" }));
     await userEvent.click(screen.getByRole("radio", { name: "Alta" }));
     await screen.findByRole("option", { name: "Física" });
     await userEvent.selectOptions(screen.getByLabelText("Materia"), "4");
@@ -57,6 +63,45 @@ describe("TaskQuickForm", () => {
       etiquetasIds: [4],
     });
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith(expect.objectContaining({ id: "9" })));
+  });
+
+  it("elige un día bisiesto, permite cancelar y quitar la fecha", async () => {
+    renderWithProviders(<TaskQuickForm defaultDate="2028-01-31" />);
+    const date = screen.getByLabelText("Fecha de entrega");
+    await userEvent.click(date);
+    await userEvent.click(screen.getByRole("button", { name: "Mes siguiente" }));
+    await userEvent.click(screen.getByRole("button", { name: /martes, 29 de febrero de 2028/i }));
+    await userEvent.click(screen.getByRole("button", { name: "Aplicar" }));
+    expect(date).toHaveTextContent("29/02/2028");
+    await userEvent.click(date);
+    expect(screen.queryByRole("button", { name: /^(Hoy|Mañana)$/ })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Mes siguiente" }));
+    await userEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(date).toHaveTextContent("29/02/2028");
+    await userEvent.click(date);
+    await userEvent.click(screen.getByRole("button", { name: "Quitar" }));
+    expect(screen.getByLabelText("Hora")).toBeDisabled();
+  });
+
+  it("salta de año y mes sin perder el día y ajusta el fin de mes", async () => {
+    renderWithProviders(<TaskQuickForm defaultDate="2028-01-31" />);
+    const date = screen.getByLabelText("Fecha de entrega");
+    await userEvent.click(date);
+    await userEvent.click(screen.getByRole("button", { name: "31 de enero de 2028" }));
+    await userEvent.click(screen.getByRole("button", { name: "2028" }));
+    await userEvent.click(screen.getByRole("button", { name: "2029" }));
+    await userEvent.click(screen.getByRole("button", { name: /febrero/i }));
+    await userEvent.click(screen.getByRole("button", { name: "Aplicar" }));
+    expect(date).toHaveTextContent("28/02/2029");
+  });
+
+  it("avisa si la fecha ya pasó, sin impedir crear la tarea", async () => {
+    createMock.mockResolvedValue({ id: "2", title: "Ensayo", status: "PENDIENTE", priority: "MEDIA" });
+    renderWithProviders(<TaskQuickForm defaultDate="2020-01-10" />);
+    expect(screen.getByText(/la tarea se creará como atrasada/)).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Título"), "Ensayo");
+    await userEvent.click(screen.getByRole("button", { name: "Crear tarea" }));
+    await waitFor(() => expect(createMock).toHaveBeenCalledTimes(1));
   });
 
   it("permite crear sin fecha", async () => {

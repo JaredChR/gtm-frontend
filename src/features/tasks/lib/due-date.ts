@@ -1,16 +1,21 @@
 import { formatDateKey } from "@/features/calendar/lib/calendar-dates";
-import { localDateTimeInputToUtc, parseUtcDateTime, toUtcIsoString } from "@/lib/date-time";
+import { formatLocalTime, localDateTimeInputToUtc, parseUtcDateTime, toUtcIsoString } from "@/lib/date-time";
 
 /** Hora por defecto cuando se indica el día pero no la hora de entrega. */
 export const END_OF_DAY_TIME = "23:59";
 
-/** Valor `YYYY-MM-DD` en hora local para `<input type="date">`. */
+/** Esa misma hora escrita con el reloj de 12 o 24 h del locale. */
+export function endOfDayLabel(locale: string) {
+  return formatLocalTime(new Date(2000, 0, 1, 23, 59).toISOString(), locale);
+}
+
+/** Valor `YYYY-MM-DD` en hora local para el calendario. */
 export function dateInputValue(date: Date) {
   return formatDateKey(date);
 }
 
 /**
- * Convierte fecha y hora locales (inputs nativos) al instante UTC que espera la
+ * Convierte fecha y hora locales al instante UTC que espera la
  * API. Sin fecha no hay vencimiento; sin hora, vence al final del día.
  */
 export function buildDueDate(date: string, time: string): string | null {

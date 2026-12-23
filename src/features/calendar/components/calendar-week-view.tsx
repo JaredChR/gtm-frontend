@@ -51,6 +51,9 @@ export function CalendarWeekView({
           <section
             key={key}
             aria-labelledby={headingId}
+            onDoubleClick={(event) => {
+              if (!(event.target as HTMLElement).closest("a,button,input,label")) onAdd(key);
+            }}
             className="grid grid-cols-[8.5rem_minmax(0,1fr)_auto] items-start gap-x-3 py-2 md:grid-cols-[10rem_minmax(0,1fr)_auto] md:gap-x-6"
           >
             <h3 id={headingId} className="flex min-h-11 items-center gap-3">

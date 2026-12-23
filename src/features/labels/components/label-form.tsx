@@ -11,6 +11,7 @@ import { InlineAlert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import type { Label } from "@/types/label";
+import { ColorPalette } from "./color-palette";
 import { isLabelDuplicateError, labelErrorText } from "../lib/label-errors";
 import type { GuardarEtiquetaInput } from "../lib/label-service";
 import {
@@ -36,7 +37,7 @@ interface LabelFormProps {
 /**
  * Nombre y color de una materia. El color se elige entre una paleta probada
  * en ambos temas (radios con nombre accesible y marca visible) o, como
- * alternativa, con el selector nativo.
+ * alternativa, con la paleta HSV y el código hexadecimal.
  */
 export function LabelForm({ label, defaultColor, takenNames, onSubmit, onCancel }: LabelFormProps) {
   const { t, tf } = useLanguage();
@@ -75,6 +76,7 @@ export function LabelForm({ label, defaultColor, takenNames, onSubmit, onCancel 
     handleSubmit,
     control,
     setError,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(schema),
@@ -150,19 +152,12 @@ export function LabelForm({ label, defaultColor, takenNames, onSubmit, onCancel 
           />
         </div>
         {isCustom ? (
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <input
-              id={fieldId("custom")}
-              type="color"
-              aria-invalid={colorError ? true : undefined}
-              aria-describedby={colorError ? fieldId("custom-error") : undefined}
-              className="h-11 w-16 cursor-pointer rounded-lg border border-border-strong bg-surface p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              {...register("custom")}
-            />
-            <label htmlFor={fieldId("custom")} className="text-sm">
-              {t("labelsViewColorCustomPick")}
-            </label>
-          </div>
+          <ColorPalette
+            id={fieldId("custom")}
+            value={custom}
+            errorId={colorError ? fieldId("custom-error") : undefined}
+            onChange={(hex) => setValue("custom", hex, { shouldDirty: true, shouldValidate: Boolean(colorError) })}
+          />
         ) : null}
         {colorError ? (
           <p id={fieldId("custom-error")} role="alert" className="text-sm text-danger">
@@ -171,18 +166,22 @@ export function LabelForm({ label, defaultColor, takenNames, onSubmit, onCancel 
         ) : null}
       </fieldset>
 
-      <div className="rounded-lg border border-border bg-background px-3 py-2.5">
-        <p className="text-xs text-muted">{t("labelsViewPreview")}</p>
-        <p className="mt-1 flex min-w-0 items-center gap-2 text-sm font-medium">
+      <div className="space-y-1.5">
+        <p className="text-sm font-medium">{t("labelsViewPreview")}</p>
+        {/* La misma cinta y tipografía que tendrá la materia en la lista. */}
+        <div className="flex items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2.5">
           <span
             aria-hidden
-            className="size-2.5 shrink-0 rounded-full ring-1 ring-inset ring-black/10"
+            className="h-9 w-6 shrink-0 rounded-t-sm bg-muted-soft [clip-path:polygon(0_0,100%_0,100%_100%,50%_76%,0_100%)]"
             style={{ backgroundColor: COLOR_PATTERN.test(previewColor) ? previewColor : undefined }}
           />
-          <span className={cn("truncate", !nombre?.trim() && "font-normal text-subtle")}>
-            {nombre?.trim() || t("labelsViewPreviewPlaceholder")}
-          </span>
-        </p>
+          <div className="min-w-0">
+            <p className={cn("truncate font-semibold sm:text-lg", !nombre?.trim() && "text-subtle")}>
+              {nombre?.trim() || t("labelsViewPreviewPlaceholder")}
+            </p>
+            {editing ? null : <p className="text-xs text-muted">{t("labelsViewPendingNone")}</p>}
+          </div>
+        </div>
       </div>
 
       {serverError ? <InlineAlert tone="danger">{serverError}</InlineAlert> : null}

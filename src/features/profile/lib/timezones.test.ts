@@ -25,8 +25,8 @@ describe("timezones", () => {
 
   it("muestra la hora actual de la zona en 24 h", () => {
     const now = new Date("2026-12-20T20:05:00Z");
-    expect(zoneClock("America/Costa_Rica", now, "es-CR")).toBe("14:05");
-    expect(zoneClock("Europe/Madrid", now, "en-US")).toBe("21:05");
+    expect(zoneClock("America/Costa_Rica", now, "es-CR-u-hc-h23")).toBe("14:05");
+    expect(zoneClock("Europe/Madrid", now, "en-US-u-hc-h23")).toBe("21:05");
   });
 
   it("añade zonas válidas fuera de la lista sin duplicar las conocidas", () => {

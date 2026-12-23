@@ -17,8 +17,8 @@ de la agenda descritas en la sección 6. La decisión está en
 - **Ilustración:** los dibujos de margen de portada continúan en la agenda.
   `AgendaSketch` identifica cada sección junto al título; en «Hoy» destaca
   la fecha con el canto azul de la hoja. Los dibujos son decorativos
-  (`aria-hidden`) y usan los colores del tema. La trama de puntos de la
-  ficha de perfil se reserva al margen sin texto.
+  (`aria-hidden`) y usan los colores del tema. La ficha de
+  perfil reserva la ilustración al margen sin texto.
 - **Anotaciones:** las pestañas agrupan tareas por fecha, el tachado a lápiz
   marca las completadas y un círculo señala hoy en el mes y la semana. La
   selección del calendario mantiene su contorno rectangular independiente.
@@ -107,7 +107,10 @@ La agenda de ejemplo usa `animate-rise-in` (260 ms) para las tareas,
 `animate-draw` (420 ms) para los trazos a lápiz (círculo de la fecha y marcas
 de verificación), la clase `.pencil-strike` para el tachado y
 `animate-sparkle` (520 ms) para los destellos de la semana completa. Con
-`prefers-reduced-motion: reduce` se suprimen las animaciones y transiciones.
+`prefers-reduced-motion: reduce` se suprimen las animaciones, sus retardos y
+las transiciones. En el perfil, `animate-settle` (420 ms) escalona las
+secciones, y `animate-ink` y `animate-stamp` trazan la ficha: escritura,
+escudo y verificación. El dibujo se repite solo al guardar los datos.
 
 ## 5. Componentes compartidos (`src/shared`)
 
@@ -120,7 +123,7 @@ de verificación), la clase `.pencil-strike` para el tachado y
 | `ConfirmDialog` | `ui/confirm-dialog.tsx` | `alertdialog`; el foco inicial va a «Cancelar». |
 | `Skeleton`, `EmptyState`, `Progress` | `ui/feedback.tsx` | Carga sin saltos, estado vacío orientado a acción, `progressbar` con nombre. |
 | `Logo`, `LogoMark` | `brand/logo.tsx` | Símbolo adaptado al tema; favicon en `src/app/icon.svg`. |
-| `LanguageSwitcher`, `ThemeToggle` | `components/` | Control segmentado con `aria-pressed`; nombres «Español ES» / «English EN». |
+| `LanguageSwitcher`, `ThemeToggle` | `components/` | Control segmentado con `aria-pressed`; nombres «Español ES» / «English EN». Banderas oficiales en SVG (`brand/flags`, de `flag-icons`) a 32 × 24 px, con el código al lado (oculto en la cabecera pública móvil). |
 
 Acceso, registro, recuperación, restablecimiento y callback OAuth comparten
 `AccountLayout` (ilustración de margen, titular y formulario sin tarjeta) y
@@ -166,9 +169,14 @@ comprueba la sesión, y un aviso con reintento si no hay conexión.
   El detalle reúne notas, subtareas, archivos, materias y avisos. La edición
   usa `Dialog` y la eliminación de tareas y archivos usa `ConfirmDialog`.
 - **Calendario:** mes con navegación por flechas y agenda del día, o semana
-  con entregas por día. En móvil los puntos remiten al detalle del día.
-- **Materias y perfil:** creación y edición de materias en diálogo. El perfil
-  separa datos, contraseña, sesiones y eliminación de la cuenta.
+  con entregas por día. El doble clic en un día abre una tarea nueva con
+  esa fecha. En móvil o con poca altura, los puntos remiten al detalle del día.
+- **Materias y perfil:** creación y edición de materias en diálogo. El color
+  propio se elige en un área HSV, con deslizadores, campos enteros de tono
+  (0–360°), saturación y brillo (0–100 %), código HEX o el
+  cuentagotas del navegador (`EyeDropper`, solo Chromium de escritorio; en
+  el resto no se muestra). El perfil abre con la ficha, la hora de la zona
+  guardada y un índice; separa datos, contraseña, sesiones y eliminación de la cuenta.
 - **Componentes:** `PageHeader` da título y contexto a cada vista;
   `InlineAlert` anuncia errores con `alert` y avisos con `status`.
 

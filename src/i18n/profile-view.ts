@@ -9,6 +9,8 @@ export const profileView: Catalog = {
     profileViewRetry: "Reintentar",
     profileViewLoading: "Cargando tu perfil…",
     profileViewIdentityLabel: "Tu cuenta",
+    profileViewIndexLabel: "Secciones del perfil",
+    profileViewLocalTime: "{time} en {zone}",
 
     profileViewDetailsTitle: "Datos personales",
     profileViewDetailsDescription: "Así te saludamos en la agenda y así ubicamos tu horario.",
@@ -140,6 +142,8 @@ export const profileView: Catalog = {
     profileViewRetry: "Try again",
     profileViewLoading: "Loading your profile…",
     profileViewIdentityLabel: "Your account",
+    profileViewIndexLabel: "Profile sections",
+    profileViewLocalTime: "{time} in {zone}",
 
     profileViewDetailsTitle: "Personal details",
     profileViewDetailsDescription: "How we greet you in your planner and where your schedule happens.",

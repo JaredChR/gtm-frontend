@@ -73,7 +73,7 @@ test.describe("GTM-QA-006 - accesibilidad WCAG 2.2 AA", () => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    await page.getByRole("link", { name: "Ver la agenda" }).click();
+    await page.getByRole("main").getByRole("link", { name: "Ver la agenda" }).click();
     const agenda = page.getByRole("figure", { name: /Vista previa de la agenda/ });
     const control = agenda.getByRole("button");
     await expect(control).toHaveAccessibleName("Reproducir demostración");
@@ -126,6 +126,12 @@ test.describe("GTM-QA-006 - accesibilidad WCAG 2.2 AA", () => {
     ];
     for (const path of protectedPaths) {
       await page.goto(path);
+      if (path === "/perfil") {
+        // La última sección entra con retraso: medir el color final, sin opacidad parcial.
+        await page.locator("#perfil-eliminar").evaluate(async (section) => {
+          await Promise.allSettled(section.getAnimations().map((animation) => animation.finished));
+        });
+      }
       await analyze(page, `${path} ES claro`);
     }
 

@@ -34,8 +34,7 @@ export function TaskList({
   onDelete,
   busy,
 }: TaskListProps) {
-  const { t, lang } = useLanguage();
-  const locale = lang === "en" ? "en-US" : "es-CR";
+  const { t, locale } = useLanguage();
 
   const statusLabel = (status: Task["status"]) => {
     switch (status) {

@@ -235,6 +235,7 @@ function CalendarScreen({ now }: { now: Date }) {
             tasksByDay={tasksByDay}
             labelledBy={PERIOD_HEADING}
             busy={rangeQuery.isPlaceholderData}
+            onAdd={(key) => openNewTask(key)}
             onSelect={(key) => {
               // El foco (y su nombre con la fecha) ya informa del cambio; se
               // vacía el anuncio para que el próximo con los botones se oiga

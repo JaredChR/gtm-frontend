@@ -30,6 +30,7 @@ ESLint, Vitest, Playwright and TypeScript is excluded.
 | Asset | License | Notes |
 |---|---|---|
 | Geist and Geist Mono fonts (`next/font/google`) | SIL Open Font License 1.1 | Downloaded at build time and self-hosted in `.next/static/media`. © Vercel. <https://github.com/vercel/geist-font> |
+| Spain and United States flags in `src/shared/brand/flags` (`flag-icons` 7.9.0) | MIT | © 2013 Panayiotis Lipiridis. Unmodified; license text in the same folder. <https://github.com/lipis/flag-icons> |
 | Lucide icons (via `lucide-react`) | ISC | © Lucide Contributors. |
 | Illustrations in `src/shared/brand/sketches.tsx` and `src/features/landing/components/repo-sketches.tsx` | MIT (this project) | Inline SVG drawn for GTM. |
 

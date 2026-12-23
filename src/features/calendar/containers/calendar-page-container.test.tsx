@@ -202,6 +202,15 @@ describe("CalendarPageContainer", () => {
     expect(within(grid).getByRole("gridcell", { name: /22 de diciembre/ })).toHaveFocus();
   });
 
+  it("abre Nueva tarea con la fecha del doble clic incluso si ya tiene entregas", async () => {
+    renderCalendar();
+    const grid = await screen.findByRole("grid");
+    const cell = within(grid).getByRole("gridcell", { name: /20 de diciembre/ });
+    await userEvent.dblClick(within(cell).getByText("20"));
+    const dialog = await screen.findByRole("dialog", { name: "Nueva tarea" });
+    expect(within(dialog).getByLabelText("Fecha de entrega")).toHaveTextContent("20/12/2026");
+  });
+
   it("ofrece crear una tarea en un día vacío con la fecha ya puesta", async () => {
     renderCalendar();
     const grid = await screen.findByRole("grid");
@@ -212,7 +221,7 @@ describe("CalendarPageContainer", () => {
     await userEvent.click(within(day).getByRole("button", { name: "Añadir tarea" }));
 
     const dialog = await screen.findByRole("dialog", { name: "Nueva tarea" });
-    expect(within(dialog).getByDisplayValue("2026-12-22")).toBeInTheDocument();
+    expect(within(dialog).getByLabelText("Fecha de entrega")).toHaveTextContent("22/12/2026");
   });
 
   it("completa una tarea desde la agenda del día", async () => {

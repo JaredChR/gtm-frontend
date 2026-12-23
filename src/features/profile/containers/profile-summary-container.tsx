@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { KeyRound, MonitorSmartphone, Trash2, UserRound } from "lucide-react";
 import { useState } from "react";
 import { PasswordChangedNotice } from "../components/password-changed-notice";
 import { useLanguage } from "@/providers/language-provider";
@@ -53,6 +54,8 @@ export function ProfileSummaryContainer() {
           <div className="divide-y divide-rule">
             <SettingsSection
               id="perfil-datos"
+              icon={UserRound}
+              order={1}
               title={t("profileViewDetailsTitle")}
               description={t("profileViewDetailsDescription")}
             >
@@ -60,6 +63,8 @@ export function ProfileSummaryContainer() {
             </SettingsSection>
             <SettingsSection
               id="perfil-contrasena"
+              icon={KeyRound}
+              order={2}
               title={t("profileViewPasswordTitle")}
               description={t("profileViewPasswordDescription")}
             >
@@ -67,6 +72,8 @@ export function ProfileSummaryContainer() {
             </SettingsSection>
             <SettingsSection
               id="perfil-sesiones"
+              icon={MonitorSmartphone}
+              order={3}
               title={t("profileViewSessionsTitle")}
               description={t("profileViewSessionsDescription")}
             >
@@ -74,6 +81,8 @@ export function ProfileSummaryContainer() {
             </SettingsSection>
             <SettingsSection
               id="perfil-eliminar"
+              icon={Trash2}
+              order={4}
               tone="danger"
               title={t("profileViewDeleteTitle")}
               description={t("profileViewDeleteDescription")}
@@ -94,8 +103,8 @@ function ProfileSkeleton() {
       <p role="status" className="sr-only">
         {t("profileViewLoading")}
       </p>
-      <div className="flex items-center gap-4 rounded-xl border border-border bg-surface p-4 sm:p-5">
-        <Skeleton className="size-16 rounded-full" />
+      <div className="flex items-center gap-4 rounded-xl border border-border bg-surface p-4 sm:min-h-56 sm:gap-6 sm:p-6">
+        <Skeleton className="size-16 rounded-full sm:size-20" />
         <div className="space-y-2">
           <Skeleton className="h-5 w-40" />
           <Skeleton className="h-4 w-56" />

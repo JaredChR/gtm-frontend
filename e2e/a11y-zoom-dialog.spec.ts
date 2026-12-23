@@ -17,6 +17,15 @@ async function expectNoHorizontalOverflow(page: Page, label: string) {
 
 async function expectNoAxeViolations(page: Page, label: string) {
   await page.waitForTimeout(350);
+  // Medir los colores finales: a media animación la opacidad parcial falsea el contraste.
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+        .map((animation) => animation.finished),
+    ),
+  );
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   const summary = results.violations.map((violation) => ({
     id: violation.id,

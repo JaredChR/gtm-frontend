@@ -5,10 +5,18 @@ import { useSyncExternalStore } from "react";
 const MINUTE = 60_000;
 
 function subscribe(onChange: () => void) {
-  const timer = window.setInterval(onChange, MINUTE / 2);
+  // Se alinea con el cambio de minuto para que los relojes no vayan con retraso.
+  let timer = 0;
+  const schedule = () => {
+    timer = window.setTimeout(() => {
+      onChange();
+      schedule();
+    }, MINUTE - (Date.now() % MINUTE));
+  };
+  schedule();
   window.addEventListener("focus", onChange);
   return () => {
-    window.clearInterval(timer);
+    window.clearTimeout(timer);
     window.removeEventListener("focus", onChange);
   };
 }

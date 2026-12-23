@@ -1,3 +1,22 @@
+export function SketchNumber({ number, className }: { number: number; className: string }) {
+  return (
+    <span className={`inline-grid shrink-0 place-items-center font-semibold text-accent ${className}`}>
+      <svg
+        aria-hidden
+        className="absolute inset-0 size-full"
+        viewBox="0 0 44 44"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      >
+        <path d="M32 6C15-4-4 19 5 33s41 4 35-17C36 5 21 1 11 8" />
+      </svg>
+      {number}
+    </span>
+  );
+}
+
 /** Ilustraciones de margen: solo decorativas, con tinta y papel del tema. */
 export function StudyBreak({ className }: { className?: string }) {
   return (

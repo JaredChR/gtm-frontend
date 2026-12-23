@@ -1,10 +1,23 @@
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { site } from "@/config/site";
 import { renderWithProviders } from "@/test/test-utils";
 import { LandingPage } from "./landing-page";
 
 describe("LandingPage", () => {
+  it("copia solo el identificador de Binance para las donaciones", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<LandingPage />);
+    const section = screen.getByRole("region", { name: "Donación voluntaria" });
+    expect(section).toHaveAttribute("id", "donacion");
+    const donation = within(section);
+    expect(donation.getByText("557031939")).toBeVisible();
+    await user.click(donation.getByRole("button", { name: "Copiar ID de Binance" }));
+    expect(await navigator.clipboard.readText()).toBe("557031939");
+    expect(donation.getByRole("status")).toHaveTextContent("ID copiado");
+  });
+
   it("enlaza a la vista previa de la agenda", () => {
     renderWithProviders(<LandingPage />);
     const preview = screen.getByRole("figure", { name: /vista previa de la agenda/i });

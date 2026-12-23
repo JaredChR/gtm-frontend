@@ -25,6 +25,7 @@ interface CalendarMonthViewProps {
   labelledBy: string;
   busy?: boolean;
   onSelect: (key: string) => void;
+  onAdd: (key: string) => void;
 }
 
 /** Color de la primera materia; neutro si la tarea no tiene materia. */
@@ -63,6 +64,7 @@ export function CalendarMonthView({
   labelledBy,
   busy,
   onSelect,
+  onAdd,
 }: CalendarMonthViewProps) {
   const { t, tf, locale } = useLanguage();
   const hintId = useId();
@@ -159,9 +161,10 @@ export function CalendarMonthView({
                     aria-selected={selected}
                     aria-current={isToday ? "date" : undefined}
                     onClick={() => onSelect(key)}
+                    onDoubleClick={() => onAdd(key)}
                     onKeyDown={(event) => onKeyDown(event, key)}
                     className={cn(
-                      "relative h-14 cursor-pointer border-t border-rule p-0 align-top transition-colors md:h-28 [&:not(:first-child)]:border-l",
+                      "relative cursor-pointer select-none border-t border-rule p-0 align-top transition-colors [&:not(:first-child)]:border-l",
                       "outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-5px] focus-visible:outline-foreground",
                       selected ? "bg-accent-soft" : cn("hover:bg-muted-soft", outside && "bg-background"),
                     )}
@@ -169,7 +172,7 @@ export function CalendarMonthView({
                     {selected ? (
                       <span aria-hidden className="pointer-events-none absolute inset-0 ring-2 ring-inset ring-accent" />
                     ) : null}
-                    <div className="relative flex flex-col items-center gap-1 pt-1.5 text-sm md:items-start md:px-1.5">
+                    <div className="calendar-day relative flex flex-col items-center gap-1 pt-1 text-sm md:px-1.5">
                       <span
                         aria-hidden
                         className={cn(
@@ -188,18 +191,19 @@ export function CalendarMonthView({
                         {tasks.length ? ":" : ""}
                       </span>
                       {tasks.length ? (
-                        <span aria-hidden className="flex gap-0.5 md:hidden">
+                        <span aria-hidden className="calendar-dots flex gap-0.5">
                           {tasks.slice(0, DOTS_PER_DAY).map((task) => (
                             <SubjectDot key={task.id} task={task} className="h-1.5 w-1.5" />
                           ))}
                         </span>
                       ) : null}
                       {tasks.length ? (
-                        <div className="-mx-0.5 hidden w-full space-y-0.5 md:block">
+                        <div className="calendar-tasks -mx-0.5 hidden w-full space-y-0.5">
                           {tasks.slice(0, CHIPS_PER_DAY).map((task) => (
                             <Link
                               key={task.id}
                               href={routes.protected.taskDetail(task.id)}
+                              onDoubleClick={(event) => event.stopPropagation()}
                               tabIndex={-1}
                               title={task.title}
                               className={cn(
@@ -212,7 +216,7 @@ export function CalendarMonthView({
                             </Link>
                           ))}
                           {hidden > 0 ? (
-                            <p aria-hidden className="px-1 text-xs tabular-nums text-muted">
+                            <p aria-hidden className="absolute top-1.5 right-2 text-xs tabular-nums text-muted">
                               {tf("calViewMore", { count: hidden })}
                             </p>
                           ) : null}
@@ -234,7 +238,7 @@ export function CalendarMonthView({
 export function CalendarMonthSkeleton() {
   return (
     <div aria-hidden className="overflow-hidden rounded-xl border border-border bg-surface">
-      <div className="grid grid-cols-7 py-2">
+      <div className="grid grid-cols-7 py-3.5">
         {Array.from({ length: 7 }, (_, i) => (
           <Skeleton key={i} className="mx-auto h-4 w-6" />
         ))}
@@ -243,7 +247,7 @@ export function CalendarMonthSkeleton() {
         {Array.from({ length: 42 }, (_, i) => (
           <div
             key={i}
-            className="flex h-14 flex-col items-center gap-1.5 border-t border-rule pt-2.5 [&:not(:nth-child(7n+1))]:border-l md:h-28 md:items-start md:px-2.5"
+            className="calendar-day flex flex-col items-center gap-1.5 border-t border-rule pt-2.5 [&:not(:nth-child(7n+1))]:border-l md:px-2.5"
           >
             <Skeleton className="h-5 w-5 rounded-full" />
             {i % 5 === 2 ? <Skeleton className="hidden h-4 w-4/5 md:block" /> : null}
