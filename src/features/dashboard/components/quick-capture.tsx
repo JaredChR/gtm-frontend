@@ -6,7 +6,7 @@ import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useController, useForm } from "react-hook-form";
 import { z } from "zod";
-import { buildDueDate, dateInputValue } from "@/features/tasks/lib/due-date";
+import { buildDueDate, dateInputValue, endOfDayLabel } from "@/features/tasks/lib/due-date";
 import { taskService } from "@/features/tasks/lib/task-service";
 import { apiErrorMessage } from "@/lib/translate-api-error";
 import { useLanguage } from "@/providers/language-provider";
@@ -21,7 +21,7 @@ interface QuickCaptureProps {
 
 /** Captura en línea: título y hora opcional; vence hoy. */
 export function QuickCapture({ now, onCreated }: QuickCaptureProps) {
-  const { t } = useLanguage();
+  const { t, tf, locale } = useLanguage();
   const [serverError, setServerError] = useState<string | null>(null);
   const schema = useMemo(
     () =>
@@ -99,7 +99,7 @@ export function QuickCapture({ now, onCreated }: QuickCaptureProps) {
         </p>
       ) : (
         <p id="captura-hoy-ayuda" className="px-1 text-xs text-muted">
-          {t("todayCaptureHint")}
+          {tf("todayCaptureHint", { time: endOfDayLabel(locale) })}
         </p>
       )}
     </form>

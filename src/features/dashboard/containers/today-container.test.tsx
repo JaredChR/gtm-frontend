@@ -78,6 +78,15 @@ describe("TodayContainer", () => {
 
   afterEach(() => vi.useRealTimers());
 
+  it("muestra la hora con el reloj elegido y la fecha local", async () => {
+    localStorage.setItem("gtm_clock", "12");
+    vi.setSystemTime(new Date(2026, 11, 19, 18, 5));
+    renderToday();
+    expect(await screen.findByText(/^6:05\sp\.\sm\.$/)).toBeVisible();
+    expect(screen.getByText(/^sábado,? 19 de diciembre$/)).toBeVisible();
+    localStorage.removeItem("gtm_clock");
+  });
+
   it("muestra saludo, progreso, vencidas, agenda y próximos días", async () => {
     renderToday();
 

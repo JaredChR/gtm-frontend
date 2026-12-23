@@ -14,7 +14,7 @@ import { Button } from "@/shared/ui/button";
 import { DateTimePicker } from "@/shared/ui/date-time-picker";
 import { Input, Select, Textarea } from "@/shared/ui/input";
 import type { Task, TaskPriority } from "@/types/task";
-import { buildDueDate } from "../lib/due-date";
+import { buildDueDate, endOfDayLabel } from "../lib/due-date";
 import { invalidateTaskViews } from "../lib/task-queries";
 import { taskService } from "../lib/task-service";
 
@@ -42,7 +42,7 @@ export function TaskQuickForm({
   onCancel,
   cancelLabel,
 }: TaskQuickFormProps) {
-  const { t } = useLanguage();
+  const { t, tf, locale } = useLanguage();
   const queryClient = useQueryClient();
   const id = useId();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -203,7 +203,7 @@ export function TaskQuickForm({
           aria-live="polite"
           className={cn("col-span-full -mt-1 text-xs", overdue ? "font-medium text-warning" : "text-muted")}
         >
-          {overdue ? t("taskQuickPastHint") : hasDate ? t("taskQuickTimeHint") : t("taskQuickNoDateHint")}
+          {overdue ? t("taskQuickPastHint") : hasDate ? tf("taskQuickTimeHint", { time: endOfDayLabel(locale) }) : t("taskQuickNoDateHint")}
         </p>
       </div>
 

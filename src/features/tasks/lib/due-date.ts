@@ -1,8 +1,13 @@
 import { formatDateKey } from "@/features/calendar/lib/calendar-dates";
-import { localDateTimeInputToUtc, parseUtcDateTime, toUtcIsoString } from "@/lib/date-time";
+import { formatLocalTime, localDateTimeInputToUtc, parseUtcDateTime, toUtcIsoString } from "@/lib/date-time";
 
 /** Hora por defecto cuando se indica el día pero no la hora de entrega. */
 export const END_OF_DAY_TIME = "23:59";
+
+/** Esa misma hora escrita con el reloj de 12 o 24 h del locale. */
+export function endOfDayLabel(locale: string) {
+  return formatLocalTime(new Date(2000, 0, 1, 23, 59).toISOString(), locale);
+}
 
 /** Valor `YYYY-MM-DD` en hora local para el calendario. */
 export function dateInputValue(date: Date) {
