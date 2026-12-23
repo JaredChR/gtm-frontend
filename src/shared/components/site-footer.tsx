@@ -5,7 +5,7 @@ import { routes } from "@/config/routes";
 import { site } from "@/config/site";
 import { useLanguage } from "@/providers/language-provider";
 import { Logo } from "../brand/logo";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Github, Heart } from "lucide-react";
 
 const linkClasses =
   "inline-flex min-h-11 items-center text-sm text-muted underline-offset-4 transition-colors hover:text-foreground hover:underline";
@@ -44,6 +44,11 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
           </h2>
           <ul>
             <li>
+              <Link href="/#agenda" className={linkClasses}>
+                {t("landingCtaSecondary")}
+              </Link>
+            </li>
+            <li>
               <Link href="/#funciones" className={linkClasses}>
                 {t("publicNavFeatures")}
               </Link>
@@ -79,15 +84,23 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
           <ul className="grid grid-cols-2 gap-x-4 md:block">
             <li>
               <a href={site.repositories.frontend} className={linkClasses}>
+                <Github aria-hidden className="mr-2 size-4 shrink-0" />
                 {t("landingOpenFrontend")}{" "}
                 <ArrowUpRight aria-hidden className="ml-1 size-4 shrink-0" />
               </a>
             </li>
             <li>
               <a href={site.repositories.backend} className={linkClasses}>
+                <Github aria-hidden className="mr-2 size-4 shrink-0" />
                 {t("landingOpenBackend")}{" "}
                 <ArrowUpRight aria-hidden className="ml-1 size-4 shrink-0" />
               </a>
+            </li>
+            <li>
+              <Link href="/#donacion" className={linkClasses}>
+                <Heart aria-hidden className="mr-2 size-4 shrink-0 text-accent" />
+                {t("publicNavSupport")}
+              </Link>
             </li>
           </ul>
         </nav>

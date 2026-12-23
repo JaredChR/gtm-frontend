@@ -5,7 +5,8 @@ import Link from "next/link";
 import { routes } from "@/config/routes";
 import { site } from "@/config/site";
 import { useLanguage } from "@/providers/language-provider";
-import { PaperPlane, StudyBreak, Underline } from "@/shared/brand/sketches";
+import { PaperPlane, SketchNumber, StudyBreak, Underline } from "@/shared/brand/sketches";
+import { Donation } from "../components/donation";
 import { buttonClasses } from "@/shared/ui/button";
 import { AgendaPreview } from "../components/agenda-preview";
 import { FeatureTour } from "../components/feature-tour";
@@ -86,21 +87,8 @@ export function LandingPage() {
           <ol className="my-10 grid gap-8 md:my-14 md:grid-cols-3">
             {STEPS.map((step, index) => (
               <li key={step.title} className="relative pl-14 md:pl-0 md:text-center">
-                <span
-                  aria-hidden
-                  className="absolute left-0 inline-grid size-10 place-items-center text-xl font-semibold text-accent md:relative"
-                >
-                  <svg
-                    className="absolute inset-0 size-full"
-                    viewBox="0 0 44 44"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                  >
-                    <path d="M32 6C15-4-4 19 5 33s41 4 35-17C36 5 21 1 11 8" />
-                  </svg>
-                  {index + 1}
+                <span aria-hidden>
+                  <SketchNumber number={index + 1} className="absolute left-0 size-10 text-xl md:relative" />
                 </span>
                 <h3 className="text-xl font-semibold tracking-tight md:mt-5">{t(step.title)}</h3>
                 <p className="mt-2 text-pretty text-muted">{t(step.desc)}</p>
@@ -175,6 +163,7 @@ export function LandingPage() {
                 </li>
               ))}
             </ul>
+            <Donation />
           </div>
         </div>
       </section>
