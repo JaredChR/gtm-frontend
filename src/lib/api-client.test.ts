@@ -79,4 +79,52 @@ describe("apiClient", () => {
     expect(url).toBe("http://localhost:2828/api/v2/adjuntos/1/descargar");
     expect(init.credentials).toBe("include");
   });
+
+  it("renueva la sesión y repite una escritura rechazada por sesión caducada", async () => {
+    document.cookie = "XSRF-TOKEN=csrf-123; path=/";
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ message: "No autorizado", codigo: "SESSION_INVALID" }, 401))
+      .mockResolvedValueOnce(jsonResponse({ data: { ok: true } }))
+      .mockResolvedValueOnce(jsonResponse({ data: { id: 7 } }, 201));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(apiClient("/tareas", { method: "POST", body: { titulo: "Estudiar" } })).resolves.toEqual({ id: 7 });
+    expect(fetchMock.mock.calls[1][0]).toBe("http://localhost:2828/api/v2/auth/refresh");
+    expect(fetchMock.mock.calls[2][1].body).toBe(JSON.stringify({ titulo: "Estudiar" }));
+  });
+
+  it("no repite una escritura cuyo 401 no se debe a la sesión", async () => {
+    document.cookie = "XSRF-TOKEN=csrf-123; path=/";
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(jsonResponse({ message: "Datos incorrectos.", codigo: "ACCOUNT_DELETE_WRONG_PASSWORD" }, 401));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      apiClient("/auth/cuenta/eliminar", { method: "POST", body: { passwordActual: "x" } }),
+    ).rejects.toMatchObject({ status: 401, details: { codigo: "ACCOUNT_DELETE_WRONG_PASSWORD" } });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("renueva dentro de un bloqueo compartido entre pestañas", async () => {
+    document.cookie = "XSRF-TOKEN=csrf-123; path=/";
+    const events: string[] = [];
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.endsWith("/auth/refresh")) events.push("refresh");
+      return events.includes("refresh") ? jsonResponse({ data: [] }) : jsonResponse({}, 401);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const request = vi.fn(async (name: string, run: () => Promise<boolean>) => {
+      events.push(`lock:${name}`);
+      const result = await run();
+      events.push("unlock");
+      return result;
+    });
+    vi.stubGlobal("navigator", { locks: { request } });
+
+    await apiClient("/tareas");
+
+    expect(events).toEqual(["lock:gtm-session-refresh", "refresh", "unlock"]);
+  });
 });
