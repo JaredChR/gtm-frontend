@@ -32,8 +32,12 @@ export function isOAuthConfigured(provider: OAuthProviderKey): boolean {
   return Boolean(oauthProviders[provider].clientId);
 }
 
+export function getConfiguredOAuthProviders(): OAuthProviderKey[] {
+  return (["google", "github"] as const).filter(isOAuthConfigured);
+}
+
 export function hasConfiguredOAuthProviders(): boolean {
-  return isOAuthConfigured("google") || isOAuthConfigured("github");
+  return getConfiguredOAuthProviders().length > 0;
 }
 
 export function mapToApiProvider(provider: OAuthProviderKey): OAuthProvider {
@@ -48,6 +52,16 @@ export function mapToApiProvider(provider: OAuthProviderKey): OAuthProvider {
 export async function startOAuthFlow(provider: OAuthProviderKey): Promise<void> {
   if (typeof window === "undefined") return;
   const response = await authService.startOAuth(mapToApiProvider(provider));
+  if (!response.authorizationUrl) {
+    throw new Error(`No se pudo iniciar el flujo OAuth de ${getProviderLabel(provider)}.`);
+  }
+  window.location.assign(response.authorizationUrl);
+}
+
+/** Igual que el acceso, pero conecta el proveedor a la cuenta ya autenticada. */
+export async function startOAuthLink(provider: OAuthProviderKey): Promise<void> {
+  if (typeof window === "undefined") return;
+  const response = await authService.startOAuthLink(mapToApiProvider(provider));
   if (!response.authorizationUrl) {
     throw new Error(`No se pudo iniciar el flujo OAuth de ${getProviderLabel(provider)}.`);
   }

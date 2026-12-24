@@ -1,4 +1,5 @@
-import { KeyRound, MonitorSmartphone, Trash2, UserRound } from "lucide-react";
+import { KeyRound, Link2, MonitorSmartphone, Trash2, UserRound } from "lucide-react";
+import { hasConfiguredOAuthProviders } from "@/features/auth/lib/oauth-providers";
 import { cn } from "@/lib/cn";
 import { useInstant } from "@/lib/use-now";
 import { useLanguage } from "@/providers/language-provider";
@@ -9,6 +10,7 @@ import { isValidTimeZone, zoneClock, zoneName } from "../lib/timezones";
 const SECTIONS = [
   { id: "perfil-datos", label: "profileViewDetailsTitle", Icon: UserRound },
   { id: "perfil-contrasena", label: "profileViewPasswordTitle", Icon: KeyRound },
+  { id: "perfil-cuentas", label: "profileViewAccountsTitle", Icon: Link2 },
   { id: "perfil-sesiones", label: "profileViewSessionsTitle", Icon: MonitorSmartphone },
   { id: "perfil-eliminar", label: "profileViewDeleteTitle", Icon: Trash2 },
 ];
@@ -24,6 +26,8 @@ export function ProfileSummary({ profile }: ProfileSummaryProps) {
   const zone = isValidTimeZone(profile.timezone) ? profile.timezone : undefined;
   // Al guardar cambia la clave y la ilustración vuelve a trazarse.
   const revision = `${profile.displayName}|${profile.timezone}`;
+  const sections = SECTIONS.filter(({ id }) => id !== "perfil-cuentas" || hasConfiguredOAuthProviders());
+  const odd = sections.length % 2 === 1;
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-surface motion-safe:animate-settle">
@@ -51,14 +55,16 @@ export function ProfileSummary({ profile }: ProfileSummaryProps) {
       <nav
         data-profile-index
         aria-label={t("profileViewIndexLabel")}
-        className="grid grid-cols-2 gap-px border-t border-border bg-rule md:grid-cols-4"
+        className={cn("grid grid-cols-2 gap-px border-t border-border bg-rule", odd ? "md:grid-cols-3 xl:grid-cols-5" : "md:grid-cols-4")}
       >
-        {SECTIONS.map(({ id, label, Icon }) => (
+        {sections.map(({ id, label, Icon }) => (
           <a
             key={id}
             href={`#${id}`}
             className={cn(
               "group/tab flex min-h-12 items-center gap-2 bg-surface px-3 text-sm font-medium transition-colors focus-visible:-outline-offset-2 sm:px-4",
+              // Con un número impar, la última celda completa su fila sin dejar huecos.
+              odd && "last:col-span-2 xl:last:col-span-1",
               id === "perfil-eliminar"
                 ? "text-danger hover:bg-danger-soft"
                 : "text-muted hover:bg-muted-soft hover:text-foreground",
