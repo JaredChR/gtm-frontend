@@ -1,4 +1,5 @@
 import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import OAuthCallbackPage from "./page";
 import { routes } from "@/config/routes";
@@ -23,6 +24,42 @@ describe("OAuthCallbackPage", () => {
     replaceMock.mockReset();
     pushMock.mockReset();
     sessionStorage.clear();
+    vi.restoreAllMocks();
+    vi.spyOn(authService, "getSession").mockResolvedValue(null);
+  });
+
+  const cuenta = { id: "1", email: "user@example.com", displayName: "Tester" };
+
+  it("con sesión abierta conecta el proveedor y vuelve al perfil", async () => {
+    searchParams = new URLSearchParams({ code: "auth-code", state: "state-123" });
+    vi.spyOn(authService, "getSession").mockResolvedValue(cuenta);
+    vi.spyOn(authService, "completeOAuth").mockResolvedValue(cuenta);
+
+    renderWithProviders(<OAuthCallbackPage />);
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Cuenta conectada" })).toBeInTheDocument();
+    expect(replaceMock).toHaveBeenCalledWith(routes.protected.profile);
+    expect(replaceMock).not.toHaveBeenCalledWith(routes.protected.dashboard);
+    expect(sessionStorage.length).toBe(0);
+  });
+
+  it("si falla la conexión, reintenta la vinculación y ofrece volver al perfil", async () => {
+    searchParams = new URLSearchParams({ code: "auth-code", state: "state-123" });
+    vi.spyOn(authService, "getSession").mockResolvedValue(cuenta);
+    vi.spyOn(authService, "completeOAuth").mockRejectedValue(new Error("caído"));
+    const link = vi.spyOn(authService, "startOAuthLink").mockRejectedValue(new Error("caído"));
+    const login = vi.spyOn(authService, "startOAuth");
+
+    renderWithProviders(<OAuthCallbackPage />);
+
+    expect(await screen.findByRole("link", { name: "Volver al perfil" })).toHaveAttribute(
+      "href",
+      routes.protected.profile,
+    );
+    expect(screen.queryByRole("link", { name: "Ir al login" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+    await waitFor(() => expect(link).toHaveBeenCalledWith("GOOGLE"));
+    expect(login).not.toHaveBeenCalled();
   });
 
   it("muestra error si el proveedor no es soportado", async () => {

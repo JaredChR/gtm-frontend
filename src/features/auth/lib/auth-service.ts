@@ -51,6 +51,18 @@ export const authService = {
     );
   },
 
+  /** Inicia la conexión del proveedor con la cuenta de la sesión actual. */
+  async startOAuthLink(provider: OAuthProvider): Promise<{ authorizationUrl: string }> {
+    return apiClient<{ provider: string; authorizationUrl: string }>(
+      `/auth/oauth/${provider.toLowerCase()}/link/start`,
+      { method: "POST" },
+    );
+  },
+
+  async listLinkedProviders(): Promise<OAuthProvider[]> {
+    return apiClient<OAuthProvider[]>("/auth/identidades", { method: "GET" });
+  },
+
   async completeOAuth(
     provider: OAuthProvider,
     code: string,

@@ -16,6 +16,8 @@ const mocks = vi.hoisted(() => ({
   deleteAccount: vi.fn(),
   logout: vi.fn(),
   replace: vi.fn(),
+  listLinkedProviders: vi.fn(),
+  startOAuthLink: vi.fn(),
 }));
 
 vi.mock("../lib/profile-service", () => ({
@@ -34,6 +36,8 @@ vi.mock("@/features/auth/lib/auth-service", () => ({
     getSession: vi.fn().mockRejectedValue(new Error("sin sesión")),
     logout: mocks.logout,
     deleteAccount: mocks.deleteAccount,
+    listLinkedProviders: mocks.listLinkedProviders,
+    startOAuthLink: mocks.startOAuthLink,
   },
 }));
 vi.mock("next/navigation", () => ({
@@ -63,6 +67,40 @@ describe("ProfileSummaryContainer", () => {
     mocks.changePassword.mockResolvedValue(undefined);
     mocks.deleteAccount.mockResolvedValue(undefined);
     mocks.logout.mockResolvedValue(undefined);
+    mocks.listLinkedProviders.mockResolvedValue([]);
+    mocks.startOAuthLink.mockReset().mockResolvedValue({ authorizationUrl: "#proveedor" });
+  });
+
+  it("muestra qué proveedores están conectados y permite conectar el resto", async () => {
+    mocks.listLinkedProviders.mockResolvedValue(["GITHUB"]);
+    renderWithProviders(<ProfileSummaryContainer />);
+
+    const list = await screen.findByRole("list", { name: "Proveedores de acceso" });
+    const [google, github] = within(list).getAllByRole("listitem");
+    expect(within(github).getByText("Conectada")).toBeInTheDocument();
+    expect(within(github).queryByRole("button")).not.toBeInTheDocument();
+    await userEvent.click(within(google).getByRole("button", { name: "Conectar Google" }));
+
+    await waitFor(() => expect(mocks.startOAuthLink).toHaveBeenCalledWith("GOOGLE"));
+  });
+
+  it("avisa si no puede iniciar la conexión y deja reintentar", async () => {
+    mocks.startOAuthLink.mockRejectedValue(new Error("caído"));
+    renderWithProviders(<ProfileSummaryContainer />);
+    const connect = await screen.findByRole("button", { name: "Conectar GitHub" });
+    await userEvent.click(connect);
+
+    expect(await screen.findByText("No se pudo iniciar el flujo OAuth. Intenta de nuevo.")).toBeInTheDocument();
+    expect(connect).toBeEnabled();
+  });
+
+  it("ofrece reintentar si no cargan las cuentas conectadas", async () => {
+    mocks.listLinkedProviders.mockRejectedValueOnce(new Error("caído"));
+    renderWithProviders(<ProfileSummaryContainer />);
+
+    expect(await screen.findByText("No pudimos cargar tus cuentas conectadas.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+    expect(await screen.findByRole("button", { name: "Conectar Google" })).toBeInTheDocument();
   });
 
   it("muestra título, ficha de identidad y secciones sin datos técnicos", async () => {
@@ -73,7 +111,7 @@ describe("ProfileSummaryContainer", () => {
     expect(screen.getByText("Ana Rodríguez")).toBeInTheDocument();
     expect(screen.getByText(/^\d{2}:\d{2} en Costa Rica$/)).toBeInTheDocument();
     const index = screen.getByRole("navigation", { name: "Secciones del perfil" });
-    for (const name of ["Datos personales", "Contraseña", "Sesiones activas", "Eliminar cuenta"]) {
+    for (const name of ["Datos personales", "Contraseña", "Cuentas conectadas", "Sesiones activas", "Eliminar cuenta"]) {
       expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
       const target = within(index).getByRole("link", { name }).getAttribute("href")!.slice(1);
       expect(screen.getByRole("region", { name })).toHaveAttribute("id", target);

@@ -10,6 +10,7 @@ import {
   isOAuthProvider,
   mapToApiProvider,
   startOAuthFlow,
+  startOAuthLink,
   type OAuthProviderKey,
 } from "@/features/auth/lib/oauth-providers";
 import { authService } from "@/features/auth/lib/auth-service";
@@ -28,7 +29,7 @@ export default function OAuthCallbackPage() {
   const params = useParams<{ provider: string }>();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { setSession } = useAuth();
+  const { session, setSession } = useAuth();
   const { t } = useLanguage();
   const providerParam = useMemo(
     () => (Array.isArray(params.provider) ? params.provider[0] : params.provider),
@@ -59,6 +60,9 @@ export default function OAuthCallbackPage() {
     validationError ?? t("authCallbackChecking"),
   );
   const hasExchangedCode = useRef(false);
+  const [linked, setLinked] = useState(false);
+  // Con una sesión abierta, este callback conecta un proveedor en vez de iniciar sesión.
+  const linking = linked || Boolean(session.user);
 
   useEffect(() => {
     if (!provider || validationError) {
@@ -79,15 +83,19 @@ export default function OAuthCallbackPage() {
 
     const exchangeCode = async () => {
       try {
+        // Antes de completar: además renueva un acceso caducado durante el
+        // consentimiento, sin lo cual la API rechazaría la vinculación.
+        const previous = await authService.getSession().catch(() => null);
         const user = await authService.completeOAuth(
           mapToApiProvider(provider),
           code,
           state,
         );
+        setLinked(previous !== null);
         setSession(user);
         setStatus("success");
-        setMessage(t("authSuccess"));
-        router.replace(routes.protected.dashboard);
+        setMessage(t(previous ? "authLinkSuccess" : "authSuccess"));
+        router.replace(previous ? routes.protected.profile : routes.protected.dashboard);
       } catch (error) {
         setStatus("error");
         setMessage(apiErrorMessage(error, t, "authCouldNotComplete"));
@@ -97,26 +105,27 @@ export default function OAuthCallbackPage() {
     void exchangeCode();
   }, [provider, router, searchParams, setSession, t, validationError]);
 
+  // Tras un inicio de sesión también hay usuario: el éxito se decide con `linked`.
   const title =
     status === "error"
-      ? t("authCallbackErrorTitle")
+      ? t(linking ? "authLinkErrorTitle" : "authCallbackErrorTitle")
       : status === "success"
-        ? t("authCallbackSuccessTitle")
+        ? t(linked ? "authLinkSuccessTitle" : "authCallbackSuccessTitle")
         : provider
           ? `${t("authConnectingWith")} ${getProviderLabel(provider)}`
           : t("authAuthError");
   const description =
     status === "error"
-      ? t("authCallbackErrorDescription")
+      ? t(linking ? "authLinkErrorDescription" : "authCallbackErrorDescription")
       : status === "success"
-        ? t("authCallbackSuccessDescription")
+        ? t(linked ? "authLinkSuccessDescription" : "authCallbackSuccessDescription")
         : t("authCallbackProcessingDescription");
 
   const retry = async (providerKey: OAuthProviderKey) => {
     setStatus("processing");
     setMessage(t("authCallbackChecking"));
     try {
-      await startOAuthFlow(providerKey);
+      await (linking ? startOAuthLink : startOAuthFlow)(providerKey);
     } catch (error) {
       setStatus("error");
       setMessage(apiErrorMessage(error, t, "authOauthError"));
@@ -150,10 +159,10 @@ export default function OAuthCallbackPage() {
               </Button>
             ) : null}
             <Link
-              href={routes.public.login}
+              href={linking ? routes.protected.profile : routes.public.login}
               className={buttonClasses(provider ? "outline" : "primary", "lg")}
             >
-              {t("authGoToLogin")}
+              {t(linking ? "authBackToProfile" : "authGoToLogin")}
             </Link>
           </div>
         </div>

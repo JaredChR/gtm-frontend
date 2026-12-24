@@ -1,15 +1,17 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { KeyRound, MonitorSmartphone, Trash2, UserRound } from "lucide-react";
+import { KeyRound, Link2, MonitorSmartphone, Trash2, UserRound } from "lucide-react";
 import { useState } from "react";
 import { PasswordChangedNotice } from "../components/password-changed-notice";
+import { hasConfiguredOAuthProviders } from "@/features/auth/lib/oauth-providers";
 import { useLanguage } from "@/providers/language-provider";
 import { PageHeader } from "@/shared/layout/page-header";
 import { InlineAlert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/feedback";
 import { ChangePasswordForm } from "../components/change-password-form";
+import { ConnectedAccounts } from "../components/connected-accounts";
 import { DeleteAccountForm } from "../components/delete-account-form";
 import { ProfileEditForm } from "../components/profile-edit-form";
 import { ProfileSummary } from "../components/profile-summary";
@@ -70,10 +72,21 @@ export function ProfileSummaryContainer() {
             >
               <ChangePasswordForm onChanged={() => setPasswordChanged(true)} />
             </SettingsSection>
+            {hasConfiguredOAuthProviders() ? (
+              <SettingsSection
+                id="perfil-cuentas"
+                icon={Link2}
+                order={3}
+                title={t("profileViewAccountsTitle")}
+                description={t("profileViewAccountsDescription")}
+              >
+                <ConnectedAccounts />
+              </SettingsSection>
+            ) : null}
             <SettingsSection
               id="perfil-sesiones"
               icon={MonitorSmartphone}
-              order={3}
+              order={4}
               title={t("profileViewSessionsTitle")}
               description={t("profileViewSessionsDescription")}
             >
@@ -82,7 +95,7 @@ export function ProfileSummaryContainer() {
             <SettingsSection
               id="perfil-eliminar"
               icon={Trash2}
-              order={4}
+              order={5}
               tone="danger"
               title={t("profileViewDeleteTitle")}
               description={t("profileViewDeleteDescription")}

@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. The format 
 ## [Unreleased]
 
 ### Added
+- Perfil: sección «Cuentas conectadas» para vincular Google o GitHub a la cuenta actual.
 - Paleta propia de materias con tono, saturación, brillo, HEX y cuentagotas del navegador.
 - Selector de fecha y hora con reloj de 12 o 24 h; los recordatorios no admiten momentos pasados y una tarea vencida avisa antes de crearse.
 - Mensajes para los topes de tareas diarias, materias y archivos de `gtm-api`.

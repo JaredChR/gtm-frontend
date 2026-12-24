@@ -119,6 +119,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/auth/identidades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar los proveedores OAuth vinculados a la cuenta autenticada */
+        get: operations["identidades"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/auth/login": {
         parameters: {
             query?: never;
@@ -942,6 +959,28 @@ export interface components {
             codigo?: string | null;
             /** @description Payload principal de la respuesta. */
             data?: components["schemas"]["EtiquetaDto"][];
+            /** @description Detalles adicionales de error cuando success=false. */
+            errors?: unknown;
+            /**
+             * @description Mensaje informativo o de error.
+             * @example Operacion realizada con exito
+             */
+            message?: string;
+            /**
+             * @description Indica si la operacion fue exitosa.
+             * @example true
+             */
+            success?: boolean;
+        };
+        /** @description Respuesta estandar de la API. success=true cuando la operacion fue exitosa. */
+        ApiResponseListOAuthProvider: {
+            /**
+             * @description Código estable del error cuando success=false (ADR-0009). Es el campo contractual; message es informativo y puede cambiar.
+             * @example CONCURRENT_MODIFICATION
+             */
+            codigo?: string | null;
+            /** @description Payload principal de la respuesta. */
+            data?: ("GOOGLE" | "GITHUB")[];
             /** @description Detalles adicionales de error cuando success=false. */
             errors?: unknown;
             /**
@@ -1838,6 +1877,26 @@ export interface operations {
             };
         };
     };
+    identidades: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListOAuthProvider"];
+                };
+            };
+        };
+    };
     login: {
         parameters: {
             query?: never;
@@ -1893,6 +1952,7 @@ export interface operations {
             };
             cookie?: {
                 gtm_oauth_state?: string;
+                gtm_refresh?: string;
             };
         };
         requestBody: {
