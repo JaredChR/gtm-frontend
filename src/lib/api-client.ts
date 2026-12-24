@@ -90,11 +90,18 @@ async function fetchCsrfToken(force = false): Promise<string> {
   return token;
 }
 
-function shouldAttemptRefresh(path: string, method: string) {
-  if (method !== "GET" && method !== "HEAD" && method !== "OPTIONS") {
+/**
+ * Un 401 por sesión caducada se rechaza antes de ejecutar nada, así que también
+ * es seguro repetir una escritura. Otros 401 (p. ej. contraseña incorrecta al
+ * eliminar la cuenta) traen su propio código y no se repiten.
+ */
+async function shouldAttemptRefresh(path: string, method: string, response: Response) {
+  if (response.status !== 401 || NO_REFRESH_PATHS.some((prefix) => path.startsWith(prefix))) {
     return false;
   }
-  return !NO_REFRESH_PATHS.some((prefix) => path.startsWith(prefix));
+  if (SAFE_METHODS.has(method)) return true;
+  const payload = await response.clone().json().catch(() => null);
+  return payload?.codigo === "SESSION_INVALID";
 }
 
 async function performRefresh(): Promise<boolean> {
@@ -122,9 +129,19 @@ async function performRefresh(): Promise<boolean> {
   }
 }
 
+/**
+ * El refresh es de un solo uso y repetirlo cierra todas las sesiones: dos
+ * pestañas que renuevan a la vez deben turnarse para que la segunda envíe la
+ * cookie ya rotada.
+ */
+async function refreshAcrossTabs(): Promise<boolean> {
+  const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
+  return locks ? await locks.request("gtm-session-refresh", performRefresh) : performRefresh();
+}
+
 function tryRefreshOnce(): Promise<boolean> {
   if (!refreshPromise) {
-    refreshPromise = performRefresh().finally(() => {
+    refreshPromise = refreshAcrossTabs().finally(() => {
       refreshPromise = null;
     });
   }
@@ -183,7 +200,7 @@ export async function apiClient<T>(
     response = await send(await buildRequestHeaders(true));
   }
 
-  if (response.status === 401 && shouldAttemptRefresh(path, normalizedMethod)) {
+  if (await shouldAttemptRefresh(path, normalizedMethod, response)) {
     const refreshed = await tryRefreshOnce();
     if (refreshed) {
       response = await send(await buildRequestHeaders());
@@ -202,7 +219,7 @@ export async function apiDownload(path: string): Promise<Blob> {
     });
 
   let response = await request();
-  if (response.status === 401 && shouldAttemptRefresh(path, "GET")) {
+  if (await shouldAttemptRefresh(path, "GET", response)) {
     const refreshed = await tryRefreshOnce();
     if (refreshed) {
       response = await request();

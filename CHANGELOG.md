@@ -8,7 +8,7 @@ All notable changes to this project will be documented in this file. The format 
 - Perfil: sección «Cuentas conectadas» para vincular Google o GitHub a la cuenta actual.
 - Paleta propia de materias con tono, saturación, brillo, HEX y cuentagotas del navegador.
 - Selector de fecha y hora con reloj de 12 o 24 h; los recordatorios no admiten momentos pasados y una tarea vencida avisa antes de crearse.
-- Mensajes para los topes de tareas diarias, materias y archivos de `gtm-api`.
+- Mensajes para los topes de tareas diarias, materias, archivos, espacio, pasos y recordatorios de `gtm-api`.
 - Página 404 propia, con accesos según haya o no sesión.
 - Avisos de recordatorio en cualquier pantalla, con sonido (se puede silenciar) y notificación del sistema opcional.
 - Elección de 12 o 24 h junto al reloj; los selectores de hora la usan directamente.
@@ -16,6 +16,8 @@ All notable changes to this project will be documented in this file. The format 
 - Sección de donaciones, términos renovados, banderas de idioma y nueva ficha de perfil.
 
 ### Fixed
+- Guardar algo tras un rato sin usar la aplicación renueva la sesión en lugar de fallar.
+- Dos pestañas abiertas ya no cierran la sesión al renovarla a la vez.
 - «Hoy» y los datos del perfil admiten varios envíos seguidos; antes el segundo ignoraba lo escrito hasta recargar.
 - En 12 h, «AM» y «PM» ya no se parten en dos líneas y se escriben igual en toda la aplicación.
 - Todas las horas respetan el formato de 12 o 24 h elegido; antes solo lo hacía el selector.
