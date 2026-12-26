@@ -28,8 +28,7 @@ src/
 ├── providers/      # Auth, Query, Theme y Language
 ├── shared/         # UI, layout y componentes compartidos
 ├── test/           # Utilidades de prueba
-├── types/          # Modelos de transporte y presentación
-└── proxy.ts        # Redirección UX por cookie (no autoriza por sí sola)
+└── types/          # Modelos de transporte y presentación
 docs/               # ADR, arquitectura, testing, operaciones y seguridad
 ```
 
@@ -85,7 +84,7 @@ despliegues también requieren aprobación.
   etiquetas, teclado, foco visible, errores accesibles, contraste 4.5:1/3:1,
   movimiento reducido, reflow a 320 px y objetivos táctiles ~44 px.
 - Cabeceras/CSP en `src/lib/security-headers.ts` y `next.config.ts`; `noindex`
-  en rutas privadas. El proxy `src/proxy.ts` es solo UX.
+  en rutas privadas. `SessionGuard` es solo UX.
 - Sin mocks en flujos definitivos; diseña carga, error, vacío y éxito.
 - No incluyas secretos en `NEXT_PUBLIC_*`, commits, logs ni documentación.
 

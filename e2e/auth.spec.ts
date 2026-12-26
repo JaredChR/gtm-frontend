@@ -67,6 +67,41 @@ test.describe("Autenticación y sesión web", () => {
     await expect(page.getByRole("heading", { name: "Mis tareas", exact: true })).toBeVisible();
   });
 
+  test("con el acceso de 15 minutos caducado se renueva la sesión sin volver a entrar", async ({ page, context }) => {
+    const user = await registerTestUser("renew");
+    await loginThroughUi(page, user);
+
+    await context.clearCookies({ name: "gtm_session" });
+    await page.goto("/tareas");
+
+    await expect(page.getByRole("heading", { name: "Mis tareas", exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/tareas$/);
+    expect((await context.cookies()).some((cookie) => cookie.name === "gtm_session")).toBe(true);
+  });
+
+  test("cerrar otra sesión no expulsa a la que la cerró", async ({ page, browser }) => {
+    const user = await registerTestUser("two-devices");
+    const other = await browser.newContext();
+    const otherPage = await other.newPage();
+    await loginThroughUi(otherPage, user);
+    await loginThroughUi(page, user);
+
+    await page.goto("/perfil");
+    await page.getByRole("button", { name: "Cerrar las demás", exact: true }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: /^Cerrar/ }).last().click();
+    await expect(page.getByRole("button", { name: "Cerrar las demás", exact: true })).toHaveCount(0);
+
+    // El otro dispositivo intenta renovar y sale; no debe contar como un robo.
+    await other.clearCookies({ name: "gtm_session" });
+    await otherPage.goto("/tareas");
+    await otherPage.waitForURL(/\/auth\/login/);
+    await other.close();
+
+    await page.context().clearCookies({ name: "gtm_session" });
+    await page.goto("/tareas");
+    await expect(page.getByRole("heading", { name: "Mis tareas", exact: true })).toBeVisible();
+  });
+
   test("QA-06: revocar todas las sesiones expulsa del área protegida", async ({ page }) => {
     const user = await registerTestUser("revoke");
     await loginThroughUi(page, user);

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { ApiClientError } from "@/lib/api-client";
@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   labels: vi.fn(),
   subtasks: vi.fn(),
   subtaskUpdate: vi.fn(),
+  subtaskCreate: vi.fn(),
   reminders: vi.fn(),
   attachments: vi.fn(),
   upload: vi.fn(),
@@ -39,7 +40,7 @@ vi.mock("@/features/labels/lib/label-service", () => ({
 vi.mock("@/features/subtasks/lib/subtask-service", () => ({
   subtaskService: {
     list: mocks.subtasks,
-    create: vi.fn(),
+    create: mocks.subtaskCreate,
     update: mocks.subtaskUpdate,
     remove: vi.fn(),
   },
@@ -166,6 +167,30 @@ describe("TaskDetailContainer", () => {
     reject(new Error("fallo"));
     await waitFor(() => expect(step).not.toBeChecked());
     expect(await screen.findByRole("alert")).toBeInTheDocument();
+  });
+
+  it("devuelve al campo el paso que no se pudo guardar", async () => {
+    mocks.subtaskCreate.mockRejectedValue(new Error("fallo"));
+    renderWithProviders(<TaskDetailContainer taskId="9" />);
+
+    const field = await screen.findByRole("textbox", { name: /subtarea|paso/i });
+    await userEvent.type(field, "Citar fuentes{Enter}");
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(field).toHaveValue("Citar fuentes");
+  });
+
+  it("una recarga fallida avisa sin destruir lo que se está editando", { timeout: 8000 }, async () => {
+    const { queryClient } = renderWithProviders(<TaskDetailContainer taskId="9" />);
+    await userEvent.click(await screen.findByRole("button", { name: "Editar" }));
+    const title = within(await screen.findByRole("dialog")).getByLabelText("Título");
+    await userEvent.type(title, " v2");
+
+    mocks.get.mockRejectedValue(new ApiClientError("x", 503));
+    act(() => void queryClient.invalidateQueries({ queryKey: ["tarea", "9"] }));
+
+    expect(await screen.findByText("No se pudo cargar la tarea", { exact: false }, { timeout: 5000 })).toBeInTheDocument();
+    expect(title).toBeInTheDocument();
+    expect(title).toHaveValue("Informe de laboratorio v2");
   });
 
   it("asigna una materia al marcarla", async () => {

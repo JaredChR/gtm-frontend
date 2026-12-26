@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+### Security
+- Se descartan respuestas tardías de la sesión y del perfil cuando la cuenta cambia en otra pestaña. Se actualiza AJV de ESLint a 6.15.1.
+- Al cerrar la sesión, cambiar la contraseña o perder la sesión se borran los datos en memoria, también en las demás pestañas. Si el servidor no confirma el cierre, se avisa en lugar de aparentarlo.
+- El retorno de Google y GitHub ya no muestra texto recibido en la URL.
+- Perfil: se puede desconectar Google o GitHub.
+
 ### Added
 - Perfil: sección «Cuentas conectadas» para vincular Google o GitHub a la cuenta actual.
 - Paleta propia de materias con tono, saturación, brillo, HEX y cuentagotas del navegador.
@@ -16,6 +22,11 @@ All notable changes to this project will be documented in this file. The format 
 - Sección de donaciones, términos renovados, banderas de idioma y nueva ficha de perfil.
 
 ### Fixed
+- Abrir una página privada tras 15 minutos sin usar la aplicación renueva la sesión; antes obligaba a entrar otra vez.
+- Una recarga fallida en segundo plano ya no sustituye los datos visibles por un error.
+- Un paso que no se pudo guardar vuelve al campo en lugar de perderse.
+- Las contraseñas de más de 72 bytes y las descripciones de más de 10 000 caracteres se avisan antes de enviarlas.
+- La captura rápida avisa si la hora no existe ese día por el cambio de horario.
 - Guardar una tarea sin tocar su vencimiento ya no lo mueve una hora cuando cae en la hora que se repite al terminar el horario de verano.
 - El selector avisa si la hora elegida no existe ese día por el cambio de horario; antes la cambiaba sin decirlo.
 - Guardar algo tras un rato sin usar la aplicación renueva la sesión en lugar de fallar.

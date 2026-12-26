@@ -30,6 +30,10 @@ describe("ResetPasswordForm", () => {
 
   it("envía el token y la nueva contraseña al servicio", async () => {
     const resetSpy = vi.spyOn(authService, "resetPassword").mockResolvedValue();
+    vi.spyOn(authService, "getSession").mockResolvedValue({
+      id: "7", email: "usuario@example.com", displayName: "Usuario", roles: ["USER"],
+    });
+    const logout = vi.spyOn(authService, "logout").mockResolvedValue();
     renderWithProviders(<ResetPasswordForm token="token-valido" />);
     const user = userEvent.setup();
 
@@ -41,7 +45,8 @@ describe("ResetPasswordForm", () => {
       expect(resetSpy).toHaveBeenCalledWith("token-valido", "PasswordSegura1!"),
     );
     expect(
-      await screen.findByText("Contraseña actualizada. Ya puedes iniciar sesión."),
+      await screen.findByText(/^Contraseña actualizada\. Ya puedes iniciar sesión\./),
     ).toBeInTheDocument();
+    expect(logout).toHaveBeenCalledOnce();
   });
 });

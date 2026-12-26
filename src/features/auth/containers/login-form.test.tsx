@@ -92,6 +92,14 @@ describe("LoginFormContainer", () => {
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/dashboard"));
   });
 
+  it("si la sesión se renueva al cargar, continúa sin pedir la contraseña", async () => {
+    replaceMock.mockClear();
+    vi.spyOn(authService, "getSession").mockResolvedValue({ id: "1", email: "user@example.com", displayName: "Tester" });
+    window.history.replaceState({}, "", "/auth/login?redirect=%2Ftareas%3Fetiqueta%3D5");
+    renderWithProviders(<LoginFormContainer />);
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/tareas?etiqueta=5"));
+  });
+
   it("indica que está entrando y bloquea el envío mientras responde la API", async () => {
     let resolveLogin: (user: { id: string; email: string; displayName: string }) => void = () => {};
     const pending = new Promise<{ id: string; email: string; displayName: string }>((resolve) => {

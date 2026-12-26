@@ -4,6 +4,7 @@ import { createLoginSchema, createRegisterSchema } from "./validators";
 const messages = {
   emailInvalid: "correo invalido",
   passwordMin: "minimo 8",
+  passwordMax: "maximo 72 bytes",
   usernameMin: "usuario corto",
   usernameMax: "usuario largo",
   passwordsMismatch: "no coinciden",
@@ -28,6 +29,17 @@ describe("auth validators", () => {
 
     expect(result.success).toBe(true);
   });
+
+  it.each([["a".repeat(72), true], ["a".repeat(73), false], ["ñ".repeat(36), true], ["ñ".repeat(37), false]])(
+    "limita la contraseña del registro a 72 bytes",
+    (password, valid) => {
+      const result = createRegisterSchema(messages).safeParse({
+        displayName: "Ana", email: "ana@example.com", password, confirmPassword: password, acceptTos: true,
+      });
+      expect(result.success).toBe(valid);
+      if (!result.success) expect(result.error.flatten().fieldErrors.password).toEqual([messages.passwordMax]);
+    },
+  );
 
   it("valida displayName y confirmacion de password en registro", () => {
     const schema = createRegisterSchema(messages);

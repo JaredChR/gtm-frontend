@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   replace: vi.fn(),
   listLinkedProviders: vi.fn(),
   startOAuthLink: vi.fn(),
+  unlinkProvider: vi.fn(),
 }));
 
 vi.mock("../lib/profile-service", () => ({
@@ -33,11 +34,12 @@ vi.mock("../lib/profile-service", () => ({
 }));
 vi.mock("@/features/auth/lib/auth-service", () => ({
   authService: {
-    getSession: vi.fn().mockRejectedValue(new Error("sin sesión")),
+    getSession: vi.fn(async () => profile),
     logout: mocks.logout,
     deleteAccount: mocks.deleteAccount,
     listLinkedProviders: mocks.listLinkedProviders,
     startOAuthLink: mocks.startOAuthLink,
+    unlinkProvider: mocks.unlinkProvider,
   },
 }));
 vi.mock("next/navigation", () => ({
@@ -78,7 +80,7 @@ describe("ProfileSummaryContainer", () => {
     const list = await screen.findByRole("list", { name: "Proveedores de acceso" });
     const [google, github] = within(list).getAllByRole("listitem");
     expect(within(github).getByText("Conectada")).toBeInTheDocument();
-    expect(within(github).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(github).queryByRole("button", { name: "Conectar GitHub" })).not.toBeInTheDocument();
     await userEvent.click(within(google).getByRole("button", { name: "Conectar Google" }));
 
     await waitFor(() => expect(mocks.startOAuthLink).toHaveBeenCalledWith("GOOGLE"));
@@ -92,6 +94,24 @@ describe("ProfileSummaryContainer", () => {
 
     expect(await screen.findByText("No se pudo iniciar el flujo OAuth. Intenta de nuevo.")).toBeInTheDocument();
     expect(connect).toBeEnabled();
+  });
+
+  it("desconecta un proveedor tras confirmarlo y lleva el foco al aviso", async () => {
+    mocks.listLinkedProviders.mockResolvedValue(["GITHUB"]);
+    mocks.unlinkProvider.mockImplementation(async () => {
+      mocks.listLinkedProviders.mockResolvedValue([]);
+    });
+    renderWithProviders(<ProfileSummaryContainer />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Desconectar GitHub" }));
+    expect(mocks.unlinkProvider).not.toHaveBeenCalled();
+    const dialog = screen.getByRole("alertdialog", { name: "¿Desconectar GitHub?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Desconectar" }));
+
+    const notice = await screen.findByText("GitHub ya no da acceso a tu cuenta.");
+    expect(mocks.unlinkProvider).toHaveBeenCalledWith("GITHUB");
+    expect(await screen.findByRole("button", { name: "Conectar GitHub" })).toBeInTheDocument();
+    await waitFor(() => expect(document.activeElement).toContainElement(notice));
   });
 
   it("ofrece reintentar si no cargan las cuentas conectadas", async () => {

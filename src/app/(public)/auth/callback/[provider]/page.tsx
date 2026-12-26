@@ -15,7 +15,7 @@ import {
 } from "@/features/auth/lib/oauth-providers";
 import { authService } from "@/features/auth/lib/auth-service";
 import { routes } from "@/config/routes";
-import { apiErrorMessage } from "@/lib/translate-api-error";
+import { apiErrorKey } from "@/lib/translate-api-error";
 import { PaperPlane } from "@/shared/brand/sketches";
 import { InlineAlert } from "@/shared/ui/alert";
 import { Button, buttonClasses } from "@/shared/ui/button";
@@ -37,27 +37,21 @@ export default function OAuthCallbackPage() {
   );
   const provider = isOAuthProvider(providerParam) ? providerParam : null;
 
+  // Claves de catálogo, no textos: el idioma puede cambiar después. Y nunca
+  // `error_description`, que cualquiera puede escribir en el enlace.
   const validationError = useMemo(() => {
-    if (!provider) {
-      return t("authProviderNotSupported");
-    }
-    if (searchParams.get("error")) {
-      return searchParams.get("error_description") || t("authProviderCancelled");
-    }
-    if (!searchParams.get("code")) {
-      return t("authNoAuthCode");
-    }
-    if (!searchParams.get("state")) {
-      return t("authOAuthStateInvalid");
-    }
+    if (!provider) return "authProviderNotSupported";
+    if (searchParams.get("error")) return "authProviderCancelled";
+    if (!searchParams.get("code")) return "authNoAuthCode";
+    if (!searchParams.get("state")) return "authOAuthStateInvalid";
     return null;
-  }, [provider, searchParams, t]);
+  }, [provider, searchParams]);
 
   const [status, setStatus] = useState<Status>(
     validationError ? "error" : "processing",
   );
-  const [message, setMessage] = useState(
-    validationError ?? t("authCallbackChecking"),
+  const [messageKey, setMessageKey] = useState(
+    validationError ?? "authCallbackChecking",
   );
   const hasExchangedCode = useRef(false);
   const [linked, setLinked] = useState(false);
@@ -94,16 +88,16 @@ export default function OAuthCallbackPage() {
         setLinked(previous !== null);
         setSession(user);
         setStatus("success");
-        setMessage(t(previous ? "authLinkSuccess" : "authSuccess"));
+        setMessageKey(previous ? "authLinkSuccess" : "authSuccess");
         router.replace(previous ? routes.protected.profile : routes.protected.dashboard);
       } catch (error) {
         setStatus("error");
-        setMessage(apiErrorMessage(error, t, "authCouldNotComplete"));
+        setMessageKey(apiErrorKey(error) ?? "authCouldNotComplete");
       }
     };
 
     void exchangeCode();
-  }, [provider, router, searchParams, setSession, t, validationError]);
+  }, [provider, router, searchParams, setSession, validationError]);
 
   // Tras un inicio de sesión también hay usuario: el éxito se decide con `linked`.
   const title =
@@ -123,14 +117,16 @@ export default function OAuthCallbackPage() {
 
   const retry = async (providerKey: OAuthProviderKey) => {
     setStatus("processing");
-    setMessage(t("authCallbackChecking"));
+    setMessageKey("authCallbackChecking");
     try {
       await (linking ? startOAuthLink : startOAuthFlow)(providerKey);
     } catch (error) {
       setStatus("error");
-      setMessage(apiErrorMessage(error, t, "authOauthError"));
+      setMessageKey(apiErrorKey(error) ?? "authOauthError");
     }
   };
+
+  const message = t(messageKey);
 
   return (
     <AccountLayout sketch={PaperPlane} title={title} description={description}>

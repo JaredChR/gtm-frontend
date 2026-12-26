@@ -25,7 +25,7 @@ históricas no reciben parches de seguridad.
 - Solo variables `NEXT_PUBLIC_*` públicas se incorporan al bundle; los
   secretos viven en el backend. `.env.local` está excluido de Git y Docker.
 - `next.config.ts` aplica cabeceras de seguridad y CSP; las rutas privadas
-  llevan `noindex`. El proxy de UX basado en cookie no sustituye la
+  llevan `noindex`. `SessionGuard` solo es UX y no sustituye la
   autorización del backend.
 - Turnstile usa la site key pública; la validación real ocurre en el backend.
 - Las pruebas E2E verifican cookies, CSRF, aislamiento entre cuentas y

@@ -46,7 +46,7 @@ export function SessionsPanel() {
   const visible = expanded ? sessions : sessions.slice(0, VISIBLE_SESSIONS);
 
   const signOutHere = async () => {
-    await logout();
+    await logout("closed");
     router.replace(routes.public.login);
   };
 

@@ -154,7 +154,9 @@ export function LabelBoardContainer() {
           >
             {t("labelsViewLoadError")}
           </InlineAlert>
-        ) : (
+        ) : null}
+        {/* Una recarga fallida no oculta las materias ya cargadas. */}
+        {labelsQuery.isError && !labelsQuery.data ? null : (
           <div className="rounded-xl border border-border bg-surface" aria-busy={labelsQuery.isPending || undefined}>
             {labelsQuery.isPending ? (
               <>

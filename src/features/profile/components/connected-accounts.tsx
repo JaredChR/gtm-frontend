@@ -1,7 +1,7 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import { authService } from "@/features/auth/lib/auth-service";
 import {
   getConfiguredOAuthProviders,
@@ -15,6 +15,7 @@ import { useLanguage } from "@/providers/language-provider";
 import { InlineAlert } from "@/shared/ui/alert";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { Skeleton } from "@/shared/ui/feedback";
 
 /** Proveedores de acceso de la cuenta: estado y conexión desde la sesión. */
@@ -22,6 +23,10 @@ export function ConnectedAccounts() {
   const { t, tf } = useLanguage();
   const [opening, setOpening] = useState<OAuthProviderKey | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [unlinking, setUnlinking] = useState<OAuthProviderKey | null>(null);
+  const [unlinked, setUnlinked] = useState<string | null>(null);
+  const noticeRef = useRef<HTMLDivElement>(null);
+  const queryClient = useQueryClient();
   const linkedQuery = useQuery({
     queryKey: ["identidades"],
     queryFn: () => authService.listLinkedProviders(),
@@ -29,8 +34,26 @@ export function ConnectedAccounts() {
     refetchOnMount: "always",
   });
 
+  const unlink = useMutation({
+    mutationFn: (provider: OAuthProviderKey) => authService.unlinkProvider(mapToApiProvider(provider)),
+    onSuccess: (_data, provider) => {
+      setUnlinked(tf("profileViewAccountsDisconnected", { provider: getProviderLabel(provider) }));
+    },
+    onError: (cause) => setError(apiErrorMessage(cause, t, "profileViewAccountsDisconnectError")),
+    onSettled: () => {
+      setUnlinking(null);
+      return queryClient.invalidateQueries({ queryKey: ["identidades"] });
+    },
+  });
+
+  // El botón pulsado desaparece al desconectar: el foco pasa al aviso.
+  useEffect(() => {
+    if (unlinked) noticeRef.current?.focus();
+  }, [unlinked]);
+
   const connect = async (provider: OAuthProviderKey) => {
     setError(null);
+    setUnlinked(null);
     setOpening(provider);
     try {
       await startOAuthLink(provider);
@@ -77,7 +100,17 @@ export function ConnectedAccounts() {
             <li key={provider} className="flex min-h-15 items-center justify-between gap-3 py-2 pl-4 pr-2">
               <span className="text-sm font-medium">{name}</span>
               {linked ? (
-                <Badge variant="success" className="mr-2">{t("profileViewAccountsConnected")}</Badge>
+                <span className="flex flex-wrap items-center justify-end gap-x-2">
+                  <Badge variant="success">{t("profileViewAccountsConnected")}</Badge>
+                  <Button
+                    variant="ghost"
+                    className="px-3"
+                    aria-label={tf("profileViewAccountsDisconnectLabel", { provider: name })}
+                    onClick={() => setUnlinking(provider)}
+                  >
+                    {t("profileViewAccountsDisconnect")}
+                  </Button>
+                </span>
               ) : (
                 <Button
                   variant="outline"
@@ -93,6 +126,28 @@ export function ConnectedAccounts() {
         })}
       </ul>
       {error ? <InlineAlert tone="danger">{error}</InlineAlert> : null}
+      {unlinked ? (
+        <div ref={noticeRef} tabIndex={-1} className="rounded-lg focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <InlineAlert tone="success">{unlinked}</InlineAlert>
+        </div>
+      ) : null}
+
+      <ConfirmDialog
+        open={unlinking !== null}
+        title={unlinking ? tf("profileViewAccountsConfirmTitle", { provider: getProviderLabel(unlinking) }) : ""}
+        description={t("profileViewAccountsConfirmDescription")}
+        confirmLabel={t(unlink.isPending ? "profileViewAccountsDisconnecting" : "profileViewAccountsDisconnect")}
+        cancelLabel={t("profileViewCancel")}
+        closeLabel={t("profileViewClose")}
+        busy={unlink.isPending}
+        onCancel={() => setUnlinking(null)}
+        onConfirm={() => {
+          if (!unlinking) return;
+          setError(null);
+          setUnlinked(null);
+          unlink.mutate(unlinking);
+        }}
+      />
     </div>
   );
 }

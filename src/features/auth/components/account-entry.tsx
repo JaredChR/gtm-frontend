@@ -1,9 +1,12 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, type ReactNode } from "react";
 import { routes } from "@/config/routes";
+import { useAuth } from "@/providers/auth-provider";
 import { useLanguage } from "@/providers/language-provider";
 import { PaperPlane, StudyBreak } from "@/shared/brand/sketches";
 import { hasConfiguredOAuthProviders } from "../lib/oauth-providers";
+import { resolvePostLoginRedirect } from "../lib/post-login-redirect";
 import { AccountLayout } from "./account-layout";
 import { AuthDivider } from "./auth-divider";
 import { OAuthButtons } from "./oauth-buttons";
@@ -17,7 +20,14 @@ interface AccountEntryProps {
 
 export function AccountEntry({ mode, error, onError, children }: AccountEntryProps) {
   const { t } = useLanguage();
+  const { isAuthenticated } = useAuth();
+  const router = useRouter();
   const login = mode === "login";
+
+  // Tanto al entrar como si ya había una sesión abierta o renovada.
+  useEffect(() => {
+    if (isAuthenticated) router.replace(resolvePostLoginRedirect(window.location.search));
+  }, [isAuthenticated, router]);
 
   return (
     <AccountLayout
@@ -34,7 +44,6 @@ export function AccountEntry({ mode, error, onError, children }: AccountEntryPro
               openingGoogle: t("authOpeningGoogle"),
               continueWithGitHub: t("authContinueWithGitHub"),
               openingGitHub: t("authOpeningGitHub"),
-              oauthError: t("authOauthError"),
             }}
           />
           <AuthDivider label={t(login ? "authOrLoginWith" : "authOrRegisterWith")} />

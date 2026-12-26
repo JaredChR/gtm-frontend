@@ -9,7 +9,7 @@ import { z } from "zod";
 import { buildDueDate, dateInputValue, endOfDayLabel } from "@/features/tasks/lib/due-date";
 import { taskService } from "@/features/tasks/lib/task-service";
 import { apiErrorMessage } from "@/lib/translate-api-error";
-import { parseUtcDateTime } from "@/lib/date-time";
+import { isSkippedLocalTime, parseUtcDateTime } from "@/lib/date-time";
 import { useLanguage } from "@/providers/language-provider";
 import { Button } from "@/shared/ui/button";
 import { DateTimePicker } from "@/shared/ui/date-time-picker";
@@ -65,7 +65,8 @@ export function QuickCapture({ now, onCreated }: QuickCaptureProps) {
 
   const due = parseUtcDateTime(buildDueDate(dateInputValue(now), time.value));
   const overdue = Boolean(time.value && due && due < now);
-  const error = errors.titulo?.message ?? serverError;
+  const skipped = Boolean(time.value) && isSkippedLocalTime(`${dateInputValue(now)}T${time.value}`);
+  const error = errors.titulo?.message ?? (skipped ? t("pickerSkipped") : serverError);
 
   return (
     <form noValidate onSubmit={handleSubmit((values) => mutation.mutate(values))} className="space-y-1.5">
@@ -95,7 +96,7 @@ export function QuickCapture({ now, onCreated }: QuickCaptureProps) {
           value={time.value}
           onChange={time.onChange}
         />
-        <Button type="submit" disabled={mutation.isPending} className="shrink-0">
+        <Button type="submit" disabled={mutation.isPending || skipped} className="shrink-0">
           {mutation.isPending ? t("todayCaptureAdding") : t("todayCaptureSubmit")}
         </Button>
       </div>

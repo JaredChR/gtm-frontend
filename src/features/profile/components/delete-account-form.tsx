@@ -73,7 +73,7 @@ function DeleteAccountDialogForm({ onCancel }: { onCancel: () => void }) {
     setError(null);
     try {
       await authService.deleteAccount(password);
-      await logout();
+      await logout("closed");
       router.replace(routes.public.home);
       router.refresh();
     } catch (err) {

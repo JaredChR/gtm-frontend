@@ -20,7 +20,8 @@ JavaScript.
 - Descargar binarios con `apiDownload` manteniendo cookies y reintento de
   sesión.
 - Eliminar `auth-tokens.ts` y cualquier uso de `localStorage`/`sessionStorage`
-  para identidad; el proxy de Next.js solo usa la presencia de cookie para UX.
+  para identidad. (Actualizado el 2026-12-26: se retiró el proxy de Next.js que
+  redirigía según la cookie; `SessionGuard` consulta y renueva la sesión.)
 
 ## Consecuencias
 

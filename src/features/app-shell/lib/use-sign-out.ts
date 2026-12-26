@@ -10,16 +10,21 @@ export function useSignOut() {
   const { logout } = useAuth();
   const router = useRouter();
   const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const signOut = async () => {
     setPending(true);
+    setFailed(false);
     try {
       await logout();
       router.replace(routes.public.login);
+    } catch {
+      // La sesión sigue abierta en el servidor: decirlo permite reintentar.
+      setFailed(true);
     } finally {
       setPending(false);
     }
   };
 
-  return { signOut, pending };
+  return { signOut, pending, failed };
 }

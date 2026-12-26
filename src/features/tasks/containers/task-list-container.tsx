@@ -368,15 +368,7 @@ export function TaskListContainer({
         <InlineAlert tone="danger">{actionError}</InlineAlert>
       ) : null}
 
-      {tasksQuery.isPending ? (
-        <div className="space-y-2" aria-busy="true">
-          <span className="sr-only">{t("taskLoading")}</span>
-          <Skeleton className="h-4 w-24" />
-          {[0, 1, 2, 3].map((index) => (
-            <Skeleton key={index} className="h-16 w-full rounded-xl" />
-          ))}
-        </div>
-      ) : tasksQuery.isError && !tasksQuery.isFetchNextPageError ? (
+      {tasksQuery.isError && !tasksQuery.isFetchNextPageError ? (
         <InlineAlert
           tone="danger"
           title={t("taskLoadError")}
@@ -392,7 +384,17 @@ export function TaskListContainer({
         >
           {t("taskLoadErrorHint")}
         </InlineAlert>
-      ) : groups.length === 0 ? (
+      ) : null}
+      {/* Una recarga fallida no oculta el listado ya cargado. */}
+      {tasksQuery.isPending ? (
+        <div className="space-y-2" aria-busy="true">
+          <span className="sr-only">{t("taskLoading")}</span>
+          <Skeleton className="h-4 w-24" />
+          {[0, 1, 2, 3].map((index) => (
+            <Skeleton key={index} className="h-16 w-full rounded-xl" />
+          ))}
+        </div>
+      ) : !tasksQuery.data ? null : groups.length === 0 ? (
         <div className="flex flex-col items-center gap-2 border-y border-rule py-6 sm:flex-row sm:gap-8 sm:px-6">
           <StudyBreak className="w-28 shrink-0 sm:w-36" />
           <EmptyState

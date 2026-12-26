@@ -18,7 +18,8 @@ export function SessionGuard({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (sessionCheck === "unauthorized") {
-      router.replace(`${routes.public.login}?redirect=${encodeURIComponent(window.location.pathname)}`);
+      const { pathname, search } = window.location;
+      router.replace(`${routes.public.login}?redirect=${encodeURIComponent(pathname + search)}`);
     }
   }, [router, sessionCheck]);
 

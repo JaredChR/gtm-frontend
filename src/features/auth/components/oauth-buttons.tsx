@@ -2,6 +2,8 @@
 
 import { Github, LoaderCircle } from "lucide-react";
 import { ReactNode, useState } from "react";
+import { apiErrorMessage } from "@/lib/translate-api-error";
+import { useLanguage } from "@/providers/language-provider";
 import { isOAuthConfigured, startOAuthFlow } from "../lib/oauth-providers";
 import { Button } from "@/shared/ui/button";
 import type { OAuthProviderKey } from "../lib/oauth-providers";
@@ -13,11 +15,11 @@ interface OAuthButtonsProps {
     openingGoogle: string;
     continueWithGitHub: string;
     openingGitHub: string;
-    oauthError: string;
   };
 }
 
 export function OAuthButtons({ onError, labels }: OAuthButtonsProps) {
+  const { t } = useLanguage();
   const [loadingProvider, setLoadingProvider] = useState<OAuthProviderKey | null>(null);
 
   const handleProviderClick = async (provider: OAuthProviderKey) => {
@@ -27,11 +29,7 @@ export function OAuthButtons({ onError, labels }: OAuthButtonsProps) {
       await startOAuthFlow(provider);
     } catch (error) {
       setLoadingProvider(null);
-      onError?.(
-        error instanceof Error
-          ? error.message
-          : labels.oauthError,
-      );
+      onError?.(apiErrorMessage(error, t, "authOauthError"));
     }
   };
 

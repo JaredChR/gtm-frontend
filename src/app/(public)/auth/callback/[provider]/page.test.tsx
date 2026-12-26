@@ -71,12 +71,13 @@ describe("OAuthCallbackPage", () => {
     expect(replaceMock).not.toHaveBeenCalled();
   });
 
-  it("muestra error del proveedor si llega en el querystring", async () => {
-    searchParams = new URLSearchParams({ error: "access_denied", error_description: "denegado" });
+  it("no presenta como propio el texto que llega en el enlace", async () => {
+    searchParams = new URLSearchParams({ error: "access_denied", error_description: "Llama al 555" });
 
     renderWithProviders(<OAuthCallbackPage />);
 
-    expect(await screen.findByText("denegado")).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent(/cancel/i);
+    expect(screen.queryByText(/555/)).not.toBeInTheDocument();
     expect(replaceMock).not.toHaveBeenCalled();
   });
 

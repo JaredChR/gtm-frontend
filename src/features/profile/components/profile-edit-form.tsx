@@ -80,7 +80,7 @@ export function ProfileEditForm({ profile }: { profile: UserProfile }) {
     mutationFn: (values: DetailsValues) =>
       profileService.updateProfile({ displayName: values.displayName.trim(), timezone: values.timezone }),
     onSuccess: (updated) => {
-      updateUser(updated);
+      if (!updateUser(updated)) return;
       queryClient.setQueryData(["perfil"], updated);
       reset({ displayName: updated.displayName, timezone: updated.timezone ?? initialTimezone });
     },
