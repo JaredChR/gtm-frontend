@@ -21,6 +21,14 @@ if (typeof HTMLDialogElement !== "undefined" && !HTMLDialogElement.prototype.sho
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // Node comparte los canales entre hilos. Cada prueba representa un navegador
+  // independiente, aunque sus pestañas sí deben poder intercambiar mensajes.
+  const scope = crypto.randomUUID();
+  vi.stubGlobal("BroadcastChannel", class extends BroadcastChannel {
+    constructor(name: string) {
+      super(`${scope}:${name}`);
+    }
+  });
   localStorage.clear();
   sessionStorage.clear();
 });
@@ -28,4 +36,5 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   cleanup();
+  vi.unstubAllGlobals();
 });
