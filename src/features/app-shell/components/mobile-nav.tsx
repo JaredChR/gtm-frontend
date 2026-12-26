@@ -47,7 +47,7 @@ export function MobileNav() {
   const { t } = useLanguage();
   const { session } = useAuth();
   const { openNewTask } = useNewTask();
-  const { signOut, pending } = useSignOut();
+  const { signOut, pending, failed } = useSignOut();
   const [moreOpen, setMoreOpen] = useState(false);
   const [today, tasks, calendar, labels] = primaryNav;
   const isAdmin = session.user?.roles?.includes("ADMIN") ?? false;
@@ -114,6 +114,11 @@ export function MobileNav() {
               <LogOut className="size-[18px]" aria-hidden />
             </button>
           </div>
+          {failed ? (
+            <p role="alert" className="text-sm text-danger">
+              {t("shellSignOutError")}
+            </p>
+          ) : null}
           <ul className="space-y-0.5">
             {moreItems.map((item) => (
               <li key={item.href}>

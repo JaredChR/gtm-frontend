@@ -26,7 +26,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const { t, tf } = useLanguage();
   const { session } = useAuth();
-  const { signOut, pending } = useSignOut();
+  const { signOut, pending, failed } = useSignOut();
   const isAdmin = session.user?.roles?.includes("ADMIN") ?? false;
   // Comparte caché con el resumen de «Hoy»: no añade peticiones al navegar.
   const statsQuery = useQuery({ queryKey: taskKeys.stats(), queryFn: () => taskService.getStats() });
@@ -99,6 +99,11 @@ export function Sidebar() {
             <LogOut className="size-[18px]" aria-hidden />
           </button>
         </div>
+        {failed ? (
+          <p role="alert" className="px-1 text-sm text-danger">
+            {t("shellSignOutError")}
+          </p>
+        ) : null}
         <div
           role="group"
           aria-label={t("shellPreferences")}

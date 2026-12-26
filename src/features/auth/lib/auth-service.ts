@@ -63,6 +63,10 @@ export const authService = {
     return apiClient<OAuthProvider[]>("/auth/identidades", { method: "GET" });
   },
 
+  async unlinkProvider(provider: OAuthProvider): Promise<void> {
+    await apiClient(`/auth/identidades/${provider.toLowerCase()}`, { method: "DELETE" });
+  },
+
   async completeOAuth(
     provider: OAuthProvider,
     code: string,

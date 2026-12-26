@@ -17,7 +17,8 @@ interface SubtaskChecklistProps {
   busy?: boolean;
   deletingId?: string | null;
   onRetry?: () => void;
-  onAdd: (title: string) => void;
+  /** Se rechaza si no se pudo guardar; el texto vuelve al campo. */
+  onAdd: (title: string) => Promise<unknown>;
   onToggle: (subtask: Subtask) => void;
   onDelete: (subtaskId: string) => void;
 }
@@ -51,8 +52,8 @@ export function SubtaskChecklist({
       return;
     }
     setValidationError(null);
-    onAdd(trimmed);
     setTitle("");
+    onAdd(trimmed).catch(() => setTitle((current) => current || trimmed));
   };
 
   return (

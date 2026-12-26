@@ -6,7 +6,6 @@ import { Check, Circle, LoaderCircle } from "lucide-react";
 import { useForm, useWatch, Controller } from "react-hook-form";
 import { cn } from "@/lib/cn";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { routes } from "@/config/routes";
 import { apiErrorMessage } from "@/lib/translate-api-error";
 import { useAuth } from "@/providers/auth-provider";
@@ -18,7 +17,6 @@ import { PasswordInput } from "@/shared/ui/password-input";
 import { RegisterFormValues, createRegisterSchema } from "../lib/validators";
 import { AccountEntry } from "../components/account-entry";
 import { authService } from "../lib/auth-service";
-import { resolvePostLoginRedirect } from "../lib/post-login-redirect";
 import { CloudflareTurnstile } from "@/shared/components/cloudflare-turnstile";
 import { env } from "@/lib/env";
 
@@ -26,7 +24,6 @@ export function RegisterFormContainer() {
   const { t } = useLanguage();
   const { theme } = useTheme();
   const { setSession } = useAuth();
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [challenge, setChallenge] = useState(0);
@@ -46,6 +43,7 @@ export function RegisterFormContainer() {
       createRegisterSchema({
         emailInvalid: t("authValidationEmailInvalid"),
         passwordMin: t("authValidationPasswordMin"),
+        passwordMax: t("authValidationPasswordMax"),
         usernameMin: t("authValidationUsernameMin"),
         usernameMax: t("authValidationUsernameMax"),
         passwordsMismatch: t("authValidationPasswordsMismatch"),
@@ -87,7 +85,6 @@ export function RegisterFormContainer() {
         turnstileToken,
       });
       setSession(user);
-      router.replace(resolvePostLoginRedirect(window.location.search));
     } catch (err) {
       // Un token de Turnstile solo sirve para un envío.
       expire();
@@ -106,7 +103,7 @@ export function RegisterFormContainer() {
           <Input
             id="displayName"
             className="text-base"
-            autoComplete="username"
+            autoComplete="nickname"
             placeholder={t("authUsernamePlaceholder")}
             aria-invalid={errors.displayName ? true : undefined}
             aria-describedby={errors.displayName ? "register-display-name-error" : undefined}
@@ -130,7 +127,7 @@ export function RegisterFormContainer() {
             id="email"
             className="text-base"
             type="email"
-            autoComplete="email"
+            autoComplete="username"
             placeholder={t("authEmailPlaceholder")}
             aria-invalid={errors.email ? true : undefined}
             aria-describedby={errors.email ? "register-email-error" : undefined}

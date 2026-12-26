@@ -2,6 +2,9 @@ import { Attachment } from "./attachment";
 import { Label } from "./label";
 import { Reminder } from "./reminder";
 
+/** Límite de la API para la descripción de una tarea. */
+export const TASK_DESCRIPTION_MAX = 10_000;
+
 export type TaskPriority = "BAJA" | "MEDIA" | "ALTA";
 export type TaskStatus = "PENDIENTE" | "COMPLETADA" | "CANCELADA";
 

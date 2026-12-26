@@ -6,6 +6,7 @@ import { Check, Circle } from "lucide-react";
 import { useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
+import { passwordFits } from "@/features/auth/lib/validators";
 import { cn } from "@/lib/cn";
 import { useAuth } from "@/providers/auth-provider";
 import { useLanguage } from "@/providers/language-provider";
@@ -16,7 +17,6 @@ import { passwordFieldError, profileErrorText } from "../lib/profile-errors";
 import { profileService } from "../lib/profile-service";
 
 const MIN_LENGTH = 8;
-const MAX_LENGTH = 72;
 const REQUIREMENTS_ID = "profile-password-requirements";
 
 interface ChangePasswordFormProps {
@@ -36,7 +36,7 @@ export function ChangePasswordForm({ onChanged }: ChangePasswordFormProps) {
           newPassword: z
             .string()
             .min(MIN_LENGTH, t("profileViewPasswordLengthError"))
-            .max(MAX_LENGTH, t("profileViewPasswordLengthError")),
+            .refine(passwordFits, t("authValidationPasswordMax")),
           confirmPassword: z.string(),
         })
         .refine((values) => values.newPassword !== values.currentPassword, {
@@ -70,7 +70,7 @@ export function ChangePasswordForm({ onChanged }: ChangePasswordFormProps) {
     {
       key: "length",
       label: t("profileViewRequirementLength"),
-      met: newPassword.length >= MIN_LENGTH && newPassword.length <= MAX_LENGTH,
+      met: newPassword.length >= MIN_LENGTH && passwordFits(newPassword),
     },
     {
       key: "different",

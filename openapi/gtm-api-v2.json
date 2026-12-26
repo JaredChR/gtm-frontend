@@ -1835,6 +1835,37 @@
         ]
       }
     },
+    "/api/v2/auth/identidades/{provider}": {
+      "delete": {
+        "operationId": "desvincularIdentidad",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Desvincular un proveedor OAuth de la cuenta autenticada",
+        "tags": [
+          "Autenticación v2"
+        ]
+      }
+    },
     "/api/v2/auth/login": {
       "post": {
         "operationId": "login",

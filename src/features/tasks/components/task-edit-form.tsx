@@ -12,7 +12,7 @@ import { InlineAlert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { DateTimePicker } from "@/shared/ui/date-time-picker";
 import { Input, Select, Textarea } from "@/shared/ui/input";
-import type { Task } from "@/types/task";
+import { TASK_DESCRIPTION_MAX, type Task } from "@/types/task";
 import { invalidateTaskViews } from "../lib/task-queries";
 import { taskService } from "../lib/task-service";
 
@@ -45,7 +45,7 @@ export function TaskEditForm({ task, onSaved, onCancel }: TaskEditFormProps) {
     () =>
       z.object({
         titulo: z.string().trim().min(3, t("taskValidationTitle")).max(120, t("taskValidationTitle")),
-        descripcion: z.string().max(2000).optional(),
+        descripcion: z.string().max(TASK_DESCRIPTION_MAX).optional(),
         prioridad: z.enum(["BAJA", "MEDIA", "ALTA"]),
         estado: z.enum(["PENDIENTE", "COMPLETADA", "CANCELADA"]),
         fechaVencimiento: z.string().optional(),
@@ -128,7 +128,7 @@ export function TaskEditForm({ task, onSaved, onCancel }: TaskEditFormProps) {
         <Textarea
           id="edit-task-description"
           rows={4}
-          maxLength={2000}
+          maxLength={TASK_DESCRIPTION_MAX}
           placeholder={t("taskDescriptionPlaceholder")}
           {...register("descripcion")}
         />

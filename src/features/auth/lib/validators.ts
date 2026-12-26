@@ -1,9 +1,15 @@
 import { z } from "zod";
 import type { LoginRequest } from "@/types/auth";
 
+/** BCrypt admite 72 bytes; en UTF-8, las tildes y los emojis ocupan más de uno. */
+export function passwordFits(value: string): boolean {
+  return new TextEncoder().encode(value).length <= 72;
+}
+
 export interface ValidationMessages {
   emailInvalid: string;
   passwordMin: string;
+  passwordMax: string;
   usernameMin: string;
   usernameMax: string;
   passwordsMismatch: string;
@@ -24,7 +30,7 @@ export const createRegisterSchema = (messages: ValidationMessages) =>
         .min(2, messages.usernameMin)
         .max(80, messages.usernameMax),
       email: z.string().email(messages.emailInvalid),
-      password: z.string().min(8, messages.passwordMin),
+      password: z.string().min(8, messages.passwordMin).refine(passwordFits, messages.passwordMax),
       confirmPassword: z.string().min(8, messages.passwordMin),
       acceptTos: z.boolean().refine((val) => val === true, {
         message: messages.mustAcceptTos,
@@ -44,6 +50,7 @@ export const loginSchema = createLoginSchema({
 export const registerSchema = createRegisterSchema({
   emailInvalid: "Correo inválido",
   passwordMin: "Mínimo 8 caracteres",
+  passwordMax: "Máximo 72 bytes",
   usernameMin: "Mínimo 2 caracteres",
   usernameMax: "Máximo 80 caracteres",
   passwordsMismatch: "Las contraseñas no coinciden",

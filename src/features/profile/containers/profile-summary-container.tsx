@@ -39,7 +39,7 @@ export function ProfileSummaryContainer() {
         <PasswordChangedNotice />
       ) : perfilQuery.isPending ? (
         <ProfileSkeleton />
-      ) : perfilQuery.isError || !perfilQuery.data ? (
+      ) : !perfilQuery.data ? (
         <InlineAlert
           tone="danger"
           action={

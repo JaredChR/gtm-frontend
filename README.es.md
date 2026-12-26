@@ -73,8 +73,8 @@ conjunto completo y el video de demostración están en
 - **Administración**: salud real del backend solo para rol `ADMIN`.
 - **Preferencias**: tema claro/oscuro e idioma español/inglés.
 - **Calidad web**: cabeceras de seguridad/CSP, metadata/OpenGraph,
-  `robots.txt`, `sitemap.xml`, `noindex` en rutas privadas y proxy de UX
-  basado en cookie (la autorización efectiva siempre reside en el backend).
+  `robots.txt`, `sitemap.xml`, `noindex` en rutas privadas y redirección
+  al acceso sin sesión (la autorización efectiva siempre reside en el backend).
 
 ## Arquitectura
 
@@ -327,7 +327,7 @@ diff del snapshot.
   `sessionStorage`.
 - Solo variables `NEXT_PUBLIC_*` públicas se incorporan al bundle; los
   secretos viven en el backend.
-- `next.config.ts` aplica cabeceras de seguridad y CSP; el proxy de UX no
+- `next.config.ts` aplica cabeceras de seguridad y CSP; `SessionGuard` no
   sustituye la autorización del backend.
 - Reporta vulnerabilidades de forma privada según [`SECURITY.md`](SECURITY.md).
 - Matriz de regresión de seguridad (`GTM-QA-007`):

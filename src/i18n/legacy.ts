@@ -180,7 +180,7 @@ export const legacy: Catalog = {
     authResetNewPassword: "Nueva contraseña",
     authResetButton: "Guardar contraseña",
     authResetLoading: "Guardando contraseña…",
-    authResetSuccess: "Contraseña actualizada. Ya puedes iniciar sesión.",
+    authResetSuccess: "Contraseña actualizada. Ya puedes iniciar sesión. Por seguridad desconectamos Google y GitHub; puedes volver a conectarlos desde tu perfil.",
     authResetError: "No se pudo restablecer la contraseña.",
     authResetInvalidToken: "El enlace de recuperación no es válido o está incompleto.",
     profileDeleteAccountTitle: "Eliminar cuenta",
@@ -443,6 +443,7 @@ export const legacy: Catalog = {
     // Auth - Validation
     authValidationEmailInvalid: "Ingresa un correo electrónico válido",
     authValidationPasswordMin: "La contraseña debe tener al menos 8 caracteres",
+    authValidationPasswordMax: "La contraseña es demasiado larga. Usa 72 caracteres como máximo; las tildes y los emojis cuentan por varios.",
     authValidationUsernameMin: "El nombre de usuario debe tener al menos 2 caracteres",
     authValidationUsernameMax: "El nombre de usuario no puede exceder 80 caracteres",
     authValidationPasswordsMismatch: "Las contraseñas no coinciden",
@@ -704,7 +705,7 @@ export const legacy: Catalog = {
     authResetNewPassword: "New password",
     authResetButton: "Save password",
     authResetLoading: "Saving password…",
-    authResetSuccess: "Password updated. You can now sign in.",
+    authResetSuccess: "Password updated. You can now sign in. For security we disconnected Google and GitHub; you can reconnect them from your profile.",
     authResetError: "Could not reset the password.",
     authResetInvalidToken: "The recovery link is invalid or incomplete.",
     profileDeleteAccountTitle: "Delete account",
@@ -967,6 +968,7 @@ export const legacy: Catalog = {
     // Auth - Validation
     authValidationEmailInvalid: "Please enter a valid email address",
     authValidationPasswordMin: "Password must be at least 8 characters",
+    authValidationPasswordMax: "Password is too long. Use 72 characters at most; accented letters and emoji count as several.",
     authValidationUsernameMin: "Username must be at least 2 characters",
     authValidationUsernameMax: "Username cannot exceed 80 characters",
     authValidationPasswordsMismatch: "Passwords do not match",

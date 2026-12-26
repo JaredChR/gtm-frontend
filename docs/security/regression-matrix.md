@@ -14,7 +14,7 @@
 | Redirección abierta tras login/registro | `resolvePostLoginRedirect` solo acepta rutas internas y descarta `//`, `\` y controles | `login-form.test.tsx`, `register-form.test.tsx`, `auth.spec.ts` |
 | Carrera de restauración inicial de sesión | `AuthProvider` no sobrescribe una sesión iniciada durante la carga inicial | `auth-provider.test.tsx` |
 | XSS/clickjacking/inyección de recursos | CSP, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, COOP, sin `X-Powered-By` | `security-headers.test.ts`, `security.spec.ts` |
-| Indexación de rutas privadas | `noindex, nofollow` en layout protegido y proxy de UX; autorización efectiva en backend | `security.spec.ts`, `proxy.ts` |
+| Indexación de rutas privadas | `noindex, nofollow` en layout protegido y `SessionGuard`; autorización efectiva en backend | `security.spec.ts`, `session-guard.tsx` |
 | Errores que filtran detalles internos | Cliente muestra mensajes traducidos/genéricos; no incluye stack ni rutas | `login-form.test.tsx`, `register-form.test.tsx`, `task-service.test.ts` |
 | Fechas/zonas y datos de usuario | Serialización UTC explícita y presentación local sin almacenar identidad en storage | `date-time.test.ts`, E2E `tasks.spec.ts` |
 | Accesibilidad como superficie de seguridad (phishing/confusión) | Enlace de salto, foco visible, errores asociados y reflow 320 px | `a11y.spec.ts`, `docs/testing/accessibility-audit.md` |

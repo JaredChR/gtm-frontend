@@ -72,7 +72,7 @@ set and the demo video are in
 - **Administration**: real backend health, `ADMIN` role only.
 - **Preferences**: light/dark theme and Spanish/English language.
 - **Web quality**: security headers/CSP, metadata/OpenGraph, `robots.txt`,
-  `sitemap.xml`, `noindex` on private routes and a cookie-based UX proxy
+  `sitemap.xml`, `noindex` on private routes and a client-side session guard
   (actual authorization always happens in the backend).
 
 ## Architecture
@@ -322,7 +322,7 @@ To pick up an API change, merge the backend first, start the API and run
   `sessionStorage`.
 - Only public `NEXT_PUBLIC_*` variables are included in the bundle; secrets
   live in the backend.
-- `next.config.ts` applies security headers and CSP; the UX proxy does not
+- `next.config.ts` applies security headers and CSP; the session guard does not
   replace backend authorization.
 - Report vulnerabilities privately as described in [`SECURITY.md`](SECURITY.md).
 - Security regression matrix (`GTM-QA-007`):

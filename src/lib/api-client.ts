@@ -36,6 +36,18 @@ const OAUTH_LINK_PATH = /^\/auth\/oauth\/[^/]+\/link\/start$/;
 
 let csrfTokenCache: string | null = null;
 let refreshPromise: Promise<boolean> | null = null;
+let sessionRejectedListener: (() => void) | null = null;
+
+/**
+ * Avisa cuando la API rechaza la renovación (401): la sesión terminó. No se
+ * llama ante fallos de red, 429 o 5xx, que no dicen nada sobre la sesión.
+ */
+export function onSessionRejected(listener: () => void) {
+  sessionRejectedListener = listener;
+  return () => {
+    if (sessionRejectedListener === listener) sessionRejectedListener = null;
+  };
+}
 
 function buildUrl(path: string) {
   if (path.startsWith("http")) return path;
@@ -129,6 +141,7 @@ async function performRefresh(): Promise<boolean> {
         cache: "no-store",
       });
     }
+    if (response.status === 401) sessionRejectedListener?.();
     return response.ok;
   } catch {
     return false;

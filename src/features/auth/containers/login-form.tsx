@@ -5,7 +5,6 @@ import { LoaderCircle } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { routes } from "@/config/routes";
 import { apiErrorMessage } from "@/lib/translate-api-error";
 import { useAuth } from "@/providers/auth-provider";
@@ -16,12 +15,10 @@ import { PasswordInput } from "@/shared/ui/password-input";
 import { LoginFormValues, createLoginSchema } from "../lib/validators";
 import { AccountEntry } from "../components/account-entry";
 import { authService } from "../lib/auth-service";
-import { resolvePostLoginRedirect } from "../lib/post-login-redirect";
 
 export function LoginFormContainer() {
   const { t } = useLanguage();
   const { setSession } = useAuth();
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
 
   const loginSchema = useMemo(
@@ -50,7 +47,6 @@ export function LoginFormContainer() {
     try {
       const user = await authService.login(values);
       setSession(user);
-      router.replace(resolvePostLoginRedirect(window.location.search));
     } catch (err) {
       setError(apiErrorMessage(err, t, "authLoginError"));
     }

@@ -184,22 +184,27 @@ export function TaskDetailContainer({ taskId }: TaskDetailContainerProps) {
     );
   }
 
-  if (tareaQuery.isError || !tareaQuery.data) {
-    const missing = isMissing(tareaQuery.error);
+  const missing = isMissing(tareaQuery.error);
+  const loadError = tareaQuery.isError ? (
+    <InlineAlert
+      tone="danger"
+      title={t(missing ? "taskDetailError" : "taskDetailLoadError")}
+      action={
+        <Button variant="outline" size="sm" onClick={() => tareaQuery.refetch()}>
+          {t("taskDetailRetry")}
+        </Button>
+      }
+    >
+      {t(missing ? "taskDetailErrorHint" : "taskLoadErrorHint")}
+    </InlineAlert>
+  ) : null;
+
+  // Si solo falla una recarga se conserva la tarea, y con ella lo que se esté editando.
+  if (missing || !tareaQuery.data) {
     return (
       <div className="space-y-6">
         {backLink}
-        <InlineAlert
-          tone="danger"
-          title={t(missing ? "taskDetailError" : "taskDetailLoadError")}
-          action={
-            <Button variant="outline" size="sm" onClick={() => tareaQuery.refetch()}>
-              {t("taskDetailRetry")}
-            </Button>
-          }
-        >
-          {t(missing ? "taskDetailErrorHint" : "taskLoadErrorHint")}
-        </InlineAlert>
+        {loadError}
       </div>
     );
   }
@@ -221,6 +226,7 @@ export function TaskDetailContainer({ taskId }: TaskDetailContainerProps) {
   return (
     <div className="space-y-6">
       {backLink}
+      {loadError}
 
       <TaskDetail
         task={task}
@@ -309,7 +315,7 @@ export function TaskDetailContainer({ taskId }: TaskDetailContainerProps) {
             busy={crearSubtarea.isPending || eliminarSubtarea.isPending}
             deletingId={eliminarSubtarea.isPending ? eliminarSubtarea.variables : null}
             onRetry={() => subtareasQuery.refetch()}
-            onAdd={(title) => crearSubtarea.mutate(title)}
+            onAdd={(title) => crearSubtarea.mutateAsync(title)}
             onToggle={(subtask) => alternarSubtarea.mutate(subtask)}
             onDelete={(subtaskId) => eliminarSubtarea.mutate(subtaskId)}
           />

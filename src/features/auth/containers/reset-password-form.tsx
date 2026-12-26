@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { routes } from "@/config/routes";
 import { apiErrorMessage } from "@/lib/translate-api-error";
+import { useAuth } from "@/providers/auth-provider";
 import { useLanguage } from "@/providers/language-provider";
 import { RecoveryLetter } from "@/shared/brand/sketches";
 import { InlineAlert } from "@/shared/ui/alert";
@@ -15,9 +16,11 @@ import { Button, buttonClasses } from "@/shared/ui/button";
 import { PasswordInput } from "@/shared/ui/password-input";
 import { AccountLayout } from "../components/account-layout";
 import { authService } from "../lib/auth-service";
+import { passwordFits } from "../lib/validators";
 
 export function ResetPasswordForm({ token }: { token: string }) {
   const { t } = useLanguage();
+  const { logout, isAuthenticated } = useAuth();
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,7 +28,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
     () =>
       z
         .object({
-          password: z.string().min(8, t("authValidationPasswordMin")).max(72),
+          password: z.string().min(8, t("authValidationPasswordMin")).refine(passwordFits, t("authValidationPasswordMax")),
           confirmPassword: z.string(),
         })
         .refine((values) => values.password === values.confirmPassword, {
@@ -49,6 +52,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
     setError(null);
     try {
       await authService.resetPassword(token, values.password);
+      if (isAuthenticated) await logout("passwordChanged");
       setSuccess(true);
     } catch (err) {
       setError(apiErrorMessage(err, t, "authResetError"));

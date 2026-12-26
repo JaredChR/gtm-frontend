@@ -9,12 +9,12 @@ import { labelService } from "@/features/labels/lib/label-service";
 import { cn } from "@/lib/cn";
 import { useNow } from "@/lib/use-now";
 import { apiErrorMessage } from "@/lib/translate-api-error";
-import { parseUtcDateTime } from "@/lib/date-time";
+import { isSkippedLocalTime, parseUtcDateTime } from "@/lib/date-time";
 import { useLanguage } from "@/providers/language-provider";
 import { Button } from "@/shared/ui/button";
 import { DateTimePicker } from "@/shared/ui/date-time-picker";
 import { Input, Select, Textarea } from "@/shared/ui/input";
-import type { Task, TaskPriority } from "@/types/task";
+import { TASK_DESCRIPTION_MAX, type Task, type TaskPriority } from "@/types/task";
 import { buildDueDate, endOfDayLabel } from "../lib/due-date";
 import { invalidateTaskViews } from "../lib/task-queries";
 import { taskService } from "../lib/task-service";
@@ -56,7 +56,7 @@ export function TaskQuickForm({
           .trim()
           .min(3, t("taskValidationTitle"))
           .max(120, t("taskValidationTitle")),
-        descripcion: z.string().trim().max(2000),
+        descripcion: z.string().trim().max(TASK_DESCRIPTION_MAX),
         fecha: z.string(),
         hora: z.string(),
         prioridad: z.enum(["BAJA", "MEDIA", "ALTA"]),
@@ -118,6 +118,8 @@ export function TaskQuickForm({
   const due = buildDueDate(date.value, time.value);
   const dueAt = parseUtcDateTime(due);
   const overdue = Boolean(dueAt && now && dueAt < now);
+  // Día y hora se eligen por separado: solo juntos revelan una hora inexistente.
+  const skipped = hasDate && Boolean(time.value) && isSkippedLocalTime(`${date.value}T${time.value}`);
   const titleError = errors.titulo?.message;
   const fieldId = (name: string) => `${id}-${name}`;
 
@@ -166,7 +168,7 @@ export function TaskQuickForm({
           id={fieldId("descripcion")}
           rows={2}
           className="min-h-16"
-          maxLength={2000}
+          maxLength={TASK_DESCRIPTION_MAX}
           placeholder={t("taskDescriptionPlaceholder")}
           {...register("descripcion")}
         />
@@ -203,9 +205,9 @@ export function TaskQuickForm({
         <p
           id={fieldId("fecha-hint")}
           aria-live="polite"
-          className={cn("col-span-full -mt-1 text-xs", overdue ? "font-medium text-warning" : "text-muted")}
+          className={cn("col-span-full -mt-1 text-xs", skipped ? "font-medium text-danger" : overdue ? "font-medium text-warning" : "text-muted")}
         >
-          {overdue ? t("taskQuickPastHint") : hasDate ? tf("taskQuickTimeHint", { time: endOfDayLabel(locale) }) : t("taskQuickNoDateHint")}
+          {skipped ? t("pickerSkipped") : overdue ? t("taskQuickPastHint") : hasDate ? tf("taskQuickTimeHint", { time: endOfDayLabel(locale) }) : t("taskQuickNoDateHint")}
         </p>
       </div>
 
@@ -268,7 +270,7 @@ export function TaskQuickForm({
             {cancelLabel}
           </Button>
         ) : null}
-        <Button type="submit" disabled={mutation.isPending}>
+        <Button type="submit" disabled={mutation.isPending || skipped}>
           {mutation.isPending ? t("taskCreating") : t("taskCreateButton")}
         </Button>
       </div>

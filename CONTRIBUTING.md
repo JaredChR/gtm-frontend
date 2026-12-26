@@ -109,7 +109,7 @@ adaptadores, contratos y flujos modificados.
 - Nunca incluyas secretos, tokens reales, `.env.local` ni datos de usuarios en
   commits, PRs, logs o documentación.
 - Mantén cabeceras de seguridad/CSP, `noindex` en rutas privadas y
-  redirecciones del proxy de UX sin sustituir la autorización del backend.
+  redirecciones de `SessionGuard` sin sustituir la autorización del backend.
 - Valida entradas en cliente sin confiar en ello como control de seguridad.
 - No ejecutes pruebas intrusivas contra sistemas externos.
 

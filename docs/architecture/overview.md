@@ -4,7 +4,7 @@
 - Alcance: componentes, rutas, flujo de datos y secuencias críticas del
   cliente web.
 - Fuentes de verdad: `src/app`, `src/features`, `src/lib`, `src/providers`,
-  `next.config.ts`, `src/proxy.ts` y los ADR de `docs/adr/`.
+  `next.config.ts` y los ADR de `docs/adr/`.
 
 ## 1. Contexto
 
@@ -22,7 +22,7 @@ flowchart LR
     C[Componentes y features]
     Q[TanStack Query]
     H[api-client cookies CSRF refresh]
-    P[proxy.ts redireccion UX]
+    P[SessionGuard redireccion UX]
     A[gtm-api /api/v2]
     D[(MySQL 8.4)]
     H2[GET /api/health propio]
@@ -38,7 +38,7 @@ flowchart LR
 ```
 
 - El frontend no accede a MySQL ni conoce secretos del backend.
-- `proxy.ts` solo redirige según la presencia de la cookie `gtm_session`; la
+- `SessionGuard` solo decide qué pantalla mostrar tras consultar la sesión; la
   autorización efectiva (identidad, rol y propiedad) siempre reside en la API.
 - Las variables `NEXT_PUBLIC_*` se incorporan en tiempo de build; los client
   ID de OAuth y la site key de Turnstile son públicos.
@@ -77,8 +77,10 @@ flowchart TD
   compartida ante 401 en lecturas.
 - **`src/lib/security-headers.ts` + `next.config.ts`:** cabeceras de
   seguridad, CSP y `noindex` para rutas privadas (ADR-0002).
-- **`src/proxy.ts`:** redirección de UX para `/dashboard`, `/tareas`,
-  `/calendario`, `/etiquetas`, `/perfil` y `/admin`, sin validar JWT.
+- **`SessionGuard` y `AccountEntry`:** redirección de UX desde las rutas
+  privadas al acceso, y al revés. No hay redirección en el servidor: la cookie
+  `gtm_session` desaparece a los 15 minutos y mirarla expulsaba a quien aún
+  podía renovar la sesión.
 - **`/api/health`:** endpoint propio del contenedor para healthcheck; no
   consulta sesión ni datos de usuario.
 

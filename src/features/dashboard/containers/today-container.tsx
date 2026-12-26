@@ -199,16 +199,18 @@ function TodayView({ now }: { now: Date }) {
                 {t("todayCalendarOpen")}
               </Link>
             </div>
-            {rangeQuery.isPending ? (
-              <AgendaSkeleton />
-            ) : rangeQuery.isError ? (
-              <div role="alert" className="space-y-3 rounded-xl border border-border p-4">
+            {rangeQuery.isError ? (
+              <div role="alert" className="mb-3 space-y-3 rounded-xl border border-border p-4">
                 <p className="text-sm text-danger">{t("todayLoadError")}</p>
                 <Button variant="outline" size="sm" onClick={() => rangeQuery.refetch()}>
                   {t("todayRetry")}
                 </Button>
               </div>
-            ) : model.pending.length === 0 ? (
+            ) : null}
+            {/* Una recarga fallida no oculta la agenda ya cargada. */}
+            {rangeQuery.isPending ? (
+              <AgendaSkeleton />
+            ) : !rangeQuery.data ? null : model.pending.length === 0 ? (
               <div className="flex items-center gap-4 py-6 sm:gap-6">
                 <PaperPlane className="w-16 shrink-0 sm:w-28" />
                 <div>
