@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNewTask } from "@/features/app-shell/containers/new-task-provider";
 import { invalidateTaskViews, taskKeys } from "@/features/tasks/lib/task-queries";
 import { taskService } from "@/features/tasks/lib/task-service";
+import { apiErrorMessage } from "@/lib/translate-api-error";
 import { useNow } from "@/lib/use-now";
 import { useLanguage } from "@/providers/language-provider";
 import { PageHeader } from "@/shared/layout/page-header";
@@ -130,7 +131,8 @@ function CalendarScreen({ now }: { now: Date }) {
   }, [periodLoaded, mode, anchor, queryClient]);
   const toggleMutation = useMutation({
     mutationKey: TOGGLE_KEY,
-    mutationFn: ({ task, estado }: ToggleVariables) => taskService.update(task.id, { estado }),
+    mutationFn: ({ task, estado }: ToggleVariables) =>
+      taskService.update(task.id, { estado, version: task.version }),
     // La mutación sigue pendiente hasta que las vistas se recargan: así el
     // estado optimista no parpadea al terminar.
     onSettled: () => invalidateTaskViews(queryClient),
@@ -200,7 +202,9 @@ function CalendarScreen({ now }: { now: Date }) {
           {announcement}
         </p>
 
-        {toggleMutation.isError ? <InlineAlert tone="danger">{t("calViewToggleError")}</InlineAlert> : null}
+        {toggleMutation.isError ? (
+          <InlineAlert tone="danger">{apiErrorMessage(toggleMutation.error, t, "calViewToggleError")}</InlineAlert>
+        ) : null}
 
         {rangeQuery.isError ? (
           <InlineAlert

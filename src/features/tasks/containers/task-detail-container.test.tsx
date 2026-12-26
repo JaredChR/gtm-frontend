@@ -189,6 +189,23 @@ describe("TaskDetailContainer", () => {
     );
   });
 
+  it("completa y cambia materias con la versión leída, y recarga ante un conflicto", async () => {
+    mocks.get.mockResolvedValueOnce({ ...task, version: 3 }).mockResolvedValue({ ...task, version: 8 });
+    mocks.update.mockRejectedValueOnce(new ApiClientError("x", 409, { codigo: "CONCURRENT_MODIFICATION" }));
+    renderWithProviders(<TaskDetailContainer taskId="9" />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Marcar como completada" }));
+    expect(await screen.findByText(/Alguien cambió estos datos/)).toBeInTheDocument();
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledTimes(2));
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "Química" }));
+    await waitFor(() => expect(mocks.update).toHaveBeenCalledTimes(2));
+    expect(mocks.update.mock.calls).toEqual([
+      ["9", { estado: "COMPLETADA", version: 3 }],
+      ["9", { etiquetasIds: [4, 5], version: 8 }],
+    ]);
+  });
+
   it("edita en un diálogo y confirma el guardado en la página", async () => {
     renderWithProviders(<TaskDetailContainer taskId="9" />);
 

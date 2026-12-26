@@ -2,6 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { NewTaskProvider } from "@/features/app-shell/containers/new-task-provider";
+import { ApiClientError } from "@/lib/api-client";
 import { renderWithProviders } from "@/test/test-utils";
 import type { Task } from "@/types/task";
 import { CalendarPageContainer } from "./calendar-page-container";
@@ -229,6 +230,17 @@ describe("CalendarPageContainer", () => {
     const checkbox = await screen.findByRole("checkbox", { name: "Marcar «Ejercicios de derivadas» como completada" });
     await userEvent.click(checkbox);
     await waitFor(() => expect(mocks.update).toHaveBeenCalledWith("1", { estado: "COMPLETADA" }));
+  });
+
+  it("completa con la versión leída y explica un conflicto", async () => {
+    apiTasks = [{ ...task("1", "Ejercicios de derivadas", at(11, 20, 10)), version: 6 }];
+    mocks.update.mockRejectedValueOnce(new ApiClientError("x", 409, { codigo: "CONCURRENT_MODIFICATION" }));
+    renderCalendar();
+    await userEvent.click(
+      await screen.findByRole("checkbox", { name: "Marcar «Ejercicios de derivadas» como completada" }),
+    );
+    expect(await screen.findByText(/Alguien cambió estos datos/)).toBeInTheDocument();
+    expect(mocks.update).toHaveBeenCalledWith("1", { estado: "COMPLETADA", version: 6 });
   });
 
   it("la vista Semana lista los siete días con sus tareas", async () => {

@@ -79,13 +79,17 @@ export function TaskDetailContainer({ taskId }: TaskDetailContainerProps) {
   const invalidarSubtareas = () => queryClient.invalidateQueries({ queryKey: ["subtareas", taskId] });
 
   const estadoMutation = useMutation({
-    mutationFn: (estado: "PENDIENTE" | "COMPLETADA") => taskService.update(taskId, { estado }),
+    mutationFn: (estado: "PENDIENTE" | "COMPLETADA") =>
+      taskService.update(taskId, { estado, version: tareaQuery.data?.version }),
     onMutate: () => setActionError(null),
     onSuccess: async (_result, estado) => {
       setNotice(t(estado === "COMPLETADA" ? "taskDetailCompletedNotice" : "taskDetailReopenedNotice"));
       await invalidarTarea();
     },
-    onError: (err) => setActionError(messageOf(err, "taskToggleError")),
+    onError: async (err) => {
+      setActionError(messageOf(err, "taskToggleError"));
+      await invalidarTarea();
+    },
   });
 
   const eliminarMutation = useMutation({
@@ -101,13 +105,20 @@ export function TaskDetailContainer({ taskId }: TaskDetailContainerProps) {
   });
 
   const etiquetasMutation = useMutation({
-    mutationFn: (etiquetasIds: number[]) => taskService.update(taskId, { etiquetasIds }),
+    mutationFn: (etiquetasIds: number[]) =>
+      taskService.update(taskId, { etiquetasIds, version: tareaQuery.data?.version }),
     onSuccess: async () => {
       setLabelError(null);
       await invalidarTarea();
     },
-    onError: (err) => setLabelError(messageOf(err, "taskLabelsSaveError")),
+    onError: async (err) => {
+      setLabelError(messageOf(err, "taskLabelsSaveError"));
+      await invalidarTarea();
+    },
   });
+
+  // Estado y materias comparten versión: guardar uno a la vez evita un conflicto propio.
+  const guardando = estadoMutation.isPending || etiquetasMutation.isPending;
 
   const subtaskCallbacks = {
     onSuccess: async () => {
@@ -221,7 +232,7 @@ export function TaskDetailContainer({ taskId }: TaskDetailContainerProps) {
                 variant="outline"
                 className="min-w-0 flex-1 md:flex-none"
                 onClick={() => estadoMutation.mutate("PENDIENTE")}
-                disabled={estadoMutation.isPending}
+                disabled={guardando}
               >
                 <RotateCcw aria-hidden className="size-4 shrink-0" />
                 {t("taskDetailReopenButton")}
@@ -230,7 +241,7 @@ export function TaskDetailContainer({ taskId }: TaskDetailContainerProps) {
               <Button
                 className="min-w-0 flex-1 leading-tight md:flex-none"
                 onClick={() => estadoMutation.mutate("COMPLETADA")}
-                disabled={estadoMutation.isPending}
+                disabled={guardando}
               >
                 <Check aria-hidden className="size-4 shrink-0" />
                 {t("taskDetailCompleteButton")}
@@ -312,7 +323,7 @@ export function TaskDetailContainer({ taskId }: TaskDetailContainerProps) {
             selectedIds={(task.labels ?? []).map((label) => label.id)}
             loading={etiquetasQuery.isPending}
             error={labelError ?? (etiquetasQuery.isError ? t("taskLabelsError") : null)}
-            busy={etiquetasMutation.isPending}
+            busy={guardando}
             onRetry={() => etiquetasQuery.refetch()}
             onToggle={toggleLabel}
           />

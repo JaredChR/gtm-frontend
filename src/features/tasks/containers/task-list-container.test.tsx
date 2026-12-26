@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { vi } from "vitest";
 import { NewTaskProvider } from "@/features/app-shell/containers/new-task-provider";
+import { ApiClientError } from "@/lib/api-client";
 import { renderWithProviders } from "@/test/test-utils";
 import type { Task } from "@/types/task";
 import { TaskListContainer } from "./task-list-container";
@@ -214,6 +215,34 @@ describe("TaskListContainer", () => {
     await waitFor(() =>
       expect(updateMock).toHaveBeenLastCalledWith("3", { estado: "PENDIENTE" }),
     );
+  });
+
+  it("completa con la versión leída y deshace con la que devolvió la API", async () => {
+    listMock.mockResolvedValue({ last: true, items: [task({ id: "3", title: "Parcial", version: 4 })] });
+    updateMock.mockResolvedValue({ version: 5 });
+    withProvider(<TaskListContainer />);
+
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Marcar «Parcial» como completada" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Deshacer" }));
+
+    await waitFor(() => expect(updateMock).toHaveBeenCalledTimes(2));
+    expect(updateMock.mock.calls).toEqual([
+      ["3", { estado: "COMPLETADA", version: 4 }],
+      ["3", { estado: "PENDIENTE", version: 5 }],
+    ]);
+  });
+
+  it("avisa y recarga si la tarea cambió en otra sesión", async () => {
+    listMock.mockResolvedValue({ last: true, items: [task({ id: "3", title: "Parcial", version: 4 })] });
+    updateMock.mockRejectedValue(new ApiClientError("x", 409, { codigo: "CONCURRENT_MODIFICATION" }));
+    withProvider(<TaskListContainer />);
+
+    const check = await screen.findByRole("checkbox", { name: "Marcar «Parcial» como completada" });
+    const before = listMock.mock.calls.length;
+    await userEvent.click(check);
+
+    expect(await screen.findByText(/Alguien cambió estos datos/)).toBeInTheDocument();
+    await waitFor(() => expect(listMock.mock.calls.length).toBeGreaterThan(before));
   });
 
   it("mantiene las tareas anteriores al cargar otra página", async () => {

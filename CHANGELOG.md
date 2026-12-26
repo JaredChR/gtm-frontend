@@ -20,6 +20,9 @@ All notable changes to this project will be documented in this file. The format 
 - Dos pestañas abiertas ya no cierran la sesión al renovarla a la vez.
 - «Hoy» y los datos del perfil admiten varios envíos seguidos; antes el segundo ignoraba lo escrito hasta recargar.
 - En 12 h, «AM» y «PM» ya no se parten en dos líneas y se escriben igual en toda la aplicación.
+- Completar, reabrir, cambiar materias y pasar a hoy avisan si la tarea cambió en otra sesión, en lugar de sobrescribirla. «Deshacer» usa la versión recién guardada.
+- Vincular Google o GitHub con la sesión caducada la renueva en lugar de fallar.
+- Una acción denegada por permisos ya no se envía dos veces.
 - Todas las horas respetan el formato de 12 o 24 h elegido; antes solo lo hacía el selector.
 - «Funciones» y los demás accesos de la portada vuelven a la sección aunque la URL ya tenga su ancla.
 

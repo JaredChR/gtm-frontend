@@ -107,6 +107,45 @@ describe("apiClient", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("renueva la sesión al iniciar la vinculación de un proveedor", async () => {
+    document.cookie = "XSRF-TOKEN=csrf-123; path=/";
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ message: "No autorizado", codigo: "SESSION_INVALID" }, 401))
+      .mockResolvedValueOnce(jsonResponse({ data: { ok: true } }))
+      .mockResolvedValueOnce(jsonResponse({ data: { authorizationUrl: "https://example.com" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(apiClient("/auth/oauth/google/link/start", { method: "POST" })).resolves.toEqual({
+      authorizationUrl: "https://example.com",
+    });
+    expect(fetchMock.mock.calls[1][0]).toBe("http://localhost:2828/api/v2/auth/refresh");
+  });
+
+  it("pide otro token y repite la escritura cuando el CSRF caducó", async () => {
+    document.cookie = "XSRF-TOKEN=viejo; path=/";
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ message: "Token CSRF", codigo: "CSRF_INVALID" }, 403))
+      .mockResolvedValueOnce(jsonResponse({ data: { token: "nuevo" } }))
+      .mockResolvedValueOnce(jsonResponse({ data: { id: 7 } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(apiClient("/tareas", { method: "POST", body: {} })).resolves.toEqual({ id: 7 });
+    expect(fetchMock.mock.calls[2][1].headers["X-XSRF-TOKEN"]).toBe("nuevo");
+  });
+
+  it("no repite una escritura denegada por permisos", async () => {
+    document.cookie = "XSRF-TOKEN=csrf-123; path=/";
+    const fetchMock = vi
+      .fn()
+      .mockImplementation(async () => jsonResponse({ message: "Sin permiso", codigo: "ACCESS_DENIED" }, 403));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(apiClient("/admin/usuarios/1", { method: "PATCH", body: {} })).rejects.toMatchObject({ status: 403 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("renueva dentro de un bloqueo compartido entre pestañas", async () => {
     document.cookie = "XSRF-TOKEN=csrf-123; path=/";
     const events: string[] = [];

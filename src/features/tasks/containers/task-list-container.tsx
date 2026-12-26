@@ -147,7 +147,7 @@ export function TaskListContainer({
       task: Task;
       estado: TaskStatus;
       undoable: boolean;
-    }) => taskService.update(task.id, { estado }),
+    }) => taskService.update(task.id, { estado, version: task.version }),
     onMutate: ({ task, estado }) => {
       setActionError(null);
       setOptimistic((current) => ({ ...current, [task.id]: estado }));
@@ -158,7 +158,7 @@ export function TaskListContainer({
         delete rest[task.id];
         return rest;
       }),
-    onSuccess: async (_result, { task, estado, undoable }) => {
+    onSuccess: async (updated, { task, estado, undoable }) => {
       await invalidateTaskViews(queryClient);
       if (!undoable) return setNotice(null);
       const completed = estado === "COMPLETADA";
@@ -166,11 +166,23 @@ export function TaskListContainer({
         message: tf(completed ? "taskCompletedNotice" : "taskReopenedNotice", {
           title: task.title,
         }),
-        undo: () =>
-          statusMutation.mutate({ task, estado: task.status, undoable: false }),
+        undo: () => {
+          // Un segundo clic enviaría una versión ya superada.
+          setNotice(null);
+          statusMutation.mutate({
+            // Guardar incrementó la versión: la leída antes ya no vale.
+            task: { ...task, version: updated.version },
+            estado: task.status,
+            undoable: false,
+          });
+        },
       });
     },
-    onError: (error) => setActionError(errorMessage(error, "taskToggleError")),
+    onError: async (error) => {
+      setActionError(errorMessage(error, "taskToggleError"));
+      // Si cambió en otra sesión, el siguiente intento necesita la versión vigente.
+      await invalidateTaskViews(queryClient);
+    },
   });
 
   const deleteMutation = useMutation({

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
@@ -12,6 +12,7 @@ import { moveDueDateToDay } from "@/features/tasks/lib/due-date";
 import { invalidateTaskViews, taskKeys } from "@/features/tasks/lib/task-queries";
 import { taskService, type TaskPage } from "@/features/tasks/lib/task-service";
 import { formatDate, formatLocalDateTime, formatLocalTime, localDayBoundsUtc } from "@/lib/date-time";
+import { apiErrorMessage } from "@/lib/translate-api-error";
 import { useNow } from "@/lib/use-now";
 import { useAuth } from "@/providers/auth-provider";
 import { useLanguage } from "@/providers/language-provider";
@@ -29,6 +30,8 @@ import { buildTodayModel, todayRange } from "../lib/today-model";
 import { RemindersPanel } from "./reminders-panel";
 
 const OVERDUE_LIMIT = 10;
+/** Completar y mover comparten clave: ambas bloquean la tarea que guardan. */
+const SAVE_KEY = ["hoy", "guardar"] as const;
 
 export function TodayContainer() {
   const now = useNow();
@@ -72,7 +75,9 @@ function TodayView({ now }: { now: Date }) {
     [rangeQuery.data],
   );
   const toggleMutation = useMutation({
-    mutationFn: ({ task, estado }: { task: Task; estado: TaskStatus }) => taskService.update(task.id, { estado }),
+    mutationKey: SAVE_KEY,
+    mutationFn: ({ task, estado }: { task: Task; estado: TaskStatus }) =>
+      taskService.update(task.id, { estado, version: task.version }),
     // Respuesta inmediata: se refleja el cambio y se revierte si la API falla.
     onMutate: async ({ task, estado }) => {
       await queryClient.cancelQueries({ queryKey: rangeKey });
@@ -95,13 +100,21 @@ function TodayView({ now }: { now: Date }) {
   });
 
   const moveMutation = useMutation({
-    mutationFn: (task: Task) => taskService.update(task.id, { fechaVencimiento: moveDueDateToDay(task.dueDate, now) }),
+    mutationKey: SAVE_KEY,
+    mutationFn: ({ task }: { task: Task }) =>
+      taskService.update(task.id, {
+        fechaVencimiento: moveDueDateToDay(task.dueDate, now),
+        version: task.version,
+      }),
     onSettled: () => invalidateTaskViews(queryClient),
   });
 
   const toggle = (task: Task) =>
     toggleMutation.mutate({ task, estado: task.status === "COMPLETADA" ? "PENDIENTE" : "COMPLETADA" });
-  const busyId = toggleMutation.isPending ? toggleMutation.variables?.task.id : undefined;
+  const savingIds = useMutationState({
+    filters: { mutationKey: SAVE_KEY, status: "pending" },
+    select: (mutation) => (mutation.state.variables as { task: Task } | undefined)?.task.id,
+  });
   const overdue = overdueQuery.data?.items ?? [];
   const overdueTotal = overdueQuery.data?.totalElements ?? 0;
   const nowLabel = formatDate(now, locale, { hour: "2-digit", minute: "2-digit" });
@@ -120,8 +133,8 @@ function TodayView({ now }: { now: Date }) {
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0 space-y-8">
-          {toggleMutation.isError && <InlineAlert tone="danger">{t("taskToggleError")}</InlineAlert>}
-          {moveMutation.isError && <InlineAlert tone="danger">{t("todayMoveError")}</InlineAlert>}
+          {toggleMutation.isError && <InlineAlert tone="danger">{apiErrorMessage(toggleMutation.error, t, "taskToggleError")}</InlineAlert>}
+          {moveMutation.isError && <InlineAlert tone="danger">{apiErrorMessage(moveMutation.error, t, "todayMoveError")}</InlineAlert>}
           {overdueQuery.isError && (
             <InlineAlert
               tone="danger"
@@ -157,13 +170,13 @@ function TodayView({ now }: { now: Date }) {
                     tone="overdue"
                     when={formatLocalDateTime(task.dueDate, locale, { day: "numeric", month: "short" }).replace(".", "")}
                     whenDateTime={task.dueDate}
-                    busy={busyId === task.id}
+                    busy={savingIds.includes(task.id)}
                     onToggle={toggle}
                     action={
                       <Button
                         variant="ghost"
-                        disabled={moveMutation.isPending && moveMutation.variables?.id === task.id}
-                        onClick={() => moveMutation.mutate(task)}
+                        disabled={savingIds.includes(task.id)}
+                        onClick={() => moveMutation.mutate({ task })}
                         aria-label={tf("todayMoveToTodayLabel", { title: task.title })}
                         className="min-w-11 px-2 text-accent-strong sm:px-3"
                       >
@@ -211,7 +224,7 @@ function TodayView({ now }: { now: Date }) {
                       task={task}
                       when={formatLocalTime(task.dueDate, locale)}
                       whenDateTime={task.dueDate}
-                      busy={busyId === task.id}
+                      busy={savingIds.includes(task.id)}
                       onToggle={toggle}
                     />
                   </FragmentWithNow>
@@ -234,7 +247,7 @@ function TodayView({ now }: { now: Date }) {
                     task={task}
                     when={formatLocalTime(task.dueDate, locale)}
                     whenDateTime={task.dueDate}
-                    busy={busyId === task.id}
+                    busy={savingIds.includes(task.id)}
                     onToggle={toggle}
                   />
                 ))}

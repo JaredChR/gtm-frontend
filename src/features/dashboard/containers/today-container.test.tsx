@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { NewTaskProvider } from "@/features/app-shell/containers/new-task-provider";
 import { setAppTimeZone } from "@/lib/time-zone";
+import { ApiClientError } from "@/lib/api-client";
 import { renderWithProviders } from "@/test/test-utils";
 import type { Task } from "@/types/task";
 import { TodayContainer } from "./today-container";
@@ -157,6 +158,37 @@ describe("TodayContainer", () => {
     expect(await screen.findByText("Informe atrasado")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(mocks.listRange).toHaveBeenCalledTimes(requests);
+  });
+
+  it("completa y mueve con la versión leída, y explica un conflicto", async () => {
+    const conflict = new ApiClientError("x", 409, { codigo: "CONCURRENT_MODIFICATION" });
+    mocks.listRange.mockResolvedValue([{ ...task("2", "Examen de cálculo", at(19, 15)), version: 6 }]);
+    mocks.listPage.mockResolvedValue({
+      items: [{ ...task("9", "Informe atrasado", at(17, 10)), version: 2 }],
+      page: 0, size: 10, totalElements: 1, totalPages: 1, last: true,
+    });
+    mocks.update.mockRejectedValue(conflict);
+    renderToday();
+
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Marcar «Examen de cálculo» como completada" }));
+    expect(await screen.findByText(/Alguien cambió estos datos/)).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "Pasar a hoy: «Informe atrasado»" }));
+    await waitFor(() => expect(screen.getAllByText(/Alguien cambió estos datos/)).toHaveLength(2));
+
+    expect(mocks.update).toHaveBeenCalledWith("2", { estado: "COMPLETADA", version: 6 });
+    expect(mocks.update).toHaveBeenCalledWith("9", expect.objectContaining({ version: 2 }));
+    mocks.update.mockReset();
+  });
+
+  it("mantiene bloqueada cada tarea que se está guardando", async () => {
+    mocks.update.mockReturnValue(new Promise(() => {}));
+    renderToday();
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Marcar «Examen de cálculo» como completada" }));
+    await userEvent.click(screen.getByRole("button", { name: "Pasar a hoy: «Informe atrasado»" }));
+
+    expect(await screen.findByRole("checkbox", { name: /Examen de cálculo/ })).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: /Informe atrasado/ })).toBeDisabled();
+    mocks.update.mockReset();
   });
 
   it("pasa una tarea vencida a hoy conservando su hora", async () => {
