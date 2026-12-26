@@ -21,7 +21,7 @@ import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { Dialog } from "@/shared/ui/dialog";
 import { Skeleton } from "@/shared/ui/feedback";
-import type { Subtask } from "@/types/task";
+import type { Subtask, Task } from "@/types/task";
 import { TaskDetail } from "../components/task-detail";
 import { TaskEditForm } from "../components/task-edit-form";
 import { TaskLabelsEditor } from "../components/task-labels-editor";
@@ -75,16 +75,16 @@ export function TaskDetailContainer({ taskId }: TaskDetailContainerProps) {
 
   const messageOf = (err: unknown, fallback: string) =>
     apiErrorMessage(err, t, fallback);
-  const invalidarTarea = () => invalidateTaskViews(queryClient);
+  const invalidarTarea = (saved?: Task) => invalidateTaskViews(queryClient, saved);
   const invalidarSubtareas = () => queryClient.invalidateQueries({ queryKey: ["subtareas", taskId] });
 
   const estadoMutation = useMutation({
     mutationFn: (estado: "PENDIENTE" | "COMPLETADA") =>
       taskService.update(taskId, { estado, version: tareaQuery.data?.version }),
     onMutate: () => setActionError(null),
-    onSuccess: async (_result, estado) => {
+    onSuccess: async (updated, estado) => {
       setNotice(t(estado === "COMPLETADA" ? "taskDetailCompletedNotice" : "taskDetailReopenedNotice"));
-      await invalidarTarea();
+      await invalidarTarea(updated);
     },
     onError: async (err) => {
       setActionError(messageOf(err, "taskToggleError"));
@@ -107,9 +107,9 @@ export function TaskDetailContainer({ taskId }: TaskDetailContainerProps) {
   const etiquetasMutation = useMutation({
     mutationFn: (etiquetasIds: number[]) =>
       taskService.update(taskId, { etiquetasIds, version: tareaQuery.data?.version }),
-    onSuccess: async () => {
+    onSuccess: async (updated) => {
       setLabelError(null);
-      await invalidarTarea();
+      await invalidarTarea(updated);
     },
     onError: async (err) => {
       setLabelError(messageOf(err, "taskLabelsSaveError"));

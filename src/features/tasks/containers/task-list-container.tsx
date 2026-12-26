@@ -159,7 +159,7 @@ export function TaskListContainer({
         return rest;
       }),
     onSuccess: async (updated, { task, estado, undoable }) => {
-      await invalidateTaskViews(queryClient);
+      await invalidateTaskViews(queryClient, updated);
       if (!undoable) return setNotice(null);
       const completed = estado === "COMPLETADA";
       setNotice({

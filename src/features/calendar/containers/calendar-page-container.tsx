@@ -135,7 +135,7 @@ function CalendarScreen({ now }: { now: Date }) {
       taskService.update(task.id, { estado, version: task.version }),
     // La mutación sigue pendiente hasta que las vistas se recargan: así el
     // estado optimista no parpadea al terminar.
-    onSettled: () => invalidateTaskViews(queryClient),
+    onSettled: (updated) => invalidateTaskViews(queryClient, updated),
   });
   // Respuesta inmediata desde la interfaz (no desde la caché): funciona también
   // con los datos provisionales de otro periodo y se revierte sola si la API

@@ -96,7 +96,7 @@ function TodayView({ now }: { now: Date }) {
       queryClient.setQueryData(rangeKey, context?.previousRange);
       queryClient.setQueryData(overdueKey, context?.previousOverdue);
     },
-    onSettled: () => invalidateTaskViews(queryClient),
+    onSettled: (updated) => invalidateTaskViews(queryClient, updated),
   });
 
   const moveMutation = useMutation({
@@ -106,7 +106,7 @@ function TodayView({ now }: { now: Date }) {
         fechaVencimiento: moveDueDateToDay(task.dueDate, now),
         version: task.version,
       }),
-    onSettled: () => invalidateTaskViews(queryClient),
+    onSettled: (updated) => invalidateTaskViews(queryClient, updated),
   });
 
   const toggle = (task: Task) =>
