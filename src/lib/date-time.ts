@@ -5,17 +5,20 @@
  * «Local» en estas funciones se refiere siempre a esa zona.
  */
 
-import { fromWallDate, toWallDate } from "./time-zone";
+import { fromWallDate, instantToWallInput, toWallDate, wallInputToInstant } from "./time-zone";
 
 const HAS_ZONE = /[zZ]|[+-]\d{2}:?\d{2}$/;
 
-export function parseUtcDateTime(value?: string | null): Date | null {
-  if (!value) return null;
-  const trimmed = value.trim();
+function parseInstant(value?: string | null): Date | null {
+  const trimmed = value?.trim();
   if (!trimmed) return null;
-  const normalized = HAS_ZONE.test(trimmed) ? trimmed : `${trimmed}Z`;
-  const date = new Date(normalized);
-  return Number.isNaN(date.getTime()) ? null : toWallDate(date);
+  const date = new Date(HAS_ZONE.test(trimmed) ? trimmed : `${trimmed}Z`);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+export function parseUtcDateTime(value?: string | null): Date | null {
+  const instant = parseInstant(value);
+  return instant && toWallDate(instant);
 }
 
 export function toUtcIsoString(date: Date): string {
@@ -24,20 +27,20 @@ export function toUtcIsoString(date: Date): string {
 
 export function localDateTimeInputToUtc(value: string): string | null {
   if (!value.trim()) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return toUtcIsoString(date);
+  const instant = wallInputToInstant(value);
+  if (Number.isNaN(instant.getTime())) return null;
+  return `${instant.toISOString().slice(0, 19)}Z`;
 }
 
 export function utcToLocalDateTimeInput(value?: string | null): string {
-  const date = parseUtcDateTime(value);
-  if (!date) return "";
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
-  return `${year}-${month}-${day}T${hours}:${minutes}`;
+  const instant = parseInstant(value);
+  return instant ? instantToWallInput(instant) : "";
+}
+
+/** `true` si el cambio de horario se salta esa hora (`YYYY-MM-DDTHH:mm`) y el reloj nunca la marca. */
+export function isSkippedLocalTime(value: string): boolean {
+  const utc = localDateTimeInputToUtc(value);
+  return utc !== null && utcToLocalDateTimeInput(utc) !== value;
 }
 
 /**

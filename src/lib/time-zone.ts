@@ -59,16 +59,38 @@ export function toWallDate(instant: Date): Date {
   );
 }
 
+/** Instante cuyo reloj en la zona marca `target` (campos codificados como UTC). */
+function instantOfWall(target: number, zone: Intl.DateTimeFormat) {
+  // La segunda pasada corrige el desfase cerca de un cambio de horario.
+  let instant = target;
+  for (let pass = 0; pass < 2; pass += 1) instant += target - wallAsUtc(instant, zone);
+  return instant;
+}
+
 export function fromWallDate(wall: Date): Date {
   if (!formatter || Number.isNaN(wall.getTime())) return wall;
   const target = Date.UTC(
     wall.getFullYear(), wall.getMonth(), wall.getDate(),
     wall.getHours(), wall.getMinutes(), wall.getSeconds(),
   );
-  // La segunda pasada corrige el desfase cerca de un cambio de horario.
-  let instant = target;
-  for (let pass = 0; pass < 2; pass += 1) instant += target - wallAsUtc(instant, formatter);
-  return new Date(instant + wall.getMilliseconds());
+  return new Date(instantOfWall(target, formatter) + wall.getMilliseconds());
+}
+
+// Los campos de fecha y hora se convierten como texto, sin pasar por un `Date`
+// de pared: ese perdería las horas que se salta el horario del dispositivo.
+
+/** Instante de un valor `YYYY-MM-DDTHH:mm`; `Invalid Date` si no es válido. */
+export function wallInputToInstant(value: string): Date {
+  if (!formatter) return new Date(value);
+  const target = Date.parse(`${value}Z`);
+  return new Date(Number.isNaN(target) ? NaN : instantOfWall(target, formatter));
+}
+
+/** Valor `YYYY-MM-DDTHH:mm` que marca el reloj de la zona en ese instante. */
+export function instantToWallInput(instant: Date): string {
+  const time = instant.getTime();
+  const wall = formatter ? wallAsUtc(time, formatter) : time - instant.getTimezoneOffset() * 60_000;
+  return new Date(wall).toISOString().slice(0, 16);
 }
 
 /** Ahora, en el reloj de la zona de la aplicación. */

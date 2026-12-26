@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, vi } from "vitest";
+import { setAppTimeZone } from "@/lib/time-zone";
 import { renderWithProviders } from "@/test/test-utils";
 import { DateTimePicker } from "./date-time-picker";
 
@@ -23,6 +24,18 @@ it.each([
   await user.click(screen.getByRole("button", { name: "30 min" }));
   await user.click(screen.getByRole("button", { name: "Aplicar" }));
   expect(change).toHaveBeenCalledWith(`2028-02-29T${result}`);
+});
+
+it("no admite una hora que se salta el cambio de horario", async () => {
+  setAppTimeZone("Europe/Madrid");
+  const user = userEvent.setup();
+  renderWithProviders(<DateTimePicker mode="datetime" id="test" value="2027-03-28T01:30" onChange={vi.fn()} />);
+  await user.click(screen.getByRole("button"));
+  setAppTimeZone("Europe/Madrid");
+  await user.click(screen.getByRole("button", { name: "+1 Horas" }));
+  expect(screen.getByRole("alert")).toHaveTextContent("Esa hora no existe ese día");
+  expect(screen.getByRole("button", { name: "Aplicar" })).toBeDisabled();
+  setAppTimeZone(null);
 });
 
 describe("solo momentos futuros", () => {
