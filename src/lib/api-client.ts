@@ -31,6 +31,8 @@ const NO_REFRESH_PATHS = [
   "/auth/csrf",
   "/auth/oauth/",
 ];
+/** Excepción dentro de `/auth/oauth/`: vincular un proveedor exige sesión. */
+const OAUTH_LINK_PATH = /^\/auth\/oauth\/[^/]+\/link\/start$/;
 
 let csrfTokenCache: string | null = null;
 let refreshPromise: Promise<boolean> | null = null;
@@ -90,18 +92,22 @@ async function fetchCsrfToken(force = false): Promise<string> {
   return token;
 }
 
+async function errorCode(response: Response): Promise<unknown> {
+  const payload = await response.clone().json().catch(() => null);
+  return payload?.codigo;
+}
+
 /**
  * Un 401 por sesión caducada se rechaza antes de ejecutar nada, así que también
  * es seguro repetir una escritura. Otros 401 (p. ej. contraseña incorrecta al
  * eliminar la cuenta) traen su propio código y no se repiten.
  */
 async function shouldAttemptRefresh(path: string, method: string, response: Response) {
-  if (response.status !== 401 || NO_REFRESH_PATHS.some((prefix) => path.startsWith(prefix))) {
+  if (response.status !== 401) return false;
+  if (!OAUTH_LINK_PATH.test(path) && NO_REFRESH_PATHS.some((prefix) => path.startsWith(prefix))) {
     return false;
   }
-  if (SAFE_METHODS.has(method)) return true;
-  const payload = await response.clone().json().catch(() => null);
-  return payload?.codigo === "SESSION_INVALID";
+  return SAFE_METHODS.has(method) || (await errorCode(response)) === "SESSION_INVALID";
 }
 
 async function performRefresh(): Promise<boolean> {
@@ -194,8 +200,13 @@ export async function apiClient<T>(
 
   let response = await send(await buildRequestHeaders());
 
-  if (response.status === 403 && !SAFE_METHODS.has(normalizedMethod)) {
+  if (
+    response.status === 403 &&
+    !SAFE_METHODS.has(normalizedMethod) &&
+    (await errorCode(response)) === "CSRF_INVALID"
+  ) {
     // El token CSRF pudo caducar o rotar: se solicita uno nuevo y se reintenta una vez.
+    // Un 403 por permisos no se repite: el resultado sería el mismo.
     clearCsrfToken();
     response = await send(await buildRequestHeaders(true));
   }

@@ -87,7 +87,7 @@ export function TaskEditForm({ task, onSaved, onCancel }: TaskEditFormProps) {
       }),
     onSuccess: async (updated) => {
       setError(null);
-      await invalidateTaskViews(queryClient);
+      await invalidateTaskViews(queryClient, updated);
       onSaved(updated);
     },
     onError: async (err) => {
