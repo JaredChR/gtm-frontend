@@ -47,7 +47,8 @@ inverso TLS en el host:
 - No enviar `/api/health` a la API; ese path pertenece al frontend.
 - El proxy termina TLS, redirige HTTP a HTTPS y reenvía `Host`,
   `X-Forwarded-For`, `X-Forwarded-Proto` y `X-Forwarded-Host`; el backend activa
-  `server.forward-headers-strategy=framework` en el perfil `prod`.
+  `server.forward-headers-strategy=native` en el perfil `prod`. El proxy
+  descarta `Forwarded` del cliente. Solo el proxy puede acceder a la API.
 - `buildSecurityHeaders` emite en producción `Strict-Transport-Security:
   max-age=31536000`, además de CSP con `upgrade-insecure-requests` y
   `frame-ancestors 'none'`. El navegador solo aplica HSTS sobre HTTPS.
@@ -61,6 +62,7 @@ Ejemplo de Caddy en el host (adaptar dominio; no se distribuye imagen nueva):
 ```caddyfile
 gtm.example.com {
     encode zstd gzip
+    request_header -Forwarded
     handle /api/v2/* {
         reverse_proxy 127.0.0.1:2828
     }
@@ -68,7 +70,7 @@ gtm.example.com {
         reverse_proxy 127.0.0.1:3000
     }
     header {
-        Strict-Transport-Security "max-age=31536000"
+        >Strict-Transport-Security "max-age=31536000; includeSubDomains"
     }
 }
 ```
