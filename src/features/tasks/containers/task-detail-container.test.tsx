@@ -2,6 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { ApiClientError } from "@/lib/api-client";
+import { setAppTimeZone } from "@/lib/time-zone";
 import { renderWithProviders } from "@/test/test-utils";
 import type { Task } from "@/types/task";
 import { TaskDetailContainer } from "./task-detail-container";
@@ -217,6 +218,26 @@ describe("TaskDetailContainer", () => {
     await waitFor(() =>
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
+  });
+
+  it("no cambia el vencimiento al guardar sin tocarlo, aunque su hora se repita", async () => {
+    // Las 02:30 ocurren dos veces el 31/10/2027 en Madrid; esta es la primera.
+    setAppTimeZone("Europe/Madrid");
+    mocks.get.mockResolvedValue({ ...task, dueDate: "2027-10-31T00:30:15Z" });
+    renderWithProviders(<TaskDetailContainer taskId="9" />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Editar" }));
+    const dialog = await screen.findByRole("dialog", { name: "Editar tarea" });
+    setAppTimeZone("Europe/Madrid");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Guardar cambios" }));
+
+    await waitFor(() =>
+      expect(mocks.save).toHaveBeenCalledWith(
+        "9",
+        expect.objectContaining({ fechaVencimiento: "2027-10-31T00:30:15Z" }),
+      ),
+    );
+    setAppTimeZone(null);
   });
 
   it("envía la versión con la que se abrió la edición", async () => {

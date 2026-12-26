@@ -4,6 +4,7 @@ import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Clock3
 import { useRef, useState, type AriaAttributes } from "react";
 import { addDays, addMonths, formatDateKey, monthGrid, parseDateKey } from "@/features/calendar/lib/calendar-dates";
 import { cn } from "@/lib/cn";
+import { isSkippedLocalTime } from "@/lib/date-time";
 import { wallNow } from "@/lib/time-zone";
 import { useNow } from "@/lib/use-now";
 import { useLanguage } from "@/providers/language-provider";
@@ -95,13 +96,14 @@ function PickerPanel({ mode, value, future, apply }: {
   const hour24 = hour12 ? +hours % 12 + (period === "PM" ? 12 : 0) : +hours;
   const chosen = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour24, +minutes);
   const past = future && mode === "datetime" && valid && now !== null && chosen <= now;
+  const skipped = mode === "datetime" && valid && isSkippedLocalTime(`${formatDateKey(day)}T${pad(hour24)}:${pad(+minutes)}`);
   function stepHour(delta: number) {
     const next = (hour24 + delta + 24) % 24;
     setHours(clockHour(next, hour12));
     setPeriod(next < 12 ? "AM" : "PM");
   }
   function confirm() {
-    if (!valid || past) return;
+    if (!valid || past || skipped) return;
     const date = formatDateKey(day);
     const time = `${pad(hour24)}:${pad(+minutes)}`;
     apply(mode === "date" ? date : mode === "time" ? time : `${date}T${time}`);
@@ -134,9 +136,10 @@ function PickerPanel({ mode, value, future, apply }: {
       )}
       {!valid && <p role="alert" className="text-sm text-danger">{t(hour12 ? "pickerInvalid12" : "pickerInvalid")}</p>}
       {past && <p role="alert" className="text-sm text-danger">{t("pickerPast")}</p>}
+      {skipped && !past && <p role="alert" className="text-sm text-danger">{t("pickerSkipped")}</p>}
       <div className="flex justify-end gap-2 border-t border-rule pt-3">
         {value && <Button variant="ghost" className="mr-auto" onClick={() => apply("")}>{t("pickerClear")}</Button>}
-        <Button disabled={!valid || past} onClick={confirm}>{t("pickerApply")}</Button>
+        <Button disabled={!valid || past || skipped} onClick={confirm}>{t("pickerApply")}</Button>
       </div>
     </div>
   );

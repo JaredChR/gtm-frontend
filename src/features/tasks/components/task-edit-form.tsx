@@ -37,6 +37,10 @@ export function TaskEditForm({ task, onSaved, onCancel }: TaskEditFormProps) {
   // posteriores: así la API detecta si otra sesión guardó mientras se editaba.
   const [baseVersion] = useState(task.version);
 
+  // Vencimiento tal como se abrió: el campo no guarda segundos ni distingue una
+  // hora repetida por el cambio de horario, así que sin tocarlo no se recalcula.
+  const [baseDue] = useState(() => ({ value: task.dueDate ?? null, input: utcToLocalDateTimeInput(task.dueDate) }));
+
   const schema = useMemo(
     () =>
       z.object({
@@ -63,7 +67,7 @@ export function TaskEditForm({ task, onSaved, onCancel }: TaskEditFormProps) {
       descripcion: task.description ?? "",
       prioridad: task.priority,
       estado: task.status,
-      fechaVencimiento: utcToLocalDateTimeInput(task.dueDate),
+      fechaVencimiento: baseDue.input,
     },
   });
 
@@ -75,7 +79,10 @@ export function TaskEditForm({ task, onSaved, onCancel }: TaskEditFormProps) {
         descripcion: values.descripcion?.trim() ? values.descripcion.trim() : null,
         prioridad: values.prioridad,
         estado: values.estado,
-        fechaVencimiento: localDateTimeInputToUtc(values.fechaVencimiento ?? ""),
+        fechaVencimiento:
+          (values.fechaVencimiento ?? "") === baseDue.input
+            ? baseDue.value
+            : localDateTimeInputToUtc(values.fechaVencimiento ?? ""),
         version: baseVersion,
       }),
     onSuccess: async (updated) => {

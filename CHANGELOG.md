@@ -16,6 +16,8 @@ All notable changes to this project will be documented in this file. The format 
 - Sección de donaciones, términos renovados, banderas de idioma y nueva ficha de perfil.
 
 ### Fixed
+- Guardar una tarea sin tocar su vencimiento ya no lo mueve una hora cuando cae en la hora que se repite al terminar el horario de verano.
+- El selector avisa si la hora elegida no existe ese día por el cambio de horario; antes la cambiaba sin decirlo.
 - Guardar algo tras un rato sin usar la aplicación renueva la sesión en lugar de fallar.
 - Dos pestañas abiertas ya no cierran la sesión al renovarla a la vez.
 - «Hoy» y los datos del perfil admiten varios envíos seguidos; antes el segundo ignoraba lo escrito hasta recargar.
