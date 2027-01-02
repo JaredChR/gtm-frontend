@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. The format 
 ## [Unreleased]
 
 ### Security
+- Se actualiza minimatch a 11.0.33 en las herramientas de ESLint (GHSA-p9q2-3w37-w9wr, GHSA-69rp-mmxg-f33g). Solo dependencias de desarrollo; no forman parte de la imagen.
 - Se descartan respuestas tardías de la sesión y del perfil cuando la cuenta cambia en otra pestaña. Se actualiza AJV de ESLint a 6.15.1.
 - Al cerrar la sesión, cambiar la contraseña o perder la sesión se borran los datos en memoria, también en las demás pestañas. Si el servidor no confirma el cierre, se avisa en lugar de aparentarlo.
 - El retorno de Google y GitHub ya no muestra texto recibido en la URL.
