@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 Última revisión: 2027-01-01, sobre `main` en `f2c1ef9` (#109). Cambio en curso:
-actualización de dependencias (rama `fix/dependencias-2027-01`, PR sin abrir).
+actualización de dependencias (rama `fix/dependencias-2027-01`, PR #110).
 
 ## Arquitectura
 
